@@ -719,7 +719,7 @@ body.pr-patina .patina{display:block}
       <div class="sektion" id="s-tracking">
         <h1 class="rubrik">Tracking</h1>
         <div class="dato" id="trkDato">vaner &amp; observationer</div>
-        <div class="noegle">i dag: tryk på firkanten eller skriv et tal · på Skriv virker fx "30 armbøjninger", "løb 5 km", "2 rådyr på Tisvilde Hegn" · tryk på en prik i ugen for at rette · morgen-checklistens punkter tæller selv med</div>
+        <div class="noegle">i dag: tryk på firkanten eller skriv et tal · på Skriv virker fx "30 armbøjninger", "løb 5 km", "2 rådyr på Tisvilde Hegn" · tryk på en prik i ugen for at rette · morgen-checklistens punkter tæller selv med · en ukendt vane med #track (fx "meditation 20 min", "svømning", "3 ræve ved stranden") oprettes selv med dagens værdi</div>
         <div id="trkIdag"></div>
         <div class="ugehoved"><button id="trkForrige" title="Ugen før">◀</button><span class="ugenavn" id="trkUgeNavn"></span><button id="trkNaeste" title="Ugen efter">▶</button></div>
         <table class="uge" id="trkUge"></table>
@@ -905,7 +905,7 @@ body.pr-patina .patina{display:block}
 <script>
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v38';
+const BOGVERSION='v39';
 
 /* ---------- adgangsnøgle: hele hoved-API'et er privat ----------
    Samme nøgle som adressebogen (localStorage kontaktNoegle) — én prompt pr. enhed.
@@ -2123,7 +2123,7 @@ function ruteTekst(raa){
   else if(fane==='mc') note=tag==='#mclog'?'Værksted':'NYT til cyklen';
   else if(fane==='tracking'){
     const p=parseTrack(tekst+' #track');
-    if(p) note=p.vane.navn+(p.v!==null?' '+trkFmt(p.v)+(p.vane.type==='km'?' km':''):'')+(p.note?' · '+p.note:'')+(p.dato?' · '+p.dato:' · i dag');
+    if(p) note=p.vane.navn+(p.ny?' (ny vane)':'')+(p.v!==null?' '+trkFmt(p.v)+(p.vane.type==='km'?' km':p.vane.enhed?' '+p.vane.enhed:''):'')+(p.note?' · '+p.note:'')+(p.dato?' · '+p.dato:' · i dag');
   }
   return {fane,tekst,tag,note,liste,override:!!o};
 }
@@ -2181,16 +2181,26 @@ function trkOrd(v){
   const s=TRK_STD.find(x=>x.id===v.id);
   return (s?s.ord:[]).concat([v.navn.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')]);
 }
+/* en enhed lige efter tallet ("20 min", "8000 skridt", "1,5 liter") følger med over på en ny vane */
+const TRK_ENHED_RE=/^\s*(min(?:utter|ut)?|timer?|t|km|kilometer|m|meter|glas|stk|gange|kcal|sider?|liter|l|ml|g|kg|skridt|steps|reps?|sæt|runder?|baner?|længder?)(?![\p{L}\p{N}])/iu;
+const TRK_ENHED_NORM={minutter:'min',minut:'min',timer:'timer',time:'timer',t:'timer',kilometer:'km',meter:'m',side:'sider',rep:'reps',runde:'runder',bane:'baner',længde:'længder'};
+/* "ræve ved stranden" → navn før, sted efter: en ny vane med tal + sted bliver type obs (som Råvildt) */
+const TRK_STED_RE=/(?<![\p{L}])(?:på|ved|i|hos|fra|ude|langs|omkring|nær|uden ?for|bag|foran)\s+(\S.*)$/iu;
 /* "30 armbøjninger" · "juice i dag" · "løb 5 km" · "2 rådyr på Tisvilde Hegn" · "track meditation" · "pille #track 2026-11-26" · "… #fortryd"
-   → {vane, ny, v, done, note, dato} eller null hvis teksten ikke handler om en vane */
+   Ukendt vane med #track: "meditation 20 min" → ny antal-vane (min) · "svømning" → ja/nej · "steps 8000" → antal · "3 ræve ved stranden" → obs
+   → {vane, ny, v, enhed, done, note, dato} eller null hvis teksten ikke handler om en vane */
 function parseTrack(text){
   let t=String(text||'');
   const harTag=/#track(?![\p{L}\p{N}])/iu.test(t);
   const fortryd=/#fortryd(?![\p{L}\p{N}])|(?<![\p{L}])fortryd(?![\p{L}])/iu.test(t);
   const dm=t.match(/(?<!\d)(\d{4}-\d{2}-\d{2})(?!\d)/); const dato=dm?dm[1]:null;
   t=t.replace(/#\S+/g,' ').replace(/(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)/g,' ');
-  let v=null; const nm=t.match(/(?<![\d,.])(\d+(?:[.,]\d+)?)(?![\d])/);
-  if(nm){ v=parseFloat(nm[1].replace(',','.')); t=t.slice(0,nm.index)+' '+t.slice(nm.index+nm[0].length); }
+  let v=null, enhed=''; const nm=t.match(/(?<![\d,.])(\d+(?:[.,]\d+)?)(?![\d])/);
+  if(nm){
+    v=parseFloat(nm[1].replace(',','.')); let rest=t.slice(nm.index+nm[0].length);
+    const em=rest.match(TRK_ENHED_RE); if(em){ enhed=em[1].toLowerCase(); enhed=TRK_ENHED_NORM[enhed]||enhed; rest=rest.slice(em[0].length); }
+    t=t.slice(0,nm.index)+' '+rest;
+  }
   t=t.replace(/(?<![\p{L}])(?:km|kilometer|stk|gange|i dag|idag|gjort|done|✓|✗)(?![\p{L}])/giu,' ');
   let vane=null;
   for(const kand of trk.vaner){
@@ -2202,16 +2212,26 @@ function parseTrack(text){
     const gm=t.match(new RegExp(B1+'(?:track|tracking|vane|træning|motion)'+B2,'iu'));
     if(!gm&&!harTag) return null;
     const gen=gm?gm[0].toLowerCase():'';
-    let navn=(gen==='træning'||gen==='motion')?gen
-      :t.replace(new RegExp(B1+'(?:track|tracking|vane)'+B2,'giu'),' ').replace(/[:\-–]/g,' ').replace(/\s{2,}/g,' ').trim();
+    let navn, sted='';
+    if(gen==='træning'||gen==='motion') navn=gen;
+    else{
+      navn=t.replace(new RegExp(B1+'(?:track|tracking|vane)'+B2,'giu'),' ').replace(/[:\-–]/g,' ').replace(/\s{2,}/g,' ').trim();
+      const sm=navn.match(TRK_STED_RE);
+      if(sm&&sm.index>0){ sted=sm[1].trim(); navn=navn.slice(0,sm.index).trim(); }
+    }
     if(!navn) return null;
     navn=navn.charAt(0).toUpperCase()+navn.slice(1);
     const id=trkSlug(navn); if(!id) return null;
-    vane=trkVane(id); if(!vane){ ny={id,navn,type:v!==null?'antal':'ja'}; vane=ny; }
-    t='';
+    vane=trkVane(id);
+    if(!vane){   /* bedste gæt på typen: intet tal → ja/nej · km → km · tal + sted → obs · tal (+enhed) → antal */
+      ny={id,navn,type:v===null?'ja':enhed==='km'?'km':sted?'obs':'antal'};
+      if(ny.type==='antal'&&enhed) ny.enhed=enhed;
+      vane=ny;
+    }
+    t=sted;
   }
   const note=t.replace(/^\s*(?:på|ved|i|hos|fra|ude)\s+/iu,'').replace(/\s{2,}/g,' ').trim();
-  return {vane,ny,v,done:!fortryd,note:vane.type==='obs'?note:'',dato};
+  return {vane,ny,v,enhed,done:!fortryd,note:vane.type==='obs'?note:'',dato};
 }
 /* læg en parse-ret post på dagen (dato i teksten vinder, ellers 'dato', ellers i dag) */
 function trkAnvend(p,dato){
@@ -2321,12 +2341,18 @@ document.getElementById('trkForrige').addEventListener('click',()=>{trkUgeStart.
 document.getElementById('trkNaeste').addEventListener('click',()=>{trkUgeStart.setDate(trkUgeStart.getDate()+7);visTracking()});
 document.getElementById('trkNyInput').addEventListener('keydown',e=>{
   if(e.key!=='Enter') return;
-  const navn=e.target.value.trim(), id=trkSlug(navn); if(!id) return;
+  const raa=e.target.value.trim(); if(!raa) return;
+  /* samme parser som Skriv/Siri: "meditation 20 min" giver navn, enhed, type og dagens værdi på én gang */
+  const p=parseTrack(raa+' #track');
+  const navn=p?p.vane.navn:raa, id=trkSlug(navn); if(!id) return;
   e.target.value='';
-  if(trkVane(id)) return;
-  const ty=document.querySelector('#trkTyper .gchip.med');
-  trk.vaner.push({id,navn:navn.charAt(0).toUpperCase()+navn.slice(1),type:ty?ty.dataset.type:'ja'});
   trk.slettet=trk.slettet.filter(x=>x!==id);
+  if(trkVane(id)){ if(p&&p.v!==null) trkAnvend(p); gemTrk(); visTracking(); return; }
+  const ty=document.querySelector('#trkTyper .gchip.med');
+  const vane=p&&p.ny?p.ny:{id,navn:navn.charAt(0).toUpperCase()+navn.slice(1),type:'ja'};
+  if(ty&&!(p&&p.v!==null)) vane.type=ty.dataset.type;   /* uden tal i teksten bestemmer den valgte type-chip */
+  trk.vaner.push(vane);
+  if(p&&p.v!==null){ p.ny=null; trkAnvend(p); }
   gemTrk(); visTracking();
 });
 
