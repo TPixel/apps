@@ -719,7 +719,7 @@ body.pr-patina .patina{display:block}
       <div class="sektion" id="s-tracking">
         <h1 class="rubrik">Tracking</h1>
         <div class="dato" id="trkDato">vaner &amp; observationer</div>
-        <div class="noegle">i dag: tryk på firkanten eller skriv et tal · på Skriv virker fx "30 armbøjninger", "løb 5 km", "2 rådyr på Tisvilde Hegn" · tryk på en prik i ugen for at rette · morgen-checklistens punkter tæller selv med · en ukendt vane med #track (fx "meditation 20 min", "svømning", "3 ræve ved stranden") oprettes selv med dagens værdi</div>
+        <div class="noegle">i dag: tryk på firkanten eller skriv et tal · på Skriv virker fx "30 armbøjninger", "løb 5 km", "2 rådyr på Tisvilde Hegn" · tryk på en prik i ugen for at rette · morgen-checklistens punkter tæller selv med · en ukendt vane med #track (fx "meditation 20 min", "svømning", "3 ræve ved stranden") oprettes selv med dagens værdi · tryk deles nu mellem dine enheder — lås op med nøglen under ⚙️ System for at hente de andres</div>
         <div id="trkIdag"></div>
         <div class="ugehoved"><button id="trkForrige" title="Ugen før">◀</button><span class="ugenavn" id="trkUgeNavn"></span><button id="trkNaeste" title="Ugen efter">▶</button></div>
         <table class="uge" id="trkUge"></table>
@@ -905,7 +905,7 @@ body.pr-patina .patina{display:block}
 <script>
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v39';
+const BOGVERSION='v40';
 
 /* ---------- adgangsnøgle: hele hoved-API'et er privat ----------
    Samme nøgle som adressebogen (localStorage kontaktNoegle) — én prompt pr. enhed.
@@ -2245,11 +2245,28 @@ function trkAnvend(p,dato){
   if(p.note) e.n=p.note;
   gemTrk(); return {dag,e};
 }
-/* hent #track-noter fra bogen (andre enheder + checklisten) — hver note kun én gang */
+/* hent #track-noter fra bogen (andre enheder + checklisten) — hver note kun én gang.
+   API'et kræver nøgle (samme som kontakterne): uden nøgle springes synk over.
+   v40: kendte vaner UDEN #track tælles også med, men kun noter med et tal
+   ("30 armbøjninger", "løb 5 km") og uden købs-/opslagsord — en bar "Armbøjninger #aften"
+   er en plan, ikke et resultat. */
+const trkAuth=()=>kontaktNoegle()?{'Authorization':'Bearer '+kontaktNoegle()}:{};
 async function hentTrack(){
+  if(!kontaktNoegle()) return; /* lås op under ⚙️ System, så synker tracking også */
   try{
-    const rs=await fetch(API+'/api/hoved?status=alle&limit=500&q=%23track');
+    const rs=await fetch(API+'/api/hoved?status=alle&limit=500&q=%23track',{headers:trkAuth()});
+    if(rs.status===401) return;
     const d=await rs.json(); const rows=(Array.isArray(d)?d:(d.rows||[])).filter(erTrack);
+    try{
+      const rs2=await fetch(API+'/api/hoved?status=alle&limit=200',{headers:trkAuth()});
+      const d2=await rs2.json(); const alle=Array.isArray(d2)?d2:(d2.rows||[]);
+      const stopord=/#indkøb|#slåop|#gave|#kalender|(?<![\p{L}])(køb|bestil|undersøg|slå op|husk)(?![\p{L}])/iu;
+      alle.forEach(r=>{
+        if(erTrack(r)||trk.imp.includes(r.id)||stopord.test(r.tekst||'')) return;
+        const p=parseTrack(r.tekst||''); if(!p||p.ny||p.v===null) return; /* kun kendt vane + tal */
+        rows.push(r);
+      });
+    }catch(e){}
     rows.sort((a,b)=>a.id-b.id);
     let nye=0;
     rows.forEach(r=>{
@@ -2316,25 +2333,52 @@ function visTracking(){
   const tv=document.getElementById('trkTyper');
   if(!tv.children.length) tv.innerHTML=Object.keys(TRK_TYPER).map(t=>'<span class="gchip'+(t==='ja'?' med':'')+'" data-type="'+t+'">'+TRK_TYPER[t]+'</span>').join('');
 }
+/* v40: tryk på Tracking-siden deles som #track-noter i bogen — API'et er fælles sandhed.
+   Teksten er skrevet så parseTrack på andre enheder læser den entydigt (absolut værdi + dato).
+   Egen note føjes til imp med det samme, så den ikke importeres dobbelt her.
+   Noten lukkes (behandlet/udført) så behandleren ikke rører den — kræver nøgle, best effort. */
+let trkSendT={};
+function trkTekst(v,e,dag){
+  let t=v.navn;
+  if(v.type!=='ja'&&e.v) t+=' '+trkFmt(e.v)+(v.type==='km'?' km':v.enhed?' '+v.enhed:'');
+  if(v.type==='obs'&&e.n) t+=' på '+e.n;
+  return t+' #track'+(e.d?'':' #fortryd')+' '+dag;
+}
+function trkSynk(dag,id){
+  const key=dag+'|'+id; clearTimeout(trkSendT[key]);
+  trkSendT[key]=setTimeout(async()=>{
+    delete trkSendT[key];
+    const v=trkVane(id), e=(trk.dage[dag]||{})[id]; if(!v||!e) return;
+    try{
+      const rs=await fetch(API+'/api/hoved',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tekst:trkTekst(v,e,dag),kilde:'bog'})});
+      const d=await rs.json().catch(()=>null);
+      const nid=d&&((d.entry&&d.entry.id)||d.id);
+      if(nid){
+        if(!trk.imp.includes(nid)) trk.imp.push(nid); gemTrk();
+        fetch(API+'/api/hoved/'+nid,{method:'POST',headers:{'Content-Type':'application/json',...trkAuth()},body:JSON.stringify({behandlet:1,status:'udfoert',resultat:'📈 Tracking-synk'})}).catch(()=>{});
+      }
+    }catch(err){} /* offline: trykket er gemt lokalt; næste ændring synker igen */
+  },1500);
+}
 const trkEl=document.getElementById('s-tracking');
 trkEl.addEventListener('click',e=>{
   const sl=e.target.closest('.tagslet[data-slet]');
   if(sl){ const v=trkVane(sl.dataset.slet); if(!v||!confirm('Fjern '+v.navn+' fra tracking?')) return;
     trk.vaner=trk.vaner.filter(x=>x.id!==v.id); if(!trk.slettet.includes(v.id)) trk.slettet.push(v.id); gemTrk(); visTracking(); return; }
   const f=e.target.closest('.firk[data-t]');
-  if(f){ const p=trkPost(isoDag(),f.dataset.t); p.d=!p.d; if(!p.d) p.v=0; gemTrk(); visTracking(); return; }
+  if(f){ const p=trkPost(isoDag(),f.dataset.t); p.d=!p.d; if(!p.d) p.v=0; gemTrk(); trkSynk(isoDag(),f.dataset.t); visTracking(); return; }
   const pl=e.target.closest('.plus[data-plus]');
-  if(pl){ const p=trkPost(isoDag(),pl.dataset.plus); p.v=(p.v||0)+1; p.d=true; gemTrk(); visTracking(); return; }
+  if(pl){ const p=trkPost(isoDag(),pl.dataset.plus); p.v=(p.v||0)+1; p.d=true; gemTrk(); trkSynk(isoDag(),pl.dataset.plus); visTracking(); return; }
   const pr=e.target.closest('.prik[data-d]');
-  if(pr&&!pr.classList.contains('frem')){ const p=trkPost(pr.dataset.d,pr.dataset.v); p.d=!p.d; if(!p.d) p.v=0; gemTrk(); visTracking(); return; }
+  if(pr&&!pr.classList.contains('frem')){ const p=trkPost(pr.dataset.d,pr.dataset.v); p.d=!p.d; if(!p.d) p.v=0; gemTrk(); trkSynk(pr.dataset.d,pr.dataset.v); visTracking(); return; }
   const ty=e.target.closest('#trkTyper .gchip');
   if(ty){ [...ty.parentElement.children].forEach(c=>c.classList.toggle('med',c===ty)); }
 });
 trkEl.addEventListener('change',e=>{
   const tv=e.target.closest('input.tv');
-  if(tv){ const v=parseFloat(tv.value.replace(',','.')); const p=trkPost(isoDag(),tv.dataset.v); p.v=isNaN(v)?0:v; p.d=p.v>0; gemTrk(); visTracking(); return; }
+  if(tv){ const v=parseFloat(tv.value.replace(',','.')); const p=trkPost(isoDag(),tv.dataset.v); p.v=isNaN(v)?0:v; p.d=p.v>0; gemTrk(); trkSynk(isoDag(),tv.dataset.v); visTracking(); return; }
   const tn=e.target.closest('input.tnote');
-  if(tn){ const p=trkPost(isoDag(),tn.dataset.n); p.n=tn.value.trim(); if(p.n&&!p.d){ p.d=true; if(!p.v) p.v=1; } gemTrk(); visTracking(); }
+  if(tn){ const p=trkPost(isoDag(),tn.dataset.n); p.n=tn.value.trim(); if(p.n&&!p.d){ p.d=true; if(!p.v) p.v=1; } gemTrk(); trkSynk(isoDag(),tn.dataset.n); visTracking(); }
 });
 trkEl.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches('input.tv,input.tnote')) e.target.blur(); });
 document.getElementById('trkForrige').addEventListener('click',()=>{trkUgeStart.setDate(trkUgeStart.getDate()-7);visTracking()});
@@ -2347,12 +2391,12 @@ document.getElementById('trkNyInput').addEventListener('keydown',e=>{
   const navn=p?p.vane.navn:raa, id=trkSlug(navn); if(!id) return;
   e.target.value='';
   trk.slettet=trk.slettet.filter(x=>x!==id);
-  if(trkVane(id)){ if(p&&p.v!==null) trkAnvend(p); gemTrk(); visTracking(); return; }
+  if(trkVane(id)){ if(p&&p.v!==null){ const r=trkAnvend(p); if(r) trkSynk(r.dag,id); } gemTrk(); visTracking(); return; }
   const ty=document.querySelector('#trkTyper .gchip.med');
   const vane=p&&p.ny?p.ny:{id,navn:navn.charAt(0).toUpperCase()+navn.slice(1),type:'ja'};
   if(ty&&!(p&&p.v!==null)) vane.type=ty.dataset.type;   /* uden tal i teksten bestemmer den valgte type-chip */
   trk.vaner.push(vane);
-  if(p&&p.v!==null){ p.ny=null; trkAnvend(p); }
+  if(p&&p.v!==null){ p.ny=null; const r=trkAnvend(p); if(r) trkSynk(r.dag,id); }
   gemTrk(); visTracking();
 });
 
