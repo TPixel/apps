@@ -20,6 +20,7 @@ final class BogController: UIViewController, WKNavigationDelegate, WKUIDelegate 
         let opsaetning = WKWebViewConfiguration()
         opsaetning.websiteDataStore = .default() // localStorage m.m. persisterer
         opsaetning.allowsInlineMediaPlayback = true
+        opsaetning.applicationNameForUserAgent = "HovedetiOS" // bogen viser "iOS-app" på omslaget
 
         webView = WKWebView(frame: view.bounds, configuration: opsaetning)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]

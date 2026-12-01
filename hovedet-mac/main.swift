@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func applicationDidFinishLaunching(_ note: Notification) {
         let opsaetning = WKWebViewConfiguration()
         opsaetning.websiteDataStore = .default() // localStorage m.m. persisterer
+        opsaetning.applicationNameForUserAgent = "HovedetMac" // bogen viser "Mac-app" på omslaget
 
         webView = WKWebView(frame: .zero, configuration: opsaetning)
         webView.navigationDelegate = self
