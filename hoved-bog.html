@@ -121,6 +121,17 @@ body{
 .fane:nth-child(13){background:#9fb4c7}
 .fane:nth-child(14){background:#a8d8a0}
 .fane:nth-child(15){background:#c4c4c4}
+/* egne faner (langt tryk på omslaget) — farve sættes inline, de ligger efter System */
+.fane.egen{font-size:9.5px;--rot:-1.4deg}
+.fane.egen:nth-child(even){--rot:1.5deg}
+.egenbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:12px;color:#55503f}
+.egentnd{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;-webkit-user-select:none;font-weight:bold}
+.egentnd .tnd{transform:scale(.8);transform-origin:left center}
+.egenknap{font-size:11px;font-weight:bold;border:1px solid #00000020;background:#ffffff80;border-radius:14px;padding:5px 11px;color:#55503f;cursor:pointer}
+.egentekst{min-height:320px}
+.udtraek{margin-top:12px;font-size:12px;color:#55503f;line-height:1.6}
+.udtraek .ulbl{font-weight:bold;margin-bottom:3px}
+.udtraek .usub{color:#b4ab99}
 
 /* ---------- FORSIDE ---------- */
 .forside{
@@ -131,6 +142,7 @@ body{
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
   transform-origin:left center; transition:transform .55s ease, opacity .4s ease .15s;
   backface-visibility:hidden;
+  -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; /* langt tryk = ny fane, ikke tekstvalg */
 }
 .forside::before{
   content:""; position:absolute; inset:14px; border:1.5px dashed #ffffff22; border-radius:8px 14px 14px 8px;
@@ -910,7 +922,7 @@ body.pr-patina .patina{display:block}
 <script>
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v42';
+const BOGVERSION='v43';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -979,6 +991,10 @@ function gemIndstil(){ sendOpsaet('indstil',indstil); try{localStorage.setItem('
    sender igen ved næste start. Første gang serveren er tom, sendes enhedens egen opsætning op. */
 let opsaetTid={design:0,indstil:0}; try{Object.assign(opsaetTid,JSON.parse(localStorage.getItem('bogOpsaetTid')||'{}'))}catch(e){}
 let opsaetVent={}; try{Object.assign(opsaetVent,JSON.parse(localStorage.getItem('bogOpsaetVent')||'{}'))}catch(e){}
+/* egne fritekst-faner (langt tryk på omslaget) — synkes som 'faner'; koden ligger nederst (EGNE FANER) */
+let egneFaner={liste:[]};
+try{Object.assign(egneFaner,JSON.parse(localStorage.getItem('bogFaner')||'{}'))}catch(e){}
+if(!Array.isArray(egneFaner.liste)) egneFaner.liste=[];
 const gemOpsaetTid=()=>{try{localStorage.setItem('bogOpsaetTid',JSON.stringify(opsaetTid));localStorage.setItem('bogOpsaetVent',JSON.stringify(opsaetVent))}catch(e){}};
 const opsaetKoe={};
 function sendOpsaet(navn,obj){
@@ -999,7 +1015,7 @@ async function hentOpsaet(){
   opsaetSidstHentet=Date.now();
   let j; try{ const r=await fetch(API+'/api/hoved/opsaet'); if(!r.ok) return; j=await r.json(); }catch(e){ return; }
   let aendret=false;
-  for(const [navn,obj,noegle] of [['design',design,'bogDesign'],['indstil',indstil,'bogIndstil']]){
+  for(const [navn,obj,noegle] of [['design',design,'bogDesign'],['indstil',indstil,'bogIndstil'],['faner',egneFaner,'bogFaner']]){
     const serverTid=(j.opdateret||{})[navn]||0;
     if(j[navn]&&serverTid>(opsaetTid[navn]||0)&&!opsaetVent[navn]){
       Object.keys(obj).forEach(k=>delete obj[k]); Object.assign(obj,j[navn]);
@@ -1009,7 +1025,7 @@ async function hentOpsaet(){
       sendOpsaet(navn,obj);   /* ikke-sendt ændring, eller serveren er tom → vores udgave bliver den fælles */
     }
   }
-  if(aendret){ gemOpsaetTid(); if(design.titel==='Hovedet') design.titel='Paperhead'; anvendPraeg(); anvendDesign(); visForsidePynt(); visSideFotos(); visIndstillinger(); }
+  if(aendret){ gemOpsaetTid(); if(design.titel==='Hovedet') design.titel='Paperhead'; if(!Array.isArray(egneFaner.liste)) egneFaner.liste=[]; anvendPraeg(); anvendDesign(); visForsidePynt(); visSideFotos(); visIndstillinger(); visEgneFaner(); }
 }
 const PAPIR={hvid:'#fdfcf7',cremet:'#faf6ec',gullig:'#f3ead2'};
 function anvendPraeg(){
@@ -1067,11 +1083,14 @@ function skiftSide(s){
   if(s==='events'||s==='eventops') hentEvents(); /* plakaten — egne event-noter kommer via hentNoter nedenfor */
   if(s==='tags') visTags();
   else if(s==='kladde') kladdeHoejde();
+  else if(s.startsWith('egen-')){ const t=document.querySelector('#s-'+s+' textarea'); if(t) egenHoejde(t); }
   else if(s==='tracking'){ visTracking(); hentTrack(); }
   else if(s!=='skriv') hentNoter();
 }
 /* forside: tryk for at åbne bogen (ikke på design-panel/pynt) */
+let langtTryk=false; /* sat af langt tryk (ny fane, nederst) så det efterfølgende klik ikke også åbner bogen */
 document.getElementById('forside').addEventListener('click',function(e){
+  if(langtTryk){ langtTryk=false; return; }
   if(e.target.closest('.designpanel')||e.target.closest('.sticker')||e.target.closest('.fs-foto')) return;
   if(this.classList.contains('redigerer')){ /* i redigering lukker klik på omslaget panelet */
     document.getElementById('designPanel').classList.remove('vis');
@@ -1650,6 +1669,7 @@ function visIndstillinger(){
   }).join('')
   +'<div class="indst"><div><div class="lbl">Forsidens udseende</div><div class="sub">foto, stickers, materiale og farve</div></div>'
   +'<button class="redigerknap">'+ikon('blyant')+' Redigér forside</button></div>'
+  +'<div class="indst"><div><div class="lbl">Egne faner</div><div class="sub">langt tryk på omslaget laver en ny fritekst-fane · slå »Træk data ud« til på fanen, så linjer med et tydeligt hjem selv lander i Tracking, Opgaver, MC, Gaver … · '+egneFaner.liste.length+' i bogen</div></div></div>'
   +'<div class="indst"><div><div class="lbl">Version</div><div class="sub">nævn den når noget driller</div></div>'
   +'<div style="font-family:\'Caveat\',cursive;font-size:27px;color:var(--orange)">'+BOGVERSION+' · '+PLATFORM+'</div></div>';
 }
@@ -2494,6 +2514,112 @@ if(SR){
   rec.onend=()=>{lytter=false;mik.classList.remove('lytter')};
   rec.onresult=ev=>{ let s=''; for(const r of ev.results) s+=r[0].transcript; ta.value=basis+s; };
 }else mik.style.display='none';
+
+/* ---------- EGNE FANER (v43): langt tryk på omslaget laver en fritekst-fane ----------
+   Hver fane er en blank side med egen tekst, synket via API'et ('faner' i opsaet) ligesom forsiden.
+   »Træk data ud«: linjer med et tydeligt hjem (Tracking, Opgaver, MC, Gaver, Events, Links, Idé, Rapport …)
+   sendes gennem den samme routing som Skriv-siden og lander dér. En linje trækkes kun ud én gang
+   (husket på linjens indhold); rettes linjen, trækkes den ud igen. Linjer uden tydeligt hjem bliver stående. */
+const EGEN_FARVER=['#ffd27f','#b8e0ff','#ffb3c7','#c8f0c0','#e2c8ff','#ffe08a','#bfe9e3','#f5c6a0'];
+function gemEgneFaner(){ sendOpsaet('faner',egneFaner); try{localStorage.setItem('bogFaner',JSON.stringify(egneFaner))}catch(e){} }
+const egenFane=id=>egneFaner.liste.find(x=>x.id===id);
+const egenHash=s=>{let h=0;for(const c of s.normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim()){h=(h*31+c.codePointAt(0))|0}return (h>>>0).toString(36)};
+function egenHoejde(ta){ ta.style.height='auto'; ta.style.height=Math.max(ta.scrollHeight,320)+'px'; }
+function visEgneFaner(){
+  const faner=document.getElementById('faner'), sys=document.getElementById('s-system');
+  const ids=new Set(egneFaner.liste.map(f=>'egen-'+f.id));
+  document.querySelectorAll('.fane.egen').forEach(b=>{ if(!ids.has(b.dataset.s)) b.remove(); });
+  document.querySelectorAll('.sektion.egen').forEach(s=>{ if(!ids.has(s.id.slice(2))){ const akt=s.classList.contains('aktiv'); s.remove(); if(akt) skiftSide('skriv'); } });
+  egneFaner.liste.forEach((f,i)=>{
+    const key='egen-'+f.id, fid=f.id; SIDETAL[key]=16+i;
+    let b=faner.querySelector('.fane[data-s="'+key+'"]');
+    if(!b){ b=document.createElement('button'); b.className='fane egen'; b.dataset.s=key; faner.appendChild(b); }
+    b.style.background=EGEN_FARVER[i%EGEN_FARVER.length];
+    b.innerHTML='<span class="em">'+ikon('pen')+'</span>'+esc(f.navn);
+    let s=document.getElementById('s-'+key);
+    if(!s){
+      s=document.createElement('div'); s.className='sektion egen'; s.id='s-'+key;
+      s.innerHTML='<h1 class="rubrik"></h1><div class="dato">fritekst · langt tryk på omslaget laver flere</div>'
+        +'<div class="egenbar"><label class="egentnd"><span class="tnd"></span>Træk data ud</label>'
+        +'<button class="egenknap" data-g="nu">'+ikon('naal')+' Træk ud nu</button>'
+        +'<button class="egenknap" data-g="omdoeb">Omdøb</button><button class="egenknap" data-g="slet">Slet fane</button></div>'
+        +'<textarea class="kladde egentekst" placeholder="skriv løs — én ting pr. linje, hvis den skal kunne trækkes ud"></textarea>'
+        +'<div class="udtraek"></div>';
+      sys.parentNode.insertBefore(s,sys);
+      const ta=s.querySelector('textarea');
+      ta.addEventListener('input',()=>{ const g=egenFane(fid); if(!g) return; g.tekst=ta.value; gemEgneFaner(); egenHoejde(ta); if(g.udtraek) planlaegUdtraek(fid); });
+      s.querySelector('.egenbar').addEventListener('click',e=>{
+        const g=egenFane(fid); if(!g) return;
+        if(e.target.closest('.egentnd')){ g.udtraek=!g.udtraek; gemEgneFaner(); visEgneFaner(); if(g.udtraek) traekUd(fid); return; }
+        const k=e.target.closest('.egenknap'); if(!k) return;
+        if(k.dataset.g==='nu') traekUd(fid);
+        else if(k.dataset.g==='omdoeb'){ const n=(prompt('Nyt navn på fanen:',g.navn)||'').trim(); if(n){ g.navn=n.slice(0,24); gemEgneFaner(); visEgneFaner(); visIndstillinger(); } }
+        else if(k.dataset.g==='slet'&&confirm('Slet fanen »'+g.navn+'« og dens tekst? Det der allerede er trukket ud, bliver i bogen.')){ egneFaner.liste=egneFaner.liste.filter(x=>x.id!==fid); gemEgneFaner(); visEgneFaner(); visIndstillinger(); }
+      });
+    }
+    s.querySelector('.rubrik').textContent=f.navn;
+    s.querySelector('.egentnd .tnd').classList.toggle('til',!!f.udtraek);
+    const ta=s.querySelector('textarea');
+    if(document.activeElement!==ta&&ta.value!==(f.tekst||'')){ ta.value=f.tekst||''; if(s.classList.contains('aktiv')) egenHoejde(ta); }
+    visUdtraek(f,s);
+  });
+}
+function visUdtraek(f,s){
+  const el=s.querySelector('.udtraek'); const alle=Object.values(f.trukket||{}).sort((a,b)=>(b.t||0)-(a.t||0));
+  if(!alle.length){ el.innerHTML=f.udtraek?'<span class="usub">intet trukket ud endnu — linjer med et tydeligt hjem (fx »meditation 20 min«, »køb mælk«, »#mc olieskift«) sendes selv videre, resten bliver stående</span>':''; return; }
+  el.innerHTML='<div class="ulbl">Trukket ud</div>'+alle.slice(0,12).map(u=>'<div class="ulinje">'+faneIkon(u.fane)+' <b>'+esc(RUTE_FANER[u.fane]||u.fane)+'</b>'+(u.note?' · '+esc(u.note):'')+' <span class="usub">'+esc(u.linje)+'</span></div>').join('')
+    +(alle.length>12?'<div class="usub">… og '+(alle.length-12)+' mere</div>':'');
+}
+/* udtræk: hver linje uden punkttegn/nummer → samme routing som Skriv. Kører én ad gangen, så API'et ikke bombes. */
+const udtraekTimer={}; let traekKoerer=false;
+function planlaegUdtraek(fid){ clearTimeout(udtraekTimer[fid]); udtraekTimer[fid]=setTimeout(()=>traekUd(fid),2500); }
+const EGEN_LINJE_RE=/^\s*(?:[-–—•*·]|\d+[.)])?\s*(?:\[[ xX]\])?\s*(.*?)\s*$/;
+async function traekUd(fid){
+  const f=egenFane(fid); if(!f) return;
+  if(traekKoerer){ planlaegUdtraek(fid); return; }
+  traekKoerer=true; f.trukket=f.trukket||{};
+  const s=document.getElementById('s-egen-'+fid);
+  try{
+    let antal=0;
+    for(const raaLinje of (f.tekst||'').split('\n')){
+      const linje=(raaLinje.match(EGEN_LINJE_RE)||[])[1]||''; if(linje.length<3) continue;
+      const h=egenHash(linje); if(f.trukket[h]) continue;
+      const rute=ruteTekst(linje);
+      if(!rute.tekst||(rute.fane==='aabne'&&!rute.override)) continue;   /* intet tydeligt hjem → bliver stående */
+      const p=rute.fane==='tracking'?parseTrack(rute.tekst+' #track'):null;
+      const trkLokal=p?trkAnvend(p):null;
+      try{
+        const e=await gemRutet(rute);
+        if(trkLokal&&e.id){ trk.imp.push(e.id); gemTrk(); }
+        f.trukket[h]={fane:rute.fane,id:e.id||null,linje:linje.slice(0,70),note:rute.note||'',t:Date.now()};
+        fanerBlink(rute.fane); antal++;
+      }catch(err){ break; }   /* net væk → de resterende linjer prøves næste gang */
+      if(antal>=30) break;
+    }
+    if(antal){ gemEgneFaner(); alleNoter=null; if(s) visUdtraek(f,s); if(document.querySelector('#s-tracking.aktiv')) visTracking(); }
+  } finally { traekKoerer=false; }
+}
+/* langt tryk på omslaget (650 ms uden at flytte fingeren) → ny fane */
+(function(){
+  const fs=document.getElementById('forside'); let timer=null, start=null;
+  fs.addEventListener('pointerdown',e=>{
+    if(fs.classList.contains('aaben')||fs.classList.contains('redigerer')||e.target.closest('.designpanel,.sticker,.fs-foto')) return;
+    start=[e.clientX,e.clientY]; clearTimeout(timer);
+    timer=setTimeout(()=>{ timer=null; langtTryk=true; setTimeout(()=>langtTryk=false,900); nyEgenFane(); },650);
+  });
+  fs.addEventListener('pointermove',e=>{ if(timer&&start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>10){ clearTimeout(timer); timer=null; } });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>fs.addEventListener(ev,()=>{ clearTimeout(timer); timer=null; }));
+  fs.addEventListener('contextmenu',e=>{ if(!fs.classList.contains('aaben')) e.preventDefault(); });
+})();
+function nyEgenFane(){
+  try{ if(navigator.vibrate) navigator.vibrate(20); }catch(e){}
+  const n=(prompt('Ny fane — hvad skal den hedde?','')||'').trim(); if(!n) return;
+  const f={id:Date.now().toString(36),navn:n.slice(0,24),tekst:'',udtraek:false,trukket:{}};
+  egneFaner.liste.push(f); gemEgneFaner(); visEgneFaner(); visIndstillinger();
+  const fs=document.getElementById('forside'); fs.classList.add('aaben'); skiftSide('egen-'+f.id); gfanerSynlighed();
+  setTimeout(()=>{ const t=document.querySelector('#s-egen-'+f.id+' textarea'); if(t) t.focus(); },650);
+}
+visEgneFaner();
 
 /* opsætning: hent den fælles forside ved start og når bogen får fokus igen (fx efter ændring på telefonen) */
 hentOpsaet();
