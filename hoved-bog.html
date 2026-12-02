@@ -910,7 +910,7 @@ body.pr-patina .patina{display:block}
 <script>
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v41';
+const BOGVERSION='v42';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -969,7 +969,48 @@ function indstilVal(n){
   if(d&&d.valg) return indstil[n]!==undefined?indstil[n]:d.std;
   return indstil[n]!==undefined?!!indstil[n]:!!(d&&d.std);
 }
-function gemIndstil(){try{localStorage.setItem('bogIndstil',JSON.stringify(indstil));return true}catch(e){return false}}
+function gemIndstil(){ sendOpsaet('indstil',indstil); try{localStorage.setItem('bogIndstil',JSON.stringify(indstil));return true}catch(e){return false}}
+
+/* ---------- opsætning synkes via API'et (v40) ----------
+   Forside-design (bogDesign) og indstillinger inkl. omslagets fotos/stickers (bogIndstil) gemmes
+   også i API'ets kv-tabel, så Mac-app, iPhone-app og Safari viser SAMME bog. Lokalt lager er cache:
+   ved start hentes serverens udgave hvis den er nyere end det vi sidst synkede (bogOpsaetTid);
+   hver ændring sendes (samlet efter ½ sek). Fejler sendingen, husker vi det (bogOpsaetVent) og
+   sender igen ved næste start. Første gang serveren er tom, sendes enhedens egen opsætning op. */
+let opsaetTid={design:0,indstil:0}; try{Object.assign(opsaetTid,JSON.parse(localStorage.getItem('bogOpsaetTid')||'{}'))}catch(e){}
+let opsaetVent={}; try{Object.assign(opsaetVent,JSON.parse(localStorage.getItem('bogOpsaetVent')||'{}'))}catch(e){}
+const gemOpsaetTid=()=>{try{localStorage.setItem('bogOpsaetTid',JSON.stringify(opsaetTid));localStorage.setItem('bogOpsaetVent',JSON.stringify(opsaetVent))}catch(e){}};
+const opsaetKoe={};
+function sendOpsaet(navn,obj){
+  clearTimeout(opsaetKoe[navn]);
+  opsaetVent[navn]=true; gemOpsaetTid();
+  opsaetKoe[navn]=setTimeout(async()=>{
+    try{
+      const r=await fetch(API+'/api/hoved/opsaet/'+navn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.ok){ opsaetTid[navn]=j.opdateret; delete opsaetVent[navn]; gemOpsaetTid(); }
+      else if(r.status===413){ delete opsaetVent[navn]; gemOpsaetTid(); alert(j.error||'Opsætningen er for stor til at synke'); }
+    }catch(e){}
+  },500);
+}
+let opsaetSidstHentet=0;
+async function hentOpsaet(){
+  if(!kontaktNoegle()||Date.now()-opsaetSidstHentet<20000) return;
+  opsaetSidstHentet=Date.now();
+  let j; try{ const r=await fetch(API+'/api/hoved/opsaet'); if(!r.ok) return; j=await r.json(); }catch(e){ return; }
+  let aendret=false;
+  for(const [navn,obj,noegle] of [['design',design,'bogDesign'],['indstil',indstil,'bogIndstil']]){
+    const serverTid=(j.opdateret||{})[navn]||0;
+    if(j[navn]&&serverTid>(opsaetTid[navn]||0)&&!opsaetVent[navn]){
+      Object.keys(obj).forEach(k=>delete obj[k]); Object.assign(obj,j[navn]);
+      opsaetTid[navn]=serverTid; try{localStorage.setItem(noegle,JSON.stringify(obj))}catch(e){}
+      aendret=true;
+    }else if(opsaetVent[navn]||(!j[navn]&&localStorage.getItem(noegle))){
+      sendOpsaet(navn,obj);   /* ikke-sendt ændring, eller serveren er tom → vores udgave bliver den fælles */
+    }
+  }
+  if(aendret){ gemOpsaetTid(); if(design.titel==='Hovedet') design.titel='Paperhead'; anvendPraeg(); anvendDesign(); visForsidePynt(); visSideFotos(); visIndstillinger(); }
+}
 const PAPIR={hvid:'#fdfcf7',cremet:'#faf6ec',gullig:'#f3ead2'};
 function anvendPraeg(){
   document.documentElement.style.setProperty('--papir',PAPIR[indstilVal('papirtone')]||PAPIR.cremet);
@@ -1069,7 +1110,7 @@ function anvendDesign(){
   document.querySelectorAll('.farve').forEach(f=>f.classList.toggle('valgt',f.dataset.t===design.tema));
   document.querySelectorAll('.matvalg .mchip').forEach(m=>m.classList.toggle('valgt',m.dataset.m===mat));
 }
-function gemDesign(){try{localStorage.setItem('bogDesign',JSON.stringify(design))}catch(e){}}
+function gemDesign(){ sendOpsaet('design',design); try{localStorage.setItem('bogDesign',JSON.stringify(design))}catch(e){}}
 /* redigering af forsiden startes fra ⚙️ System-siden: luk bogen og vis panelet */
 function redigerForside(){
   const fs=document.getElementById('forside');
@@ -2453,6 +2494,11 @@ if(SR){
   rec.onend=()=>{lytter=false;mik.classList.remove('lytter')};
   rec.onresult=ev=>{ let s=''; for(const r of ev.results) s+=r[0].transcript; ta.value=basis+s; };
 }else mik.style.display='none';
+
+/* opsætning: hent den fælles forside ved start og når bogen får fokus igen (fx efter ændring på telefonen) */
+hentOpsaet();
+window.addEventListener('focus',hentOpsaet);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') hentOpsaet(); });
 </script>
 </body>
 </html>
