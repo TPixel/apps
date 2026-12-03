@@ -128,7 +128,11 @@ body{
 .egentnd{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;-webkit-user-select:none;font-weight:bold}
 .egentnd .tnd{transform:scale(.8);transform-origin:left center}
 .egenknap{font-size:11px;font-weight:bold;border:1px solid #00000020;background:#ffffff80;border-radius:14px;padding:5px 11px;color:#55503f;cursor:pointer}
-.egentekst{min-height:320px}
+.egentekst{min-height:200px;overflow:hidden;resize:none}
+.egensider{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;font-family:'Caveat',cursive;font-size:18px;color:#b4ab99;user-select:none;-webkit-user-select:none}
+.egensider button{font:inherit;background:none;border:0;color:inherit;padding:2px 7px;border-radius:10px;cursor:pointer;min-width:26px}
+.egensider button.akt{background:#00000012;color:#55503f;font-weight:bold}
+.egensider button:disabled{opacity:.35;cursor:default}
 .udtraek{margin-top:12px;font-size:12px;color:#55503f;line-height:1.6}
 .udtraek .ulbl{font-weight:bold;margin-bottom:3px}
 .udtraek .usub{color:#b4ab99}
@@ -922,7 +926,7 @@ body.pr-patina .patina{display:block}
 <script>
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v43';
+const BOGVERSION='v44';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -1083,7 +1087,7 @@ function skiftSide(s){
   if(s==='events'||s==='eventops') hentEvents(); /* plakaten — egne event-noter kommer via hentNoter nedenfor */
   if(s==='tags') visTags();
   else if(s==='kladde') kladdeHoejde();
-  else if(s.startsWith('egen-')){ const t=document.querySelector('#s-'+s+' textarea'); if(t) egenHoejde(t); }
+  else if(s.startsWith('egen-')){ egenVisSide(s.slice(5)); }
   else if(s==='tracking'){ visTracking(); hentTrack(); }
   else if(s!=='skriv') hentNoter();
 }
@@ -2524,7 +2528,71 @@ const EGEN_FARVER=['#ffd27f','#b8e0ff','#ffb3c7','#c8f0c0','#e2c8ff','#ffe08a','
 function gemEgneFaner(){ sendOpsaet('faner',egneFaner); try{localStorage.setItem('bogFaner',JSON.stringify(egneFaner))}catch(e){} }
 const egenFane=id=>egneFaner.liste.find(x=>x.id===id);
 const egenHash=s=>{let h=0;for(const c of s.normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim()){h=(h*31+c.codePointAt(0))|0}return (h>>>0).toString(36)};
-function egenHoejde(ta){ ta.style.height='auto'; ta.style.height=Math.max(ta.scrollHeight,320)+'px'; }
+/* SIDER I NOTEFANEN: teksten gemmes som f.sider (én streng pr. side), f.tekst er altid siderne samlet.
+   En side er præcis så høj som bogsiden; løber teksten over, flyder de nederste linjer til næste side
+   (og videre), og bliver der plads igen, hentes linjer tilbage. */
+const egenAktSide={};
+function egenSider(f){
+  if(!Array.isArray(f.sider)||f.sider.join('\n')!==(f.tekst||'')) f.sider=[f.tekst||''];   /* ældre udgave/anden enhed skrev kun tekst */
+  if(!f.sider.length) f.sider=[''];
+  return f.sider;
+}
+function egenSaet(f){ if(!Array.isArray(f.sider)||!f.sider.length) f.sider=[f.tekst||'']; f.tekst=f.sider.join('\n'); }
+function egenHoejde(ta){
+  const side=ta.closest('.side'); if(!side) return;
+  const nav=ta.parentNode.querySelector('.egensider'); const navH=nav?nav.offsetHeight+6:0;
+  const h=side.clientHeight-26-ta.offsetTop-navH;
+  ta.style.height=Math.max(200,Math.floor(h/28)*28)+'px';   /* hele linjer, så papirlinjerne passer */
+}
+const egenPasser=ta=>ta.scrollHeight<=ta.clientHeight+1;
+/* flyd teksten mellem siderne fra side nr. 'fra'. Bruger tekstfeltet som målestok og sætter det tilbage bagefter. */
+function egenFlyd(f,ta,fra){
+  const sider=egenSider(f); const gemt=ta.value, sel=ta.selectionStart;
+  for(let i=fra;i<sider.length;i++){
+    ta.value=sider[i];
+    if(!egenPasser(ta)){
+      const linjer=sider[i].split('\n'); let k=linjer.length;
+      while(k>1){ k--; ta.value=linjer.slice(0,k).join('\n'); if(egenPasser(ta)) break; }
+      sider[i]=linjer.slice(0,k).join('\n'); const rest=linjer.slice(k).join('\n');
+      sider[i+1]=rest+(sider[i+1]?'\n'+sider[i+1]:'');
+      continue;   /* næste side kan nu løbe over → kører videre */
+    }
+    while(sider[i+1]!==undefined){   /* plads tilovers → hent linjer tilbage fra næste side */
+      if(!sider[i+1].trim()&&i+1===sider.length-1){ sider.splice(i+1,1); continue; }   /* tom sidste side → væk */
+      const nl=sider[i+1].split('\n'); const kandidat=sider[i]?sider[i]+'\n'+nl[0]:nl[0];
+      ta.value=kandidat; if(!egenPasser(ta)) break;
+      sider[i]=kandidat; nl.shift(); sider[i+1]=nl.join('\n');
+      if(!nl.length){ sider.splice(i+1,1); }
+    }
+  }
+  ta.value=gemt; try{ ta.selectionStart=ta.selectionEnd=sel; }catch(e){}
+  egenSaet(f);
+}
+function egenVisSide(fid,fokus){
+  const f=egenFane(fid); const s=document.getElementById('s-egen-'+fid); if(!f||!s) return;
+  const ta=s.querySelector('textarea'); const sider=egenSider(f);
+  let akt=Math.min(egenAktSide[fid]||0,sider.length-1); egenAktSide[fid]=akt;
+  const nav=s.querySelector('.egensider');
+  const tegnNav=()=>{ nav.innerHTML='<button data-s="-1" '+(akt===0?'disabled':'')+'>‹</button>'
+    +sider.map((_,i)=>'<button data-s="'+i+'" class="'+(i===akt?'akt':'')+'">'+(i+1)+'</button>').join('')
+    +'<button data-s="+1" '+(akt>=sider.length-1?'disabled':'')+'>›</button>'; };
+  tegnNav(); egenHoejde(ta);
+  if(s.classList.contains('aktiv')&&ta.clientHeight){ egenFlyd(f,ta,0); akt=Math.min(akt,sider.length-1); egenAktSide[fid]=akt; }
+  if(document.activeElement!==ta||fokus!==undefined){ ta.value=sider[akt]; }
+  tegnNav();
+  if(s.classList.contains('aktiv')) document.getElementById('sidefod').textContent='— '+(SIDETAL['egen-'+fid]||'·')+(sider.length>1?' · '+(akt+1)+'/'+sider.length:'')+' —';
+  if(fokus!==undefined){ ta.focus(); try{ ta.selectionStart=ta.selectionEnd=fokus; }catch(e){} }
+}
+function egenSkrevet(fid,ta){
+  const f=egenFane(fid); if(!f) return;
+  const sider=egenSider(f); const akt=egenAktSide[fid]||0; sider[akt]=ta.value; egenSaet(f);
+  const sel=ta.selectionStart; let fokus=sel;
+  egenFlyd(f,ta,akt);
+  let i=akt; while(fokus>sider[i].length&&i<sider.length-1){ fokus-=sider[i].length+1; i++; }   /* markøren fulgte med over på en senere side */
+  egenAktSide[fid]=i; fokus=Math.max(0,fokus);
+  gemEgneFaner(); egenVisSide(fid,fokus);
+  if(f.udtraek) planlaegUdtraek(fid);
+}
 function visEgneFaner(){
   const faner=document.getElementById('faner'), sys=document.getElementById('s-system');
   const ids=new Set(egneFaner.liste.map(f=>'egen-'+f.id));
@@ -2544,10 +2612,18 @@ function visEgneFaner(){
         +'<button class="egenknap" data-g="nu">'+ikon('naal')+' Træk ud nu</button>'
         +'<button class="egenknap" data-g="omdoeb">Omdøb</button><button class="egenknap" data-g="slet">Slet fane</button></div>'
         +'<textarea class="kladde egentekst" placeholder="skriv løs — én ting pr. linje, hvis den skal kunne trækkes ud"></textarea>'
-        +'<div class="udtraek"></div>';
+        +'<div class="egensider"></div><div class="udtraek"></div>';
       sys.parentNode.insertBefore(s,sys);
       const ta=s.querySelector('textarea');
-      ta.addEventListener('input',()=>{ const g=egenFane(fid); if(!g) return; g.tekst=ta.value; gemEgneFaner(); egenHoejde(ta); if(g.udtraek) planlaegUdtraek(fid); });
+      ta.addEventListener('input',()=>egenSkrevet(fid,ta));
+      s.querySelector('.egensider').addEventListener('click',e=>{
+        const k=e.target.closest('button'); const g=egenFane(fid); if(!k||!g) return;
+        const sider=egenSider(g); let akt=egenAktSide[fid]||0;
+        if(k.dataset.s==='-1') akt=Math.max(0,akt-1);
+        else if(k.dataset.s==='+1') akt=Math.min(sider.length-1,akt+1);
+        else akt=+k.dataset.s;
+        egenAktSide[fid]=akt; egenVisSide(fid,sider[akt].length);
+      });
       s.querySelector('.egenbar').addEventListener('click',e=>{
         const g=egenFane(fid); if(!g) return;
         if(e.target.closest('.egentnd')){ g.udtraek=!g.udtraek; gemEgneFaner(); visEgneFaner(); if(g.udtraek) traekUd(fid); return; }
@@ -2560,7 +2636,7 @@ function visEgneFaner(){
     s.querySelector('.rubrik').textContent=f.navn;
     s.querySelector('.egentnd .tnd').classList.toggle('til',!!f.udtraek);
     const ta=s.querySelector('textarea');
-    if(document.activeElement!==ta&&ta.value!==(f.tekst||'')){ ta.value=f.tekst||''; if(s.classList.contains('aktiv')) egenHoejde(ta); }
+    if(document.activeElement!==ta){ const sd=egenSider(f); const akt=Math.min(egenAktSide[f.id]||0,sd.length-1); if(ta.value!==sd[akt]) ta.value=sd[akt]; if(s.classList.contains('aktiv')) egenVisSide(f.id); }
     visUdtraek(f,s);
   });
 }
@@ -2614,12 +2690,13 @@ async function traekUd(fid){
 function nyEgenFane(){
   try{ if(navigator.vibrate) navigator.vibrate(20); }catch(e){}
   const n=(prompt('Ny fane — hvad skal den hedde?','')||'').trim(); if(!n) return;
-  const f={id:Date.now().toString(36),navn:n.slice(0,24),tekst:'',udtraek:false,trukket:{}};
+  const f={id:Date.now().toString(36),navn:n.slice(0,24),tekst:'',sider:[''],udtraek:false,trukket:{}};
   egneFaner.liste.push(f); gemEgneFaner(); visEgneFaner(); visIndstillinger();
   const fs=document.getElementById('forside'); fs.classList.add('aaben'); skiftSide('egen-'+f.id); gfanerSynlighed();
   setTimeout(()=>{ const t=document.querySelector('#s-egen-'+f.id+' textarea'); if(t) t.focus(); },650);
 }
 visEgneFaner();
+window.addEventListener('resize',()=>{ const a=document.querySelector('.sektion.egen.aktiv'); if(a) egenVisSide(a.id.slice(7)); });
 
 /* opsætning: hent den fælles forside ved start og når bogen får fokus igen (fx efter ændring på telefonen) */
 hentOpsaet();
