@@ -106,6 +106,7 @@ body{
 .fane:nth-child(13){--rot:-1.7deg;font-size:9.5px}
 .fane:nth-child(14){--rot:1.3deg;font-size:9.5px}
 .fane:nth-child(15){--rot:-1.4deg;font-size:9px}
+.fane:nth-child(16){--rot:1.1deg;font-size:9px}
 .fane:nth-child(1){background:#E8820A}
 .fane:nth-child(2){background:#f2a2a2}
 .fane:nth-child(3){background:#f4c04e}
@@ -120,7 +121,8 @@ body{
 .fane:nth-child(12){background:#e07a7a}
 .fane:nth-child(13){background:#9fb4c7}
 .fane:nth-child(14){background:#a8d8a0}
-.fane:nth-child(15){background:#c4c4c4}
+.fane:nth-child(15){background:#b7c98a}
+.fane:nth-child(16){background:#c4c4c4}
 /* egne faner (langt tryk på omslaget) — farve sættes inline, de ligger efter System */
 .fane.egen{font-size:9.5px;--rot:-1.4deg}
 .fane.egen:nth-child(even){--rot:1.5deg}
@@ -507,6 +509,21 @@ body.pr-patina .patina{display:block}
 .stat .sv b{color:#a8690f}
 .typevalg{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 2px}
 
+/* ---------- 🔧 VEDLIGEHOLD ---------- */
+.fane .antal.roed{background:#c0392b}
+.vd{display:flex;align-items:center;gap:10px;padding:5px 0;min-height:38px;border-bottom:1px dashed #00000014}
+.vd .vdm{flex:1;min-width:0;display:flex;flex-direction:column}
+.vd .tn{font-family:'Caveat',cursive;font-size:23px;line-height:1.05;color:#1d1d22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.vd .vdi{font-size:10.5px;color:#8d8679;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd .vds{flex:0 0 auto;max-width:42%;font-size:11px;font-weight:bold;color:#55503f;text-align:right}
+.vd .firk{cursor:pointer}
+.vd.forfalden .vds{color:#c0392b}
+.vd.forfalden .firk:not(.fuld){border-color:#c0392b}
+.vd.snart .vds{color:#a8690f}
+.vd.ukendt .vds{color:#b4ab99;font-weight:normal}
+.vd.gjort .tn{color:#6b6555}
+.vd.gjort .vds{color:#2e7d4f}
+
 </style>
 </head>
 <body>
@@ -553,6 +570,7 @@ body.pr-patina .patina{display:block}
 <symbol id="ik-person" viewBox="0 0 24 24"><circle cx="12" cy="7.7" r="3.3"/><path d="M5.6 20c.6-4.1 3-6.4 6.4-6.4s5.8 2.3 6.4 6.4"/></symbol>
 <symbol id="ik-advarsel" viewBox="0 0 24 24"><path d="M12 4.2L3.6 19.4h16.8z"/><path d="M12 9.8v4.4 M12 16.6v.2"/></symbol>
 <symbol id="ik-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M8.3 12.4l2.7 2.9 4.7-6"/></symbol>
+<symbol id="ik-noegle" viewBox="0 0 24 24"><path d="M15.2 4.4c-2.3-.6-4.6.6-5.4 2.8-.4 1-.4 2.1 0 3.1l-5.6 5.6c-.9.9-.9 2.3 0 3.1.9.9 2.3.9 3.1 0l5.6-5.6c1 .4 2.1.4 3.1 0 2.2-.8 3.4-3.1 2.8-5.4l-2.6 2.6-2.5-.6-.6-2.5z"/></symbol>
 <symbol id="ik-track" viewBox="0 0 24 24"><path d="M5.2 5.4v12.8M9 5.2v13.1M12.8 5.5v12.6M16.6 5.3v12.9"/><path d="M3.4 16.2c5.3-3 10.8-5.9 17.2-8.4"/></symbol>
 <symbol id="ik-foto" viewBox="0 0 24 24"><path d="M4.6 7.9h2.9l1.5-2.3h6l1.5 2.3h2.9c.6 0 1 .4 1 1v9.6c0 .6-.4 1-1 1H4.6c-.6 0-1-.4-1-1V8.9c0-.6.4-1 1-1z"/><circle cx="12" cy="13.2" r="3.3"/></symbol>
 <!-- stickers til forsiden (med egne farver) -->
@@ -754,6 +772,25 @@ body.pr-patina .patina{display:block}
         </div>
       </div>
 
+      <!-- 🔧 VEDLIGEHOLD: tilbagevendende opgaver med interval (synkes; forfaldne kommer på morgen-checklisten) -->
+      <div class="sektion" id="s-vedligehold">
+        <h1 class="rubrik">Vedligehold</h1>
+        <div class="dato" id="vdDato">tilbagevendende opgaver</div>
+        <div class="noegle">tryk på firkanten når opgaven er gjort (tryk igen for at fortryde) · tryk på navnet for at rette navn/interval · tryk på den lille linje for at sætte hvornår den sidst blev gjort · forfaldne kommer på morgen-checklisten — krydser du den af dér, er den også gjort her</div>
+        <div id="vdListe"></div>
+        <div class="grupperubrik"><svg class="ik"><use href="#ik-mc"/></svg> Kilometertal</div>
+        <div class="noegle">skriv km-tallet en gang imellem, så ved bogen hvornår km-opgaverne forfalder</div>
+        <div id="vdKt"></div>
+        <div class="ugehoved"><span></span><button id="vdNytKt">+ køretøj</button></div>
+        <div class="grupperubrik"><svg class="ik"><use href="#ik-plus"/></svg> Ny opgave</div>
+        <div class="noegle">fx "rens afløb hver 3 md" · "test røgalarmer hver måned" · "rens tagrender hvert år 15/11" · "olieskift T700 10.000 km eller 12 md" · tilføj "sidst 12/9" hvis du ved hvornår den sidst blev gjort</div>
+        <div class="skrivlinje">
+          <span class="firk"></span>
+          <input id="vdNyInput" placeholder="opgave + interval — tryk retur" enterkeyhint="done" autocomplete="off">
+        </div>
+        <div class="tom" id="vdFejl" style="display:none"></div>
+      </div>
+
       <!-- ✏️ KLADDE: blank side til kradserier -->
       <div class="sektion" id="s-kladde">
         <textarea id="kladde" class="kladde" placeholder="en blank side — kradsérier bliver stående (kun på denne enhed)"></textarea>
@@ -918,6 +955,7 @@ body.pr-patina .patina{display:block}
     <button class="fane" data-s="gaver"><span class="em"><svg class="ik"><use href="#ik-gave"/></svg></span>Gaver</button>
     <button class="fane" data-s="mc"><span class="em"><svg class="ik"><use href="#ik-mc"/></svg></span>MC</button>
     <button class="fane" data-s="tracking"><span class="em"><svg class="ik"><use href="#ik-track"/></svg></span>Tracking</button>
+    <button class="fane" data-s="vedligehold"><span class="em"><svg class="ik"><use href="#ik-noegle"/></svg></span>Vedligehold</button>
     <button class="fane" data-s="system"><span class="em"><svg class="ik"><use href="#ik-tandhjul"/></svg></span>System</button>
   </div>
   <div class="gfaner" id="gfaner"></div>
@@ -966,7 +1004,7 @@ if(!kontaktNoegle()) visLaas(false);
 const ikon=n=>'<svg class="ik" aria-hidden="true"><use href="#ik-'+n+'"/></svg>';
 const FUNK={send:'send',slaaop:'lup',koeb:'kurv',undersoeg:'kolbe',projekt:'hammer'};
 const TAGS=['#nu','#morgen','#indkøb','#slåop','#idé','#kontakt','#projekt','#kalender','#husmøde','#tvl','#master','#engang'];
-const SIDETAL={skriv:1,tags:1,datoer:1,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19};
+const SIDETAL={skriv:1,tags:1,datoer:1,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19,vedligehold:20};
 
 /* ---------- personligt præg: gemmes pr. bruger/enhed i bogIndstil ---------- */
 const INDSTILLINGER=[
@@ -993,7 +1031,7 @@ function gemIndstil(){ sendOpsaet('indstil',indstil); try{localStorage.setItem('
    ved start hentes serverens udgave hvis den er nyere end det vi sidst synkede (bogOpsaetTid);
    hver ændring sendes (samlet efter ½ sek). Fejler sendingen, husker vi det (bogOpsaetVent) og
    sender igen ved næste start. Første gang serveren er tom, sendes enhedens egen opsætning op. */
-let opsaetTid={design:0,indstil:0}; try{Object.assign(opsaetTid,JSON.parse(localStorage.getItem('bogOpsaetTid')||'{}'))}catch(e){}
+let opsaetTid={design:0,indstil:0,faner:0,vedligehold:0}; try{Object.assign(opsaetTid,JSON.parse(localStorage.getItem('bogOpsaetTid')||'{}'))}catch(e){}
 let opsaetVent={}; try{Object.assign(opsaetVent,JSON.parse(localStorage.getItem('bogOpsaetVent')||'{}'))}catch(e){}
 /* egne fritekst-faner (langt tryk på omslaget) — synkes som 'faner'; koden ligger nederst (EGNE FANER) */
 let egneFaner={liste:[]};
@@ -1019,7 +1057,7 @@ async function hentOpsaet(){
   opsaetSidstHentet=Date.now();
   let j; try{ const r=await fetch(API+'/api/hoved/opsaet'); if(!r.ok) return; j=await r.json(); }catch(e){ return; }
   let aendret=false;
-  for(const [navn,obj,noegle] of [['design',design,'bogDesign'],['indstil',indstil,'bogIndstil'],['faner',egneFaner,'bogFaner']]){
+  for(const [navn,obj,noegle] of [['design',design,'bogDesign'],['indstil',indstil,'bogIndstil'],['faner',egneFaner,'bogFaner'],['vedligehold',vedl,'bogVedl']]){
     const serverTid=(j.opdateret||{})[navn]||0;
     if(j[navn]&&serverTid>(opsaetTid[navn]||0)&&!opsaetVent[navn]){
       Object.keys(obj).forEach(k=>delete obj[k]); Object.assign(obj,j[navn]);
@@ -1029,7 +1067,9 @@ async function hentOpsaet(){
       sendOpsaet(navn,obj);   /* ikke-sendt ændring, eller serveren er tom → vores udgave bliver den fælles */
     }
   }
-  if(aendret){ gemOpsaetTid(); if(design.titel==='Hovedet') design.titel='Paperhead'; if(!Array.isArray(egneFaner.liste)) egneFaner.liste=[]; anvendPraeg(); anvendDesign(); visForsidePynt(); visSideFotos(); visIndstillinger(); visEgneFaner(); }
+  vdSynket=true;
+  if(aendret){ gemOpsaetTid(); if(design.titel==='Hovedet') design.titel='Paperhead'; if(!Array.isArray(egneFaner.liste)) egneFaner.liste=[]; anvendPraeg(); anvendDesign(); visForsidePynt(); visSideFotos(); visIndstillinger(); visEgneFaner();
+    if(!Array.isArray(vedl.opg)) vedl.opg=[]; if(!Array.isArray(vedl.kt)) vedl.kt=[]; if(aktSide()==='vedligehold') visVedl(); else vdBadge(); }
 }
 const PAPIR={hvid:'#fdfcf7',cremet:'#faf6ec',gullig:'#f3ead2'};
 function anvendPraeg(){
@@ -1052,7 +1092,8 @@ const erMcLog=r=>/#mclog\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erMcNyt=r=>/#mcnyt\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erEvent=r=>/#event\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erTrack=r=>/#track\b/i.test((r.tags||'')+' '+(r.tekst||''));
-const erSaer=r=>erGave(r)||erMcLog(r)||erMcNyt(r)||erEvent(r)||erTrack(r); /* egne sider — holdes ude af de alm. lister */
+const erVedl=r=>/(?:^|\s)vedl:[\w-]+/.test(r.tekst||'')||/#vedligehold\b/i.test((r.tags||'')+' '+(r.tekst||''));
+const erSaer=r=>erGave(r)||erMcLog(r)||erMcNyt(r)||erEvent(r)||erTrack(r)||erVedl(r); /* egne sider — holdes ude af de alm. lister */
 /* Projekt/Rapport: pipelinens felter + routing-tags (#projekt / #slåop) så noten lander på fanen med det samme */
 const erProjekt=r=>r.funktion==='projekt'||r.kode===1||/#projekt\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erRapport=r=>!!r.rapport||(r.status!=='udfoert'&&/#sl[åa]a?op(?![\p{L}\p{N}])/iu.test((r.tags||'')+' '+(r.tekst||'')));
@@ -1089,6 +1130,7 @@ function skiftSide(s){
   else if(s==='kladde') kladdeHoejde();
   else if(s.startsWith('egen-')){ egenVisSide(s.slice(5)); }
   else if(s==='tracking'){ visTracking(); hentTrack(); }
+  else if(s==='vedligehold'){ visVedl(); hentVedlNoter(); }
   else if(s!=='skriv') hentNoter();
 }
 /* forside: tryk for at åbne bogen (ikke på design-panel/pynt) */
@@ -2479,6 +2521,325 @@ document.getElementById('trkNyInput').addEventListener('keydown',e=>{
   gemTrk(); visTracking();
 });
 
+/* ---------- 🔧 VEDLIGEHOLD: tilbagevendende opgaver med interval ----------
+   Data: localStorage 'bogVedl' = { opg:[…], kt:[{id,navn,km,d}] } — synkes som 'vedligehold' i /api/hoved/opsaet (som forsiden).
+   opg: {id, navn, type:'tid'|'dato'|'km', hver, enhed:'dag'|'uge'|'md'|'aar', dato:'MM-DD', km, mdr, kt, sidst:'ÅÅÅÅ-MM-DD'|'', sidstKm, hist:[{d,km}]}
+     tid  = hver N dage/uger/mdr/år efter sidst udført · dato = fast dato hvert år · km = hver N km (evt. "eller hver N mdr")
+   Workeren (natlig cron) laver en #morgen-note "🔧 navn … vedl:<id>" når en opgave forfalder i morgen eller er forfalden,
+   så den står på morgen-checklisten. Krydses den af dér, registrerer workeren opgaven som udført (og bogen henter det).
+   Krydses opgaven af her i bogen, arkiveres den åbne note (status 'arkiv'), så checklisten bliver ryddet. */
+const VD_ORD={dag:'dag',uge:'uge',md:'måned',aar:'år'};
+const VD_DAGE={dag:1,uge:7,md:30.44,aar:365.25};
+const VD_STD=[
+  {id:'rens-afloeb',navn:'Rens afløb',type:'tid',hver:3,enhed:'md'},
+  {id:'test-roegalarmer',navn:'Test røgalarmer',type:'tid',hver:1,enhed:'md'},
+  {id:'rens-emhaette',navn:'Rens emhættefilter',type:'tid',hver:3,enhed:'md'},
+  {id:'afkalk-kaffemaskine',navn:'Afkalk kaffemaskine',type:'tid',hver:2,enhed:'md'},
+  {id:'rens-tagrender',navn:'Rens tagrender',type:'dato',dato:'11-15'},
+  {id:'tjek-olie-t700',navn:'Tjek olie T700',type:'tid',hver:1,enhed:'md'},
+  {id:'daektryk-t700',navn:'Tjek dæktryk T700',type:'tid',hver:2,enhed:'uge'},
+  {id:'smoer-kaede-t700',navn:'Smør kæde T700',type:'km',km:800,kt:'t700'},
+  {id:'olieskift-t700',navn:'Olieskift T700',type:'km',km:10000,mdr:12,kt:'t700'},
+];
+let vedl={opg:null,kt:null};
+try{Object.assign(vedl,JSON.parse(localStorage.getItem('bogVedl')||'{}'))}catch(e){}
+(function vdInit(){
+  let ny=false;
+  if(!Array.isArray(vedl.kt)){ vedl.kt=[{id:'t700',navn:'Yamaha T700',km:null,d:''}]; ny=true; }
+  if(!Array.isArray(vedl.opg)){ vedl.opg=VD_STD.map(o=>Object.assign({sidst:'',sidstKm:null,hist:[]},o)); ny=true; }
+  /* kun lokalt: er serveren tom, sender hentOpsaet() startlisten op — ellers vinder serverens udgave */
+  if(ny) try{localStorage.setItem('bogVedl',JSON.stringify(vedl))}catch(e){}
+})();
+function gemVedl(){ sendOpsaet('vedligehold',vedl); try{localStorage.setItem('bogVedl',JSON.stringify(vedl))}catch(e){} vdBadge(); }
+const vdD=s=>new Date(s+'T12:00:00');
+function vdPlus(iso,n,enh){
+  const d=vdD(iso);
+  if(enh==='md'||enh==='aar'){
+    const m=enh==='aar'?12*n:n, dag=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+m);
+    d.setDate(Math.min(dag,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));
+  }else d.setDate(d.getDate()+n*(enh==='uge'?7:1));
+  return isoDag(d);
+}
+const vdDiff=(a,b)=>Math.round((vdD(a)-vdD(b))/864e5);   /* a − b i dage */
+const vdKt=id=>vedl.kt.find(k=>k.id===id);
+const VD_RANG={forfalden:0,snart:1,ok:2,ukendt:3};
+const vdVaerst=(a,b)=>a==='ukendt'?b:b==='ukendt'?a:(VD_RANG[a]<=VD_RANG[b]?a:b);
+/* status for én opgave: {st:'forfalden'|'snart'|'ok'|'ukendt', forfald, dage, kmTil} — samme regler som workerens vdForfalden */
+function vdStatus(o,idag){
+  idag=idag||isoDag();
+  let forfald=null, kmTil=null;
+  if(o.type==='tid'&&o.sidst) forfald=vdPlus(o.sidst,o.hver||1,o.enhed||'md');
+  if(o.type==='dato'&&o.dato){
+    const y=+idag.slice(0,4), occ=a=>a+'-'+o.dato;
+    const L=occ(y)<=idag?occ(y):occ(y-1);                       /* seneste gang datoen var */
+    if(!o.sidst) forfald=occ(y)>=idag?occ(y):occ(y+1);
+    else if(o.sidst>=vdPlus(L,-30,'dag')) forfald=occ(+L.slice(0,4)+1);   /* gjort (op til 30 dage før) → næste år */
+    else forfald=L;
+  }
+  if(o.type==='km'){
+    const k=vdKt(o.kt);
+    if(k&&k.km!=null&&o.sidstKm!=null&&o.km) kmTil=o.sidstKm+o.km-k.km;
+    if(o.mdr&&o.sidst) forfald=vdPlus(o.sidst,o.mdr,'md');
+  }
+  const dage=forfald?vdDiff(forfald,idag):null;
+  const per=o.type==='tid'?(o.hver||1)*VD_DAGE[o.enhed||'md']:o.type==='dato'?365:(o.mdr||12)*30.44;
+  let st='ukendt';
+  if(dage!==null) st=dage<=0?'forfalden':dage<=Math.min(14,Math.max(3,per*.15))?'snart':'ok';
+  if(kmTil!==null) st=vdVaerst(st,kmTil<=0?'forfalden':kmTil<=Math.max(100,o.km*.1)?'snart':'ok');
+  return {st,forfald,dage,kmTil};
+}
+const vdKm=n=>Math.round(+n||0).toLocaleString('da-DK');
+const vdDM=iso=>{const d=vdD(iso);return d.getDate()+'/'+(d.getMonth()+1)+(iso.slice(0,4)!==isoDag().slice(0,4)?' '+iso.slice(2,4):'')};
+function vdIntTxt(o){
+  if(o.type==='tid'){ const n=o.hver||1, e=o.enhed||'md'; return (e==='aar'?'hvert ':'hver ')+(n>1?n+'. ':'')+VD_ORD[e]; }
+  if(o.type==='dato'){ const [m,d]=o.dato.split('-'); return 'hvert år d. '+(+d)+'/'+(+m); }
+  const k=vdKt(o.kt);
+  return 'hver '+vdKm(o.km)+' km'+(o.mdr?' el. '+o.mdr+' mdr':'')+(k?' · '+k.navn:'');
+}
+/* tekst der kan parses tilbage (bruges når man retter en opgave) */
+function vdTilTekst(o){
+  if(o.type==='tid') return o.navn+' hver '+(o.hver||1)+' '+({dag:'dage',uge:'uger',md:'md',aar:'år'})[o.enhed||'md'];
+  if(o.type==='dato'){ const [m,d]=o.dato.split('-'); return o.navn+' hvert år '+(+d)+'/'+(+m); }
+  return o.navn+' '+o.km+' km'+(o.mdr?' eller '+o.mdr+' md':'');
+}
+function vdStatusTxt(o,s){
+  const dele=[];
+  if(s.dage!==null) dele.push(s.dage<-1?(-s.dage)+' dage over':s.dage===-1?'i går':s.dage===0?'i dag':s.dage===1?'i morgen'
+    :(s.dage<60?'om '+s.dage+' dage':'om '+Math.round(s.dage/30.44)+' mdr')+' · '+vdDM(s.forfald));
+  if(s.kmTil!==null) dele.push(s.kmTil<=0?vdKm(-s.kmTil)+' km over':'om '+vdKm(s.kmTil)+' km');
+  if(!dele.length){
+    if(o.type==='km'){ const k=vdKt(o.kt); return !k?'mangler køretøj':k.km==null?'mangler km-tal':'aldrig registreret'; }
+    return 'aldrig registreret';
+  }
+  return dele.join(' · ');
+}
+/* "12/9" · "12/9-26" · "12.9.2026" · "2026-09-12" · "15. nov" · "1. april" → {d,m,y|null} */
+const VD_MDR={jan:1,feb:2,mar:3,apr:4,maj:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dec:12};
+const VD_DATO_RE=/(\d{4})-(\d{2})-(\d{2})|(?<![\d.,])(\d{1,2})\s*[./]\s*(\d{1,2})(?:\s*[./-]\s*(\d{4}|\d{2}))?(?![\d.,]*\d)|(?<![\d])(\d{1,2})\.?\s*(jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)\p{L}*\.?(?:\s+(\d{4}))?/iu;
+function vdDato(s){
+  const m=String(s||'').match(VD_DATO_RE); if(!m) return null;
+  let r;
+  if(m[1]) r={y:+m[1],m:+m[2],d:+m[3]};
+  else if(m[4]) r={d:+m[4],m:+m[5],y:m[6]?(m[6].length===2?2000+ +m[6]:+m[6]):null};
+  else r={d:+m[7],m:VD_MDR[m[8].toLowerCase()],y:m[9]?+m[9]:null};
+  if(r.m<1||r.m>12||r.d<1||r.d>31) return null;
+  r.raa=m[0]; r.idx=m.index; return r;
+}
+const vdPad=n=>String(n).padStart(2,'0');
+/* sidst-dato uden årstal = seneste gang datoen var (i år eller sidste år) */
+function vdIso(r){
+  if(!r) return '';
+  let y=r.y; const idag=isoDag();
+  if(!y){ y=+idag.slice(0,4); if(y+'-'+vdPad(r.m)+'-'+vdPad(r.d)>idag) y--; }
+  return y+'-'+vdPad(r.m)+'-'+vdPad(r.d);
+}
+const VD_KM_RE=/(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+)\s*(?:km|kilometer)(?![\p{L}])/iu;
+/* "rens afløb hver 3 md" · "test røgalarmer hver måned" · "rens tagrender hvert år 15/11" · "olieskift T700 10.000 km eller 12 md"
+   · "sidst 12/9" sætter hvornår den sidst blev gjort → {navn,type,…,kt,ktFundet,sidst} eller null */
+function vdParse(raa){
+  let t=' '+String(raa||'').replace(/#\S+/g,' ')+' ';
+  const p={};
+  const sm=t.match(/(?<![\p{L}])sidst(?:\s+gjort)?\s+/iu);
+  if(sm){ const r=vdDato(t.slice(sm.index+sm[0].length)); if(r&&r.idx<3){ p.sidst=vdIso(r);
+    t=t.slice(0,sm.index)+' '+t.slice(sm.index+sm[0].length+r.idx+r.raa.length); } }
+  const km=t.match(VD_KM_RE);
+  const n=x=>x?parseInt(x,10):1;
+  const ENH=[['(?:dage|dag|døgn)','dag'],['(?:uger|uge)','uge'],['(?:måneder|måned|mdr|md)','md'],['(?:år)','aar']];
+  if(km){
+    p.type='km'; p.km=parseInt(km[1].replace(/[.\s]/g,''),10);
+    t=t.slice(0,km.index)+' '+t.slice(km.index+km[0].length);
+    const el=t.match(/(?<![\p{L}])(?:eller|el\.?)\s+(?:hver(?:t)?\s+)?(\d+)?\.?\s*(måneder|måned|mdr|md|år)(?![\p{L}])/iu);
+    if(el){ p.mdr=n(el[1])*(/^år$/i.test(el[2])?12:1); t=t.slice(0,el.index)+' '+t.slice(el.index+el[0].length); }
+    const lav=t.toLowerCase().replace(/\s+/g,'');
+    const k=vedl.kt.find(k=>lav.includes(k.id.replace(/-/g,''))||lav.includes(k.navn.toLowerCase().replace(/\s+/g,'')));
+    p.kt=k?k.id:(vedl.kt[0]?vedl.kt[0].id:null); p.ktFundet=!!k;
+  }else{
+    const d=vdDato(t);
+    if(d){
+      p.type='dato'; p.dato=vdPad(d.m)+'-'+vdPad(d.d);
+      t=t.slice(0,d.idx)+' '+t.slice(d.idx+d.raa.length);
+      t=t.replace(/(?<![\p{L}])(?:hvert\s+år|årligt|hvert\s+år\s+d(?:en)?\.?|d\.|den|på)(?![\p{L}])/giu,' ');
+    }else{
+      const ord=[[/(?<![\p{L}])dagligt?(?![\p{L}])/iu,1,'dag'],[/(?<![\p{L}])ugentligt?(?![\p{L}])/iu,1,'uge'],[/(?<![\p{L}])månedligt?(?![\p{L}])/iu,1,'md'],
+        [/(?<![\p{L}])kvartalsvis(?![\p{L}])/iu,3,'md'],[/(?<![\p{L}])halvårligt?(?![\p{L}])/iu,6,'md'],[/(?<![\p{L}])årligt?(?![\p{L}])/iu,1,'aar']];
+      for(const [re,h,e] of ord){ const m=t.match(re); if(m){ p.type='tid'; p.hver=h; p.enhed=e; t=t.slice(0,m.index)+' '+t.slice(m.index+m[0].length); break; } }
+      if(!p.type) for(const [re,e] of ENH){
+        const m=t.match(new RegExp('(?<![\\p{L}])(?:(?:hver(?:t)?|hver\\s+anden|hvert\\s+andet)\\s+(\\d+)?\\.?\\s*|(\\d+)\\.?\\s*)'+re+'(?![\\p{L}])','iu'));
+        if(m){ p.type='tid'; p.enhed=e; p.hver=/anden|andet/i.test(m[0])?2:n(m[1]||m[2]); t=t.slice(0,m.index)+' '+t.slice(m.index+m[0].length); break; }
+      }
+    }
+  }
+  if(!p.type) return null;
+  let navn=t.replace(/(?<![\p{L}])(?:hver|hvert|eller|el\.)(?![\p{L}])/giu,' ').replace(/[,;:–-]+/g,' ').replace(/\s{2,}/g,' ').trim();
+  if(!navn) return null;
+  p.navn=navn.charAt(0).toUpperCase()+navn.slice(1);
+  return p;
+}
+function vdUnikId(navn){ let b=trkSlug(navn)||'opgave', id=b, i=2; while(vedl.opg.some(o=>o.id===id)) id=b+'-'+(i++); return id; }
+function vdBadge(){
+  const f=document.querySelector('.fane[data-s="vedligehold"]'); if(!f) return;
+  const idag=isoDag(), n=vedl.opg.filter(o=>vdStatus(o,idag).st==='forfalden').length;
+  let b=f.querySelector('.antal');
+  if(n){ if(!b){b=document.createElement('span');b.className='antal roed';f.appendChild(b);} b.textContent=n; }
+  else if(b) b.remove();
+}
+function visVedl(){
+  const idag=isoDag();
+  const rk=vedl.opg.map(o=>({o,s:vdStatus(o,idag)}));
+  const big=1e9;
+  rk.sort((a,b)=>VD_RANG[a.s.st]-VD_RANG[b.s.st]
+    ||Math.min(a.s.dage??big,(a.s.kmTil??big)/40)-Math.min(b.s.dage??big,(b.s.kmTil??big)/40)
+    ||a.o.navn.localeCompare(b.o.navn,'da'));
+  const antalF=rk.filter(x=>x.s.st==='forfalden').length;
+  document.getElementById('vdDato').textContent='tilbagevendende opgaver — '+(antalF?antalF+' forfald'+(antalF>1?'ne':'en'):'intet forfaldent')+' · '+vedl.opg.length+' i alt';
+  const GR={forfalden:['advarsel','Forfaldne'],snart:['ur','Snart'],ok:['kalender','Senere'],ukendt:['blyant','Ikke registreret endnu']};
+  let h='', sidst=null;
+  rk.forEach(({o,s})=>{
+    if(s.st!==sidst){ sidst=s.st; h+='<div class="grupperubrik">'+ikon(GR[s.st][0])+' '+GR[s.st][1]+'</div>'; }
+    const gjortIdag=o.sidst===idag;
+    const info=vdIntTxt(o)+' · sidst '+(o.sidst?vdDM(o.sidst)+(o.type==='km'&&o.sidstKm!=null?' ved '+vdKm(o.sidstKm)+' km':''):'—');
+    h+='<div class="vd '+s.st+(gjortIdag?' gjort':'')+'"><span class="firk'+(gjortIdag?' fuld':'')+'" data-gjort="'+atr(o.id)+'" title="'+(gjortIdag?'Fortryd':'Udført i dag')+'"></span>'
+      +'<div class="vdm"><span class="tn" data-ret="'+atr(o.id)+'" title="Ret navn/interval">'+esc(o.navn)+'</span>'
+      +'<span class="vdi" data-sidst="'+atr(o.id)+'" title="Sæt hvornår den sidst blev gjort">'+esc(info)+'</span></div>'
+      +'<span class="vds">'+esc(gjortIdag?'gjort i dag ✓':vdStatusTxt(o,s))+'</span>'
+      +'<button class="tagslet" data-vslet="'+atr(o.id)+'" title="Fjern opgaven">✕</button></div>';
+  });
+  document.getElementById('vdListe').innerHTML=h||'<div class="tom">Ingen opgaver — skriv en nederst</div>';
+  document.getElementById('vdKt').innerHTML=vedl.kt.map(k=>'<div class="trk"><span class="tn">'+esc(k.navn)+'</span>'
+    +'<input type="text" inputmode="numeric" class="tv vdkm" data-kt="'+atr(k.id)+'" value="'+(k.km!=null?vdKm(k.km):'')+'" placeholder="km nu">'
+    +'<span class="enh">km'+(k.d?' · '+vdDM(k.d):'')+'</span>'
+    +'<button class="tagslet" data-ktslet="'+atr(k.id)+'" title="Fjern køretøjet">✕</button></div>').join('')
+    ||'<div class="tom">Ingen køretøjer</div>';
+  vdBadge();
+}
+/* checklisten: åbne noter (id pr. opgave) + noter krydset af dér siden sidst → registrér som udført */
+let vdAaben={}, vdNoterHentet=0, vdSynket=false;   /* vdSynket: sat af hentOpsaet() når serverens liste er hentet */
+async function hentVedlNoter(tving){
+  if(!kontaktNoegle()||!vdSynket||(!tving&&Date.now()-vdNoterHentet<20000)) return;
+  vdNoterHentet=Date.now();
+  try{
+    const rs=await fetch(API+'/api/hoved?status=alle&limit=300&q='+encodeURIComponent('vedl:'));
+    if(!rs.ok) return;
+    const rows=(await rs.json())||[]; const aab={}; let aendret=false;
+    rows.slice().sort((a,b)=>a.id-b.id).forEach(r=>{
+      const m=String(r.tekst||'').match(/(?:^|\s)vedl:([\w-]+)/); if(!m) return;
+      const o=vedl.opg.find(x=>x.id===m[1]); if(!o) return;
+      if(r.status==='aaben'){ aab[o.id]=r.id; return; }
+      if(r.status!=='udfoert'||!r.udfoert_dato) return;
+      const dt=new Date(String(r.udfoert_dato).replace(' ','T')+'Z'); if(isNaN(dt)) return;
+      const d=isoDag(dt);
+      if(!o.sidst||d>o.sidst){ vdGjort(o,d,null); aendret=true; }
+    });
+    vdAaben=aab;
+    if(aendret) gemVedl();
+    if(aendret||aktSide()==='vedligehold') visVedl(); else vdBadge();
+  }catch(e){}
+}
+function vdGjort(o,dag,km){
+  const k=o.type==='km'?vdKt(o.kt):null;
+  o.sidst=dag; o.sidstKm=o.type==='km'?(km!=null?km:(k&&k.km!=null?k.km:o.sidstKm)):null;
+  if(k&&km!=null&&(k.km==null||km>k.km)){ k.km=km; k.d=dag; }
+  if(!Array.isArray(o.hist)) o.hist=[];
+  o.hist.push({d:dag,km:o.sidstKm}); o.hist.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  if(o.hist.length>30) o.hist=o.hist.slice(-30);
+}
+/* gjort i bogen → den åbne checkliste-note arkiveres (ikke 'udfoert', så en fortrydelse her ikke bliver "gjort" igen) */
+async function vdLukNote(id){
+  if(!kontaktNoegle()) return;
+  if(!vdAaben[id]) await hentVedlNoter(true);
+  const nid=vdAaben[id]; if(!nid) return;
+  delete vdAaben[id];
+  try{ await fetch(API+'/api/hoved/'+nid,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'arkiv',resultat:'🔧 udført i bogen'})}); }catch(e){}
+}
+const vdNum=s=>{const v=parseInt(String(s||'').replace(/[^\d]/g,''),10);return isNaN(v)?null:v};
+const vdEl=document.getElementById('s-vedligehold');
+vdEl.addEventListener('click',e=>{
+  const idag=isoDag();
+  const g=e.target.closest('.firk[data-gjort]');
+  if(g){
+    const o=vedl.opg.find(x=>x.id===g.dataset.gjort); if(!o) return;
+    if(o.sidst===idag){   /* fortryd dagens */
+      if(!confirm('Fortryd at "'+o.navn+'" er gjort i dag?')) return;
+      o.hist=(o.hist||[]).filter(h=>h.d!==idag);
+      const f=o.hist[o.hist.length-1]; o.sidst=f?f.d:''; o.sidstKm=f?f.km:null;
+      gemVedl(); visVedl(); return;
+    }
+    let km=null;
+    if(o.type==='km'){
+      const k=vdKt(o.kt);
+      const svar=prompt('Kilometertal på '+(k?k.navn:'køretøjet')+' nu?',k&&k.km!=null?String(k.km):'');
+      if(svar===null) return;
+      km=vdNum(svar);
+    }
+    vdGjort(o,idag,km); gemVedl(); visVedl(); vdLukNote(o.id); return;
+  }
+  const si=e.target.closest('.vdi[data-sidst]');
+  if(si){
+    const o=vedl.opg.find(x=>x.id===si.dataset.sidst); if(!o) return;
+    const svar=prompt('Hvornår blev "'+o.navn+'" sidst gjort? (fx 12/9, 12/9-2026 eller 2026-09-12)',o.sidst?vdDM(o.sidst).replace(' ','-'):'');
+    if(svar===null||!svar.trim()) return;
+    const d=vdIso(vdDato(svar)); if(!d||d>idag){ alert('Kunne ikke læse datoen — skriv fx 12/9'); return; }
+    let km=null;
+    if(o.type==='km'){ const s2=prompt('Kilometertal dengang? (tomt = ved ikke)',o.sidstKm!=null?String(o.sidstKm):''); if(s2===null) return; km=vdNum(s2); }
+    o.hist=(o.hist||[]).filter(h=>h.d!==d);
+    if(!o.sidst||d>=o.sidst){ vdGjort(o,d,null); if(o.type==='km'){ o.sidstKm=km; o.hist[o.hist.length-1].km=km; } }
+    else{ o.hist.push({d,km}); o.hist.sort((a,b)=>a.d<b.d?-1:1); }
+    gemVedl(); visVedl(); return;
+  }
+  const r=e.target.closest('.tn[data-ret]');
+  if(r){
+    const o=vedl.opg.find(x=>x.id===r.dataset.ret); if(!o) return;
+    const svar=prompt('Ret opgaven — navn og interval (fx "rens afløb hver 3 md", "tagrender hvert år 15/11", "olieskift 10.000 km eller 12 md")',vdTilTekst(o));
+    if(svar===null||!svar.trim()) return;
+    const p=vdParse(svar); if(!p){ alert('Mangler et interval — fx "hver 3 md", "hvert år 15/11" eller "800 km"'); return; }
+    ['hver','enhed','dato','km','mdr'].forEach(k=>delete o[k]);
+    const kt=o.kt;
+    Object.assign(o,{navn:p.navn,type:p.type},p.hver?{hver:p.hver,enhed:p.enhed}:{},p.dato?{dato:p.dato}:{},p.km?{km:p.km}:{},p.mdr?{mdr:p.mdr}:{});
+    if(p.type==='km') o.kt=(p.ktFundet||!kt)?p.kt:kt; else delete o.kt;
+    if(p.sidst){ o.hist=(o.hist||[]).filter(h=>h.d!==p.sidst); vdGjort(o,p.sidst,null); if(o.type==='km') o.sidstKm=null; }
+    gemVedl(); visVedl(); return;
+  }
+  const sl=e.target.closest('.tagslet[data-vslet]');
+  if(sl){
+    const o=vedl.opg.find(x=>x.id===sl.dataset.vslet); if(!o||!confirm('Fjern "'+o.navn+'" fra vedligehold?')) return;
+    vedl.opg=vedl.opg.filter(x=>x!==o); gemVedl(); visVedl(); vdLukNote(o.id); return;
+  }
+  const ks=e.target.closest('.tagslet[data-ktslet]');
+  if(ks){
+    const k=vdKt(ks.dataset.ktslet); if(!k) return;
+    const brug=vedl.opg.filter(o=>o.kt===k.id).length;
+    if(!confirm('Fjern '+k.navn+'?'+(brug?' ('+brug+' km-opgave'+(brug>1?'r':'')+' mister deres køretøj)':''))) return;
+    vedl.kt=vedl.kt.filter(x=>x!==k); gemVedl(); visVedl();
+  }
+});
+vdEl.addEventListener('change',e=>{
+  const i=e.target.closest('input.vdkm'); if(!i) return;
+  const k=vdKt(i.dataset.kt); if(!k) return;
+  const v=vdNum(i.value); k.km=v; k.d=v!=null?isoDag():'';
+  gemVedl(); visVedl();
+});
+vdEl.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches('input.vdkm')) e.target.blur(); });
+document.getElementById('vdNytKt').addEventListener('click',()=>{
+  const n=(prompt('Nyt køretøj — hvad hedder det? (fx "Bil", "Trailer")','')||'').trim(); if(!n) return;
+  let id=trkSlug(n)||'koeretoej', b=id, i=2; while(vdKt(id)) id=b+'-'+(i++);
+  vedl.kt.push({id,navn:n.slice(0,30),km:null,d:''}); gemVedl(); visVedl();
+});
+document.getElementById('vdNyInput').addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
+  const raa=e.target.value.trim(); if(!raa) return;
+  const fejl=document.getElementById('vdFejl');
+  const p=vdParse(raa);
+  const vis=t=>{ fejl.style.display='block'; fejl.textContent=t; setTimeout(()=>fejl.style.display='none',5000); };
+  if(!p) return vis('Mangler et interval — fx "hver 3 md", "hvert år 15/11" eller "800 km"');
+  if(p.type==='km'&&!p.kt) return vis('Lav et køretøj først (+ køretøj)');
+  const o={id:vdUnikId(p.navn),navn:p.navn,type:p.type,sidst:'',sidstKm:null,hist:[]};
+  if(p.hver){o.hver=p.hver;o.enhed=p.enhed} if(p.dato)o.dato=p.dato; if(p.km){o.km=p.km;o.kt=p.kt} if(p.mdr)o.mdr=p.mdr;
+  if(p.sidst) vdGjort(o,p.sidst,null);
+  vedl.opg.push(o); e.target.value=''; fejl.style.display='none';
+  gemVedl(); visVedl();
+});
+vdBadge();
+
 /* gem */
 const ta=document.getElementById('tekst'), gem=document.getElementById('gem'), kvit=document.getElementById('kvit');
 gem.onclick=async()=>{
@@ -2699,9 +3060,9 @@ visEgneFaner();
 window.addEventListener('resize',()=>{ const a=document.querySelector('.sektion.egen.aktiv'); if(a) egenVisSide(a.id.slice(7)); });
 
 /* opsætning: hent den fælles forside ved start og når bogen får fokus igen (fx efter ændring på telefonen) */
-hentOpsaet();
-window.addEventListener('focus',hentOpsaet);
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') hentOpsaet(); });
+hentOpsaet().then(()=>hentVedlNoter());
+window.addEventListener('focus',()=>{hentOpsaet().then(()=>hentVedlNoter());});
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') hentOpsaet().then(()=>hentVedlNoter()); });
 </script>
 </body>
 </html>
