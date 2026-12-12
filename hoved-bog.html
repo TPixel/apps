@@ -235,6 +235,10 @@ body{
 .opg .t{font-family:'Caveat',cursive;font-size:24px;line-height:1.05;color:#1d1d22;text-transform:uppercase;letter-spacing:.5px;flex:1}
 /* træk-greb: træk et punkt over på en anden liste-fane på kanten */
 .opg .greb{flex:0 0 auto;color:#c6bda8;font-size:17px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:2px 5px}
+/* vigtighed = prioritet 1/2/3: rød = skal løses · blå = godt at nå i dag · grøn = nice to do. Prikken skifter niveau */
+.opg .vigt{flex:0 0 11px;width:11px;height:11px;border-radius:50%;background:#2a5ea8;cursor:pointer;box-shadow:0 0 0 2px #ffffff99}
+.opg.p1 .vigt{background:#c0392b}.opg.p3 .vigt{background:#2d8a4f}
+.opg.p1 .t{color:#b03026}.opg.p2 .t{color:#2a5ea8}.opg.p3 .t{color:#2d8a4f}
 .traekghost{
   position:fixed;z-index:50;pointer-events:none;
   font-family:'Caveat',cursive;font-size:22px;text-transform:uppercase;color:#1d1d22;
@@ -675,11 +679,11 @@ body.pr-patina .patina{display:block}
       <!-- 📋 OPGAVER -->
       <div class="sektion" id="s-opgaver">
         <h1 class="rubrik opgrubrik" id="opgTitel">Opgaver</h1>
-        <div class="dato" style="text-align:center">en liste pr. gang — de gamle bliver stående på kanten</div>
+        <div class="dato" style="text-align:center"><span style="color:#c0392b">rød</span> = skal løses · <span style="color:#2a5ea8">blå</span> = godt at nå i dag · <span style="color:#2d8a4f">grøn</span> = nice to do — tryk på prikken for at skifte</div>
         <div id="l-opgaver" class="hent">Henter…</div>
         <div class="skrivlinje" id="opgSkriv" style="display:none">
           <span class="firk"></span>
-          <input id="opgInput" placeholder="nyt punkt — tryk retur" enterkeyhint="done" autocomplete="off">
+          <input id="opgInput" placeholder="nyt punkt — tryk retur (#nu = rød · #engang = grøn)" enterkeyhint="done" autocomplete="off">
         </div>
       </div>
 
@@ -1873,15 +1877,26 @@ function visOpgaver(){
   const rows=(alleNoter||[]).filter(r=>erOpgave(r)&&r.bogliste===String(liste.id)&&r.status!=='arkiv');
   rows.sort((a,b)=>a.id-b.id);
   el.innerHTML=rows.map(r=>{
-    const st=r.status==='udfoert'?'fuld':r.status==='igang'?'halv':'hul';
-    return '<div class="opg '+st+'" data-id="'+r.id+'"><span class="firk '+st+'"></span><span class="t">'+esc((r.tekst||'').replace(/#\S+/g,'').trim())+'</span><span class="greb" title="Træk til en anden liste">⠿</span></div>';
+    const st=r.status==='udfoert'?'fuld':r.status==='igang'?'halv':'hul', p=opgNiveau(r);
+    return '<div class="opg '+st+' p'+p+'" data-id="'+r.id+'"><span class="firk '+st+'"></span><span class="vigt" title="'+VIGT_NAVN[p]+' — tryk for at skifte"></span><span class="t">'+esc((r.tekst||'').replace(/#\S+/g,'').trim())+'</span><span class="greb" title="Træk til en anden liste">⠿</span></div>';
   }).join('')||'<div class="tom" style="font-size:19px">Tom liste — skriv nederst</div>';
 }
-/* klik på et punkt = næste tilstand: hul → halv (i gang) → sort (færdig) → hul */
+/* vigtighed: notens prioritet (1 = skal/rød, 2 = normal/blå, 3 = engang/grøn). Tags ved nye punkter sætter den */
+const VIGT_NAVN={1:'Rød: skal løses',2:'Blå: godt at nå i dag',3:'Grøn: nice to do'};
+function opgNiveau(r){ const p=parseInt(r.prioritet); return p===1||p===3?p:2; }
+function opgPrio(t){ if(/(^|\s)#(nu|akut|skal|r[øo]d)(?=\s|$)/iu.test(t)) return 1; if(/(^|\s)#(engang|nice|gr[øo]n)(?=\s|$)/iu.test(t)) return 3; return null; }
+/* klik på prikken = næste niveau (blå → rød → grøn → blå); klik på et punkt = næste tilstand: hul → halv (i gang) → sort (færdig) → hul */
 document.getElementById('l-opgaver').addEventListener('click',async e=>{
   if(e.target.closest('.greb')) return;                 /* grebet er kun til at trække */
   const o=e.target.closest('.opg'); if(!o) return;
   const r=(alleNoter||[]).find(x=>String(x.id)===o.dataset.id); if(!r) return;
+  if(e.target.closest('.vigt')){
+    const p=opgNiveau(r); r.prioritet=p===2?1:p===1?3:2;
+    visOpgaver();
+    try{ await fetch(API+'/api/hoved/'+r.id,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prioritet:r.prioritet})}); }catch(err){}
+    return;
+  }
   r.status=r.status==='aaben'?'igang':r.status==='igang'?'udfoert':'aaben';
   visOpgaver();
   try{ await fetch(API+'/api/hoved/'+r.id,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -2044,9 +2059,10 @@ document.getElementById('opgInput').addEventListener('keydown',async e=>{
     const rs=await fetch(API+'/api/hoved',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({tekst:t+' #opgave',kilde:'bog',sorter:false})});
     const d=await rs.json();
-    await fetch(API+'/api/hoved/'+d.id,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({bogliste:String(aktivOpgListe),behandlet:1,titel:t.slice(0,60),resultat:'punkt på listen'})});
-    if(d.entry){ d.entry.bogliste=String(aktivOpgListe); d.entry.behandlet=1; (alleNoter||(alleNoter=[])).unshift(d.entry); }
+    const ret={bogliste:String(aktivOpgListe),behandlet:1,titel:t.slice(0,60),resultat:'punkt på listen'};
+    const pr=opgPrio(t); if(pr) ret.prioritet=pr;
+    await fetch(API+'/api/hoved/'+d.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ret)});
+    if(d.entry){ d.entry.bogliste=String(aktivOpgListe); d.entry.behandlet=1; if(pr) d.entry.prioritet=pr; (alleNoter||(alleNoter=[])).unshift(d.entry); }
     visOpgaver();
   }catch(err){ alert('Kunne ikke gemme punktet — prøv igen'); }
   inp.disabled=false; inp.focus();
@@ -2256,7 +2272,7 @@ async function gemRutet(r){
   const d=await rs.json(); const e=d.entry||{}; const id=d.id||e.id;
   if(direkte&&id){
     const ret={behandlet:1,titel:r.tekst.slice(0,60),resultat:r.fane==='opgaver'?'punkt på listen':r.fane==='tracking'?'tracking':''};
-    if(r.fane==='opgaver') ret.bogliste=String(r.liste);
+    if(r.fane==='opgaver'){ ret.bogliste=String(r.liste); const pr=opgPrio(r.tekst); if(pr) ret.prioritet=pr; }
     if(r.fane==='tracking') ret.status='udfoert';   /* et faktum, ikke en åben opgave */
     await fetch(API+'/api/hoved/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ret)});
   }
