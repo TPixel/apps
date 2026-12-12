@@ -364,6 +364,16 @@ textarea::placeholder{color:#b8b0a0}
 .pr-udenhjaelp .dato:not(#dato),.pr-udenhjaelp .noegle,
 .pr-udenhjaelp .indst .sub,.pr-udenhjaelp .tom:not(.besked){display:none}
 .hent{font-size:12px;color:#b4ab99}
+/* 📖 register */
+.regsoeg input{width:100%;box-sizing:border-box;border:none;border-bottom:1.5px solid #00000022;background:transparent;font:inherit;font-size:15px;padding:6px 2px;outline:none;color:#1d1d22}
+.regbogstav{font-family:'Caveat',cursive;font-size:28px;line-height:1;color:var(--orange);margin:16px 0 4px;border-bottom:1px solid #00000022;padding-bottom:2px}
+.regpost{display:flex;align-items:baseline;gap:8px;padding:4px 2px;border-bottom:1px dashed #00000012;cursor:pointer}
+.regpost .regnavn{flex:1;font-size:14px;font-weight:600;color:#1d1d22;line-height:1.3}
+.regpost.done .regnavn{color:#6b6555;text-decoration:line-through;text-decoration-thickness:1.5px;font-weight:500}
+.regpost .regfane{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:#8d8679;white-space:nowrap}
+.regpost .regurl{color:var(--orange);text-decoration:none;font-size:15px;padding:0 4px}
+.regblink{animation:regblink 1.6s ease-out}
+@keyframes regblink{0%{background:#f0b35055}100%{background:transparent}}
 
 /* ---------- HÅNDTEGNEDE IKONER (SVG-spriten øverst i body) ---------- */
 .ik{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.13em;flex:0 0 auto}
@@ -716,6 +726,15 @@ body.pr-patina .patina{display:block}
         </div>
       </div>
 
+      <!-- 📖 REGISTER: alt i bogen fra A til Å (uden adressebogen) -->
+      <div class="sektion" id="s-register">
+        <h1 class="rubrik">Register</h1>
+        <div class="dato">alt i bogen fra A til Å — titler, ting, idéer, firmaer, personer og links · <span id="regAntal"></span></div>
+        <div class="regsoeg"><input id="regSoeg" placeholder="søg i registret" autocomplete="off"></div>
+        <div class="noegle">tryk på et navn for at slå op · ↗ åbner et link direkte · adressebogen er ikke med</div>
+        <div id="l-register" class="hent">Henter…</div>
+      </div>
+
       <!-- ⚙️ SYSTEM -->
       <!-- 🎁 GAVER JUL 2026 -->
       <div class="sektion" id="s-gaver">
@@ -958,6 +977,7 @@ body.pr-patina .patina{display:block}
     <button class="fane" data-s="mc"><span class="em"><svg class="ik"><use href="#ik-mc"/></svg></span>MC</button>
     <button class="fane" data-s="tracking"><span class="em"><svg class="ik"><use href="#ik-track"/></svg></span>Tracking</button>
     <button class="fane" data-s="vedligehold"><span class="em"><svg class="ik"><use href="#ik-noegle"/></svg></span>Vedligehold</button>
+    <button class="fane" data-s="register"><span class="em"><svg class="ik"><use href="#ik-bog"/></svg></span>Register</button>
     <button class="fane" data-s="system"><span class="em"><svg class="ik"><use href="#ik-tandhjul"/></svg></span>System</button>
   </div>
   <div class="gfaner" id="gfaner"></div>
@@ -1006,7 +1026,7 @@ if(!kontaktNoegle()) visLaas(false);
 const ikon=n=>'<svg class="ik" aria-hidden="true"><use href="#ik-'+n+'"/></svg>';
 const FUNK={send:'send',slaaop:'lup',koeb:'kurv',undersoeg:'kolbe',projekt:'hammer'};
 const TAGS=['#nu','#morgen','#indkøb','#slåop','#idé','#kontakt','#projekt','#kalender','#husmøde','#tvl','#master','#engang'];
-const SIDETAL={skriv:1,tags:1,datoer:1,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19,vedligehold:20};
+const SIDETAL={skriv:1,tags:1,datoer:1,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19,vedligehold:20,register:21};
 
 /* ---------- personligt præg: gemmes pr. bruger/enhed i bogIndstil ---------- */
 const INDSTILLINGER=[
@@ -1125,6 +1145,7 @@ function skiftSide(s){
   document.getElementById('sidefod').textContent='— '+(SIDETAL[s]||'·')+' —';
   document.getElementById('side').scrollTop=0;
   try{localStorage.setItem('bogSidsteSide',s)}catch(e){}
+  if(s==='register'&&alleNoter) visRegister();
   if(s==='opgaver'){ opgArkiv=false; if(opgLister[0]) aktivOpgListe=opgLister[0].id; if(alleNoter) visOpgaver(); } /* seneste liste som standard */
   gfanerSynlighed(); visSideFotos();
   if(s==='gaver'||s==='mc') alleNoter=null; /* hent friske søge-resultater fra pipelinen */
@@ -1577,7 +1598,7 @@ function noteHtml(r){
 async function hentNoter(){
   if(alleNoter) return visLister();
   try{
-    const rs=await fetch(API+'/api/hoved?status=alle&limit=200');
+    const rs=await fetch(API+'/api/hoved?status=alle&limit=1000');
     const d=await rs.json(); alleNoter=Array.isArray(d)?d:(d.rows||[]);
     visLister();
   }catch(e){ ['l-aabne','l-rapporter','l-projekter','l-faerdige','l-links','l-holdmeat','l-opgaver','l-gaver','l-mcvaerk','l-mcnyt','l-datoer'].forEach(id=>document.getElementById(id).textContent='Kunne ikke hente (offline?)'); }
@@ -1589,7 +1610,7 @@ function visLister(){
   const n=ikkeK.filter(r=>!erLink(r)&&!erHoldMeat(r)&&!erOpgave(r)&&!erSaer(r));
   visAdresser(kontakter);
   visDatoer();
-  fyld('l-links', ikkeK.filter(r=>erLink(r)&&!erHoldMeat(r)&&!erOpgave(r)&&r.status!=='udfoert'), 'Ingen links endnu — del fra Safari med Hoved-genvejen');
+  fyld('l-links', ikkeK.filter(r=>erLink(r)&&!erHoldMeat(r)&&!erOpgave(r)), 'Ingen links endnu — del fra Safari med Hoved-genvejen');
   visHoldMeatListe(ikkeK);
   visOpgaver();
   visGaver(); visMcNyt(); visMcVaerk();
@@ -1606,6 +1627,7 @@ function visLister(){
   fyld('l-projekter',n.filter(erProjekt), 'Ingen projekt-noter');
   visEvNoter(ikkeK);
   fyld('l-faerdige', n.filter(r=>r.status==='udfoert').slice(0,30), 'Intet udført endnu');
+  visRegister();
   // fane-tæller på Åbne + Hold Meat
   const aabne=n.filter(r=>r.status==='aaben').length;
   const f=document.querySelector('.fane[data-s="aabne"]');
@@ -1618,6 +1640,73 @@ function visLister(){
   if(hmAntal){ if(!bh){bh=document.createElement('span');bh.className='antal';fh.appendChild(bh);} bh.textContent=hmAntal; }
   else if(bh) bh.remove();
 }
+/* ---------- 📖 REGISTER: alt i bogen fra A til Å (uden adressebogen og tracking) ---------- */
+const FANE_NAVN={aabne:'Åbne',ideer:'Idé',rapporter:'Rapport',projekter:'Projekt',links:'Link',holdmeat:'Hold Meat',opgaver:'Opgaver',events:'Events',gaver:'Gaver',mcvaerk:'MC',mcnyt:'MC',faerdige:'Færdig',tracking:'Tracking',vedligehold:'Vedligehold',adresser:'Adresse'};
+/* hvilken side en note hører hjemme på — samme rækkefølge som visLister fordeler dem */
+function noteFane(r){
+  if(erKontakt(r)) return 'adresser';
+  if(erHoldMeat(r)) return 'holdmeat';
+  if(erOpgave(r)) return 'opgaver';
+  if(erGave(r)) return 'gaver';
+  if(erMcLog(r)) return 'mcvaerk';
+  if(erMcNyt(r)) return 'mcnyt';
+  if(erEvent(r)) return 'events';
+  if(erTrack(r)) return 'tracking';
+  if(erVedl(r)) return 'vedligehold';
+  if(erLink(r)) return 'links';
+  if(r.status==='udfoert') return 'faerdige';
+  if(erIde(r)) return 'ideer';
+  if(erRapport(r)) return 'rapporter';
+  if(erProjekt(r)) return 'projekter';
+  return 'aabne';
+}
+function regTitel(r){
+  let t=erLink(r)?linkTitel(r):(r.titel||r.tekst||'');
+  t=String(t).split('\n')[0].replace(/https?:\/\/\S+/gi,'').replace(/#\S+/g,'').replace(/^[#*\-•\s]+/,'').replace(/\s{2,}/g,' ').trim();
+  return t.length>70?t.slice(0,68)+'…':t;
+}
+let regSoegeTekst='';
+function visRegister(){
+  const el=document.getElementById('l-register'); if(!el||!alleNoter) return; el.classList.remove('hent');
+  const poster=[];
+  alleNoter.filter(r=>r.status!=='arkiv'&&!erKontakt(r)&&!erTrack(r)&&!erVedl(r)).forEach(r=>{
+    const navn=regTitel(r); if(!navn) return;
+    const m=(r.tekst||'').match(/https?:\/\/[^\s<]+/i);
+    poster.push({navn,fane:noteFane(r),id:r.id,url:m?m[0]:'',done:r.status==='udfoert'});
+  });
+  egneFaner.liste.forEach(f=>poster.push({navn:f.navn,fane:'egen-'+f.id,egen:true}));
+  const q=regSoegeTekst;
+  const vis=q?poster.filter(p=>p.navn.toLowerCase().includes(q)):poster;
+  vis.sort((a,b)=>a.navn.localeCompare(b.navn,'da',{sensitivity:'base'}));
+  let h='',sidst='';
+  vis.forEach(p=>{
+    const c=p.navn.charAt(0).toUpperCase(), b=/\p{L}/u.test(c)?c:'#';
+    if(b!==sidst){ h+='<div class="regbogstav">'+b+'</div>'; sidst=b; }
+    h+='<div class="regpost'+(p.done?' done':'')+'" data-fane="'+p.fane+'"'+(p.id?' data-id="'+p.id+'"':'')+'><span class="regnavn">'+esc(p.navn)+'</span>'
+      +(p.url?'<a class="regurl" href="'+esc(p.url)+'" target="_blank" title="'+esc(p.url)+'">↗</a>':'')
+      +'<span class="regfane">'+esc(p.egen?'egen fane':(FANE_NAVN[p.fane]||p.fane))+'</span></div>';
+  });
+  document.getElementById('regAntal').textContent=(q?vis.length+' af ':'')+poster.length+' opslag';
+  el.innerHTML=h||'<div class="tom">Intet fundet</div>';
+}
+document.getElementById('regSoeg').addEventListener('input',function(){ regSoegeTekst=this.value.trim().toLowerCase(); visRegister(); });
+/* tryk på et opslag → siden hvor det bor, noten foldes ud og blinker kort */
+document.getElementById('l-register').addEventListener('click',e=>{
+  if(e.target.closest('.regurl')) return;
+  const p=e.target.closest('.regpost'); if(!p) return;
+  const fane=p.dataset.fane, id=p.dataset.id;
+  const r=id?(alleNoter||[]).find(x=>String(x.id)===id):null;
+  skiftSide(fane);
+  if(fane==='opgaver'&&r&&r.bogliste){ aktivOpgListe=parseInt(r.bogliste); opgArkiv=!!(opgLister[0]&&opgLister[0].id!==aktivOpgListe); gfanerSynlighed(); visOpgaver(); }
+  if(!id) return;
+  setTimeout(()=>{
+    const n=document.querySelector('#s-'+fane+' .note[data-id="'+id+'"], #s-'+fane+' .opg[data-id="'+id+'"]');
+    if(!n) return;
+    if(n.classList.contains('note')) n.classList.add('aaben');
+    n.scrollIntoView({block:'center',behavior:'smooth'});
+    n.classList.add('regblink'); setTimeout(()=>n.classList.remove('regblink'),1600);
+  },80);
+});
 /* ---------- adressebog: rigtige kontakter + #kontakt-noter ---------- */
 let kontaktListe=null, kontaktSort='navn', kontaktNoteListe=[], kontaktGruppe='alle', kontaktSoegeTekst='';
 document.getElementById('kontaktSoeg').addEventListener('input',function(){
