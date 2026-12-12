@@ -22,6 +22,8 @@
   --blaek:#2a2a30; --svag:#8d8679; --orange:#E8820A;
 }
 html,body{height:100%}
+/* Mac-appen har et gennemsigtigt vindue: kun bogen ses på skrivebordet */
+html.macapp,html.macapp body{background:transparent}
 body{
   font-family:-apple-system,Helvetica,Arial,sans-serif;
   background:#0C0C12;
@@ -984,6 +986,7 @@ body.pr-patina .patina{display:block}
 </div>
 
 <script>
+if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
 const BOGVERSION='v44';
