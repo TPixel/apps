@@ -212,6 +212,7 @@ body{
   display:flex; align-items:center; gap:5px;
 }
 .gfane .em{font-size:12px}
+.gfane.arkiv{color:#5a554a}.gfane.arkiv .tal{font-size:10px;opacity:.7;margin-left:3px}
 .gfane.valgt{transform:translateX(5px) rotate(var(--rot,0deg)); filter:none; background:var(--orange) !important; color:#fff}
 .gfane[data-g="alle"]{background:#d8cfb6}
 .gruppevalg{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
@@ -679,7 +680,7 @@ body.pr-patina .patina{display:block}
       <!-- 📋 OPGAVER -->
       <div class="sektion" id="s-opgaver">
         <h1 class="rubrik opgrubrik" id="opgTitel">Opgaver</h1>
-        <div class="dato" style="text-align:center"><span style="color:#c0392b">rød</span> = skal løses · <span style="color:#2a5ea8">blå</span> = godt at nå i dag · <span style="color:#2d8a4f">grøn</span> = nice to do — tryk på prikken for at skifte</div>
+        <div class="dato" style="text-align:center"><span style="color:#c0392b">rød</span> = skal løses · <span style="color:#2a5ea8">blå</span> = godt at nå i dag · <span style="color:#2d8a4f">grøn</span> = nice to do — tryk på prikken for at skifte · ældre lister under Arkiv</div>
         <div id="l-opgaver" class="hent">Henter…</div>
         <div class="skrivlinje" id="opgSkriv" style="display:none">
           <span class="firk"></span>
@@ -1124,6 +1125,7 @@ function skiftSide(s){
   document.getElementById('sidefod').textContent='— '+(SIDETAL[s]||'·')+' —';
   document.getElementById('side').scrollTop=0;
   try{localStorage.setItem('bogSidsteSide',s)}catch(e){}
+  if(s==='opgaver'){ opgArkiv=false; if(opgLister[0]) aktivOpgListe=opgLister[0].id; if(alleNoter) visOpgaver(); } /* seneste liste som standard */
   gfanerSynlighed(); visSideFotos();
   if(s==='gaver'||s==='mc') alleNoter=null; /* hent friske søge-resultater fra pipelinen */
   if(s==='events'||s==='eventops') hentEvents(); /* plakaten — egne event-noter kommer via hentNoter nedenfor */
@@ -1625,6 +1627,7 @@ const GRUPPE_ORDEN=['familie','filmbranche','motorcykel','takeaway','restaurante
 const GRUPPE_FARVER=['#f2d7ae','#f6caca','#cfe6c3','#cddcf4','#e6d4f0','#f4e8b8'];
 /* under-faner på bogkanten: adresse-grupper, opgavelister og husmøder */
 let opgLister=[], hmLister=[], aktivOpgListe=null, aktivHmListe=null;
+let opgArkiv=false; /* Opgaver: er Arkiv (de ældre lister) foldet ud på kanten? */
 async function hentLister(){
   try{
     const rs=await fetch(API+'/api/boglister'); const alle=await rs.json();
@@ -1636,10 +1639,17 @@ async function hentLister(){
 function listeFanerHtml(type){
   const lister=type==='opgaver'?opgLister:hmLister;
   const aktiv=type==='opgaver'?aktivOpgListe:aktivHmListe;
-  return lister.slice(0,9).map((l,i)=>'<button class="gfane'+(l.id===aktiv?' valgt':'')+'" data-l="'+l.id+'" data-t="'+type+'"'
+  const knap=(l,i)=>'<button class="gfane'+(l.id===aktiv?' valgt':'')+'" data-l="'+l.id+'" data-t="'+type+'"'
     +(l.id===aktiv?'':' style="background:'+GRUPPE_FARVER[i%GRUPPE_FARVER.length]+'"')
-    +'>'+esc(l.navn.length>14?l.navn.slice(0,13)+'…':l.navn)+'</button>').join('')
-    +'<button class="gfane ny" data-nyliste="'+type+'">'+ikon('plus')+' Ny</button>';
+    +'>'+esc(l.navn.length>14?l.navn.slice(0,13)+'…':l.navn)+'</button>';
+  const ny='<button class="gfane ny" data-nyliste="'+type+'">'+ikon('plus')+' Ny</button>';
+  if(type!=='opgaver') return lister.slice(0,9).map(knap).join('')+ny;
+  /* Opgaver: kun den nyeste liste på kanten — de ældre ligger under Arkiv */
+  const gamle=lister.slice(1);
+  let h=lister[0]?knap(lister[0],0):'';
+  if(gamle.length) h+='<button class="gfane arkiv'+(opgArkiv?' valgt':'')+'" data-arkiv="1"'+(opgArkiv?'':' style="background:#d9d3c3"')+'>Arkiv <span class="tal">'+gamle.length+'</span></button>';
+  if(opgArkiv) h+=gamle.slice(0,8).map((l,i)=>knap(l,i+1)).join('');
+  return h+ny;
 }
 /* under-faner på Skriv: Skriv ↔ Tags (egne tags + hvilke der vises som chips) */
 function skrivFanerHtml(aktId){
@@ -1748,6 +1758,7 @@ function visGruppeFaner(){ gfanerSynlighed(); }
 document.getElementById('gfaner').addEventListener('click',e=>{
   const b=e.target.closest('.gfane'); if(!b) return;
   if(b.dataset.nyliste){ nyListe(b.dataset.nyliste); return; }
+  if(b.dataset.arkiv){ opgArkiv=!opgArkiv; gfanerSynlighed(); return; }
   if(b.dataset.sek){ skiftSide(b.dataset.sek); return; } /* under-faner: System↔Færdig, Skriv↔Tags, Events↔Opsætning, MC … */
   if(b.dataset.l){
     if(b.dataset.t==='opgaver') aktivOpgListe=parseInt(b.dataset.l); else aktivHmListe=parseInt(b.dataset.l);
