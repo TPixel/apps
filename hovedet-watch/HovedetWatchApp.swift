@@ -53,7 +53,7 @@ struct ContentView: View {
                 .disabled(sender)
             }
         }
-        .navigationTitle("Hovedet")
+        .navigationTitle("Paperhead")
     }
 
     func send(_ raaTekst: String, til d: Destination) async {

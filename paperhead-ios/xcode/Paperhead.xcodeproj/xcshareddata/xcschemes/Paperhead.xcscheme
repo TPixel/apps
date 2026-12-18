@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AE0000000000000000000001"
-               BuildableName = "Hovedet.app"
-               BlueprintName = "Hovedet"
-               ReferencedContainer = "container:Hovedet.xcodeproj">
+               BuildableName = "Paperhead.app"
+               BlueprintName = "Paperhead"
+               ReferencedContainer = "container:Paperhead.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -44,9 +44,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AE0000000000000000000001"
-            BuildableName = "Hovedet.app"
-            BlueprintName = "Hovedet"
-            ReferencedContainer = "container:Hovedet.xcodeproj">
+            BuildableName = "Paperhead.app"
+            BlueprintName = "Paperhead"
+            ReferencedContainer = "container:Paperhead.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>

@@ -1,8 +1,10 @@
 import Cocoa
 import WebKit
 
-// Hovedet — et lille vindue om hoved-bogen.
+// Paperhead — et lille vindue om bogen (hoved-bog.html) på Mac'en.
 // Bogen er maks 480 bred + ca. 62px fane-kant i højre side → 542 x 720.
+// Adgangsnøglen (Noegle.swift, genereret af byg.sh) lægges i bogens localStorage
+// første gang, så den ikke spørger efter nøglen.
 
 let bogURL = URL(string: "https://tpixel.github.io/apps/hoved-bog.html")!
 let bogBaggrund = NSColor(srgbRed: 0x0C / 255.0, green: 0x0C / 255.0, blue: 0x12 / 255.0, alpha: 1.0)
@@ -15,6 +17,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         let opsaetning = WKWebViewConfiguration()
         opsaetning.websiteDataStore = .default() // localStorage m.m. persisterer
         opsaetning.applicationNameForUserAgent = "HovedetMac" // bogen viser "Mac-app" på omslaget
+
+        if let json = try? JSONSerialization.data(withJSONObject: [apiNoegle]),
+           let liste = String(data: json, encoding: .utf8) {
+            let js = "try{if(!localStorage.getItem('kontaktNoegle'))localStorage.setItem('kontaktNoegle',\(liste)[0])}catch(e){}"
+            opsaetning.userContentController.addUserScript(
+                WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
 
         webView = WKWebView(frame: .zero, configuration: opsaetning)
         webView.navigationDelegate = self
@@ -30,7 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             backing: .buffered,
             defer: false
         )
-        vindue.title = "Hovedet"
+        vindue.title = "Paperhead"
         vindue.appearance = NSAppearance(named: .darkAqua)
         vindue.backgroundColor = bogBaggrund
         vindue.titlebarAppearsTransparent = true
@@ -38,7 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         vindue.contentView = webView
         vindue.isReleasedWhenClosed = false
         vindue.center()
-        vindue.setFrameAutosaveName("HovedetVindue") // husker position/størrelse
+        vindue.setFrameAutosaveName("PaperheadVindue") // husker position/størrelse
         vindue.makeKeyAndOrderFront(nil)
 
         NSApp.activate(ignoringOtherApps: true)
@@ -52,6 +61,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag { vindue.makeKeyAndOrderFront(nil) }
         return true
+    }
+
+    // Hvis siden fejler (fx ingen net ved opstart) → prøv igen efter 2 sek.
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { webView.load(URLRequest(url: bogURL)) }
     }
 
     // Links der peger ud af bogen åbnes i standardbrowseren
@@ -117,9 +131,9 @@ func bygMenu(delegate: AppDelegate) {
     hovedmenu.addItem(appPunkt)
     let appMenu = NSMenu()
     appPunkt.submenu = appMenu
-    appMenu.addItem(withTitle: "Skjul Hovedet", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+    appMenu.addItem(withTitle: "Skjul Paperhead", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
     appMenu.addItem(NSMenuItem.separator())
-    appMenu.addItem(withTitle: "Slut Hovedet", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    appMenu.addItem(withTitle: "Slut Paperhead", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
     let redigerPunkt = NSMenuItem()
     hovedmenu.addItem(redigerPunkt)

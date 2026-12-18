@@ -1,12 +1,15 @@
 import UIKit
 import WebKit
 
-// Hovedet — iOS-udgaven: fuld skærm om hoved-bogen.
-// Siden bruger selv viewport-fit=cover og env(safe-area-inset-*),
+// Paperhead — iOS-appen: fuld skærm om bogen (hoved-bog.html) + Siri via App Intents
+// (se PaperheadIntents.swift). Siden bruger selv viewport-fit=cover og env(safe-area-inset-*),
 // så webviewet fylder HELE skærmen og siden håndterer safe-area.
 
 let bogURL = URL(string: "https://tpixel.github.io/apps/hoved-bog.html")!
 let bogBaggrund = UIColor(red: 0x0C / 255.0, green: 0x0C / 255.0, blue: 0x12 / 255.0, alpha: 1.0)
+
+/// Sendes når en note er gemt uden om webviewet (Siri) — bogen genindlæses så den viser noten.
+let noteGemtBesked = Notification.Name("PaperheadNoteGemt")
 
 final class BogController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     var webView: WKWebView!
@@ -21,6 +24,15 @@ final class BogController: UIViewController, WKNavigationDelegate, WKUIDelegate 
         opsaetning.websiteDataStore = .default() // localStorage m.m. persisterer
         opsaetning.allowsInlineMediaPlayback = true
         opsaetning.applicationNameForUserAgent = "HovedetiOS" // bogen viser "iOS-app" på omslaget
+
+        // Adgangsnøglen (Noegle.swift, gitignoreret) lægges i localStorage første gang,
+        // så bogen ikke spørger om den efter (gen)installation. Findes der allerede en, røres den ikke.
+        if let json = try? JSONSerialization.data(withJSONObject: [apiNoegle]),
+           let liste = String(data: json, encoding: .utf8) {
+            let js = "try{if(!localStorage.getItem('kontaktNoegle'))localStorage.setItem('kontaktNoegle',\(liste)[0])}catch(e){}"
+            opsaetning.userContentController.addUserScript(
+                WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
 
         webView = WKWebView(frame: view.bounds, configuration: opsaetning)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -41,6 +53,11 @@ final class BogController: UIViewController, WKNavigationDelegate, WKUIDelegate 
 
         view.addSubview(webView)
         webView.load(URLRequest(url: bogURL))
+
+        // Siri har gemt en note mens appen var åben → vis den med det samme
+        NotificationCenter.default.addObserver(forName: noteGemtBesked, object: nil, queue: .main) { [weak self] _ in
+            self?.webView.reload()
+        }
     }
 
     @objc func genindlaes(_ sender: UIRefreshControl) {
