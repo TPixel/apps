@@ -1825,7 +1825,7 @@ function gfanerSynlighed(){
 /* ---------- faner på kanten: omdøb + skjul (System → Faner). Gemmes i indstil (fanenavne, fanerskjult) og synkes ---------- */
 function faneOrig(b){ if(!b.dataset.orig) b.dataset.orig=(b.textContent||'').trim(); return b.dataset.orig; }
 function faneNavn(id){ const b=document.querySelector('.fane[data-s="'+id+'"]'); if(!b) return id;
-  if(id.startsWith('egen-')){ const g=egenFane(id.slice(5)); return g?g.navn:faneOrig(b); }
+  if(id.startsWith('egen-')){ const g=egneFaner.liste.find(x=>x.id===id.slice(5)); return g?g.navn:faneOrig(b); } /* ikke egenFane(): defineres senere i filen */
   return (indstil.fanenavne||{})[id]||faneOrig(b); }
 function faneSkjult(id){ return Array.isArray(indstil.fanerskjult)&&indstil.fanerskjult.includes(id); }
 function anvendFaner(){
