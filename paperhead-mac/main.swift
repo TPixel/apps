@@ -1,18 +1,38 @@
 import Cocoa
 import WebKit
 
-// Paperhead — bogen (hoved-bog.html) svævende på skrivebordet: vinduet er gennemsigtigt,
-// uden titellinje, og kan trækkes i bogen selv. Bogen tegner sin egen skygge.
-// Bogen er maks 480 bred + ca. 62px fane-kant i højre side → 542 x 720.
+// Paperhead — bogen (hoved-bog.html) svævende på skrivebordet: vinduet er gennemsigtigt
+// og uden titellinje. Flyt det ved at trække i den gennemsigtige kant om bogen, eller
+// hvor som helst i bogen med ⌥ (alt) holdt nede. Træk i vinduets kant for at ændre
+// størrelse: bogen skalerer med (CSS-layoutet er 542 x 720 — bog + fane-kant).
 // Adgangsnøglen (Noegle.swift, genereret af byg.sh) lægges i bogens localStorage
 // første gang, så den ikke spørger efter nøglen.
 
 let bogURL = URL(string: "https://tpixel.github.io/apps/hoved-bog.html")!
 let bogBaggrund = NSColor(srgbRed: 0x0C / 255.0, green: 0x0C / 255.0, blue: 0x12 / 255.0, alpha: 1.0)
 
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
+/* Web-visning der lader vinduet flytte: tryk uden for bogen (bogen melder sin rektangel via
+   'bogRekt'-beskeder), eller med ⌥ holdt nede, sendes videre som vindues-træk. */
+final class BogWebView: WKWebView {
+    var bogRekt = CGRect.zero   // CSS-px: bog + fane-kant (tom = ukendt → alt er bog)
+    override init(frame: CGRect, configuration: WKWebViewConfiguration) { super.init(frame: frame, configuration: configuration) }
+    required init?(coder: NSCoder) { fatalError() }
+    override func mouseDown(with event: NSEvent) {
+        let p = convert(event.locationInWindow, from: nil)
+        let z = max(pageZoom, 0.01)
+        let yFraTop = isFlipped ? p.y : bounds.height - p.y
+        let css = CGPoint(x: p.x / z, y: yFraTop / z)
+        let udenfor = !bogRekt.isEmpty && !bogRekt.insetBy(dx: -3, dy: -3).contains(css)
+        if udenfor || event.modifierFlags.contains(.option) { window?.performDrag(with: event); return }
+        super.mouseDown(with: event)
+    }
+}
+
+let grundBredde: CGFloat = 542, grundHoejde: CGFloat = 720
+
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     var vindue: NSWindow!
-    var webView: WKWebView!
+    var webView: BogWebView!
 
     func applicationDidFinishLaunching(_ note: Notification) {
         let opsaetning = WKWebViewConfiguration()
@@ -26,7 +46,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
 
-        webView = WKWebView(frame: .zero, configuration: opsaetning)
+        // bogen melder løbende hvor den ligger (CSS-px), så tryk uden for den kan flytte vinduet
+        opsaetning.userContentController.add(self, name: "bogRekt")
+        let rektJs = """
+        (function(){ if(!(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.bogRekt)) return; let sidst='';
+          function r(el){ if(!el) return null; const b=el.getBoundingClientRect(); return (b.width&&b.height)?[b.left,b.top,b.width,b.height]:null; }
+          function uni(a,b){ if(!a) return b; if(!b) return a; const x=Math.min(a[0],b[0]), y=Math.min(a[1],b[1]);
+            return [x,y,Math.max(a[0]+a[2],b[0]+b[2])-x,Math.max(a[1]+a[3],b[1]+b[3])-y]; }
+          function tick(){ let bog=r(document.querySelector('.bogholder')); bog=uni(bog,r(document.getElementById('faner'))); bog=uni(bog,r(document.getElementById('gfaner')));
+            if(!bog) return; const s=JSON.stringify(bog); if(s!==sidst){ sidst=s; webkit.messageHandlers.bogRekt.postMessage(bog); } }
+          setInterval(tick,400); window.addEventListener('resize',tick); document.addEventListener('DOMContentLoaded',tick); })();
+        """
+        opsaetning.userContentController.addUserScript(
+            WKUserScript(source: rektJs, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+
+        webView = BogWebView(frame: .zero, configuration: opsaetning)
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
@@ -49,8 +83,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         vindue.titleVisibility = .hidden
         vindue.isMovableByWindowBackground = true // træk i bogen for at flytte den
         vindue.standardWindowButton(.zoomButton)?.isHidden = true
-        vindue.minSize = NSSize(width: 360, height: 480)
+        vindue.minSize = NSSize(width: 300, height: 400)
         vindue.contentView = webView
+        vindue.delegate = self
         vindue.isReleasedWhenClosed = false
         vindue.center()
         vindue.setFrameAutosaveName("PaperheadVindue") // husker position/størrelse
@@ -58,6 +93,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
         NSApp.activate(ignoringOtherApps: true)
         webView.load(URLRequest(url: bogURL))
+        tilpasZoom()
+    }
+
+    // Bogen fylder vinduet: CSS-layoutet er 542 x 720, så siden zoomes til den mindste af de to skalaer.
+    func tilpasZoom() {
+        guard let v = vindue else { return }
+        let s = v.contentView?.bounds.size ?? v.frame.size
+        let z = max(0.3, min(s.width / grundBredde, s.height / grundHoejde))
+        if abs(webView.pageZoom - z) > 0.001 { webView.pageZoom = z }
+    }
+    func windowDidResize(_ notification: Notification) { tilpasZoom() }
+
+    // bogens rektangel (CSS-px) fra siden
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        guard m.name == "bogRekt", let a = m.body as? [Double], a.count == 4 else { return }
+        webView.bogRekt = CGRect(x: a[0], y: a[1], width: a[2], height: a[3])
     }
 
     // Luk appen når vinduet lukkes
