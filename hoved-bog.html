@@ -190,6 +190,15 @@ body{
 /* under-faner: når en side med egne faner er slået op, viser kanten KUN den aktive fane + underfanerne.
    .solofane = system-indstilling "kun den aktive fane" (alle faner vises når bogen er lukket) */
 .adressebog .fane:not(.aktiv),.solofane .fane:not(.aktiv){visibility:hidden;pointer-events:none}
+.fane.skjult:not(.aktiv){display:none} /* skjult på System → Faner; vises kun mens siden er slået op */
+/* System → Faner på kanten */
+.fanerk{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #00000012}
+.fanerk .fik{flex:0 0 18px;text-align:center;font-size:12px;color:#6b6555}
+.fanerk .fnavn{flex:1;font-size:14px;font-weight:600;color:#1d1d22;cursor:text;border-bottom:1px dashed #00000025;padding:1px 0}
+.fanerk .fnavn.omd{color:var(--orange)}
+.fanerk .fnavn .forig{font-weight:400;font-size:11px;color:var(--svag);margin-left:6px}
+.fanerk.skjult .fnavn{color:#a39c8a;text-decoration:line-through}
+.fanerk .tnd{width:38px;height:22px}.fanerk .tnd::after{width:16px;height:16px}.fanerk .tnd.til::after{left:18px}
 /* system-siden */
 .indst{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px dashed #00000018}
 .indst .lbl{font-size:14px;font-weight:600;color:#1d1d22}
@@ -242,7 +251,11 @@ body{
 /* vigtighed = prioritet 1/2/3: rød = skal løses · blå = godt at nå i dag · grøn = nice to do. Prikken skifter niveau */
 .opg .vigt{flex:0 0 11px;width:11px;height:11px;border-radius:50%;background:#2a5ea8;cursor:pointer;box-shadow:0 0 0 2px #ffffff99}
 .opg.p1 .vigt{background:#c0392b}.opg.p3 .vigt{background:#2d8a4f}
-.opg.p1 .t{color:#b03026}.opg.p2 .t{color:#2a5ea8}.opg.p3 .t{color:#2d8a4f}
+/* teksten bliver blæksort — vigtigheden er en overstregning med tusch bag ordene (skæv, som en rigtig highlighter) */
+.opg .t .hl{display:inline;padding:0 7px 1px 6px;margin-left:-6px;border-radius:3px 9px 4px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:linear-gradient(100deg,transparent 0,var(--hl) 1.5%,var(--hl) 97.5%,transparent 99%)}
+.opg.p1 .t .hl{--hl:#ff6b5a80}.opg.p2 .t .hl{--hl:#5c9dff80}.opg.p3 .t .hl{--hl:#5ad17a80}
+.opg.fuld .t .hl{--hl:#00000012}
 .traekghost{
   position:fixed;z-index:50;pointer-events:none;
   font-family:'Caveat',cursive;font-size:22px;text-transform:uppercase;color:#1d1d22;
@@ -693,7 +706,7 @@ body.pr-patina .patina{display:block}
       <!-- 📋 OPGAVER -->
       <div class="sektion" id="s-opgaver">
         <h1 class="rubrik opgrubrik" id="opgTitel">Opgaver</h1>
-        <div class="dato" style="text-align:center"><span style="color:#c0392b">rød</span> = skal løses · <span style="color:#2a5ea8">blå</span> = godt at nå i dag · <span style="color:#2d8a4f">grøn</span> = nice to do — tryk på prikken for at skifte · ældre lister under Arkiv</div>
+        <div class="dato" style="text-align:center"><span style="background:#ff6b5a80;padding:0 5px;border-radius:3px">rød</span> = skal løses · <span style="background:#5c9dff80;padding:0 5px;border-radius:3px">blå</span> = godt at nå i dag · <span style="background:#5ad17a80;padding:0 5px;border-radius:3px">grøn</span> = nice to do — tryk på prikken for at skifte · ældre lister under Arkiv</div>
         <div id="l-opgaver" class="hent">Henter…</div>
         <div class="skrivlinje" id="opgSkriv" style="display:none">
           <span class="firk"></span>
@@ -990,7 +1003,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v44';
+const BOGVERSION='v45';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -1809,6 +1822,28 @@ function gfanerSynlighed(){
     g.style.top=f?(34+f.offsetTop+f.offsetHeight+7)+'px':'72px';
   }
 }
+/* ---------- faner på kanten: omdøb + skjul (System → Faner). Gemmes i indstil (fanenavne, fanerskjult) og synkes ---------- */
+function faneOrig(b){ if(!b.dataset.orig) b.dataset.orig=(b.textContent||'').trim(); return b.dataset.orig; }
+function faneNavn(id){ const b=document.querySelector('.fane[data-s="'+id+'"]'); if(!b) return id;
+  if(id.startsWith('egen-')){ const g=egenFane(id.slice(5)); return g?g.navn:faneOrig(b); }
+  return (indstil.fanenavne||{})[id]||faneOrig(b); }
+function faneSkjult(id){ return Array.isArray(indstil.fanerskjult)&&indstil.fanerskjult.includes(id); }
+function anvendFaner(){
+  document.querySelectorAll('.fane').forEach(b=>{
+    const id=b.dataset.s, orig=faneOrig(b), navn=faneNavn(id);
+    const tn=[...b.childNodes].find(n=>n.nodeType===3); if(tn) tn.textContent=navn; else b.appendChild(document.createTextNode(navn));
+    b.classList.toggle('skjult', id!=='system'&&faneSkjult(id));
+    if(!id.startsWith('egen-')){ const h=document.querySelector('#s-'+id+' > .rubrik'); if(h){ if(!h.dataset.orig) h.dataset.orig=h.textContent; h.textContent=navn!==orig?navn:h.dataset.orig; } }
+  });
+}
+function fanerKantHtml(){
+  return [...document.querySelectorAll('.fane')].filter(b=>b.dataset.s!=='system').map(b=>{
+    const id=b.dataset.s, orig=faneOrig(b), navn=faneNavn(id), sk=faneSkjult(id), em=b.querySelector('.em'), omd=navn!==orig&&!id.startsWith('egen-');
+    return '<div class="fanerk'+(sk?' skjult':'')+'"><span class="fik">'+(em?em.innerHTML:'')+'</span>'
+      +'<span class="fnavn'+(omd?' omd':'')+'" data-fane="'+esc(id)+'" data-orig="'+esc(orig)+'" title="Tryk for at omdøbe">'+esc(navn)+(omd?'<span class="forig">'+esc(orig)+'</span>':'')+'</span>'
+      +'<div class="tnd'+(sk?'':' til')+'" data-fane="'+esc(id)+'" title="'+(sk?'Vis fanen':'Skjul fanen')+'"></div></div>';
+  }).join('');
+}
 /* ---------- system-indstillinger (INDSTILLINGER + bogIndstil defineret øverst) ---------- */
 function visIndstillinger(){
   document.getElementById('indstillinger').innerHTML=INDSTILLINGER.map(d=>{
@@ -1820,6 +1855,8 @@ function visIndstillinger(){
   +'<div class="indst"><div><div class="lbl">Forsidens udseende</div><div class="sub">foto, stickers, materiale og farve</div></div>'
   +'<button class="redigerknap">'+ikon('blyant')+' Redigér forside</button></div>'
   +'<div class="indst"><div><div class="lbl">Egne faner</div><div class="sub">langt tryk på omslaget laver en ny fritekst-fane · slå »Træk data ud« til på fanen, så linjer med et tydeligt hjem selv lander i Tracking, Opgaver, MC, Gaver … · '+egneFaner.liste.length+' i bogen</div></div></div>'
+  +'<div class="indst" style="display:block"><div class="lbl">Faner på kanten</div><div class="sub">tryk på et navn for at omdøbe · kontakten skjuler fanen (siden findes stadig og kan slås op via Register) · gælder på alle dine enheder</div>'
+  +fanerKantHtml()+'</div>'
   +'<div class="indst"><div><div class="lbl">Version</div><div class="sub">nævn den når noget driller</div></div>'
   +'<div style="font-family:\'Caveat\',cursive;font-size:27px;color:var(--orange)">'+BOGVERSION+' · '+PLATFORM+'</div></div>';
 }
@@ -1827,6 +1864,16 @@ document.getElementById('indstillinger').addEventListener('click',e=>{
   if(e.target.closest('.redigerknap')){ redigerForside(); return; }
   const c=e.target.closest('.ichip');
   if(c){ indstil[c.dataset.n]=c.dataset.v; gemIndstil(); visIndstillinger(); anvendPraeg(); anvendDesign(); return; }
+  const fn=e.target.closest('.fnavn');
+  if(fn){ const id=fn.dataset.fane, orig=fn.dataset.orig;
+    const svar=prompt('Navn på fanen (tomt = tilbage til »'+orig+'«):',faneNavn(id)); if(svar===null) return;
+    const n=svar.trim().slice(0,24);
+    if(id.startsWith('egen-')){ const g=egenFane(id.slice(5)); if(g&&n){ g.navn=n; gemEgneFaner(); visEgneFaner(); } }
+    else { indstil.fanenavne=indstil.fanenavne||{}; if(n&&n!==orig) indstil.fanenavne[id]=n; else delete indstil.fanenavne[id]; gemIndstil(); }
+    anvendFaner(); visIndstillinger(); return; }
+  const ft=e.target.closest('.tnd[data-fane]');
+  if(ft){ const id=ft.dataset.fane; let sk=Array.isArray(indstil.fanerskjult)?indstil.fanerskjult.slice():[];
+    sk=sk.includes(id)?sk.filter(x=>x!==id):sk.concat(id); indstil.fanerskjult=sk; gemIndstil(); anvendFaner(); visIndstillinger(); return; }
   const t=e.target.closest('.tnd'); if(!t) return;
   indstil[t.dataset.n]=!indstilVal(t.dataset.n);
   gemIndstil();
@@ -1982,7 +2029,7 @@ function visOpgaver(){
   rows.sort((a,b)=>a.id-b.id);
   el.innerHTML=rows.map(r=>{
     const st=r.status==='udfoert'?'fuld':r.status==='igang'?'halv':'hul', p=opgNiveau(r);
-    return '<div class="opg '+st+' p'+p+'" data-id="'+r.id+'"><span class="firk '+st+'"></span><span class="vigt" title="'+VIGT_NAVN[p]+' — tryk for at skifte"></span><span class="t">'+esc((r.tekst||'').replace(/#\S+/g,'').trim())+'</span><span class="greb" title="Træk til en anden liste">⠿</span></div>';
+    return '<div class="opg '+st+' p'+p+'" data-id="'+r.id+'"><span class="firk '+st+'"></span><span class="vigt" title="'+VIGT_NAVN[p]+' — tryk for at skifte"></span><span class="t"><span class="hl">'+esc((r.tekst||'').replace(/#\S+/g,'').trim())+'</span></span><span class="greb" title="Træk til en anden liste">⠿</span></div>';
   }).join('')||'<div class="tom" style="font-size:19px">Tom liste — skriv nederst</div>';
 }
 /* vigtighed: notens prioritet (1 = skal/rød, 2 = normal/blå, 3 = engang/grøn). Tags ved nye punkter sætter den */
@@ -3081,7 +3128,7 @@ function visEgneFaner(){
     let b=faner.querySelector('.fane[data-s="'+key+'"]');
     if(!b){ b=document.createElement('button'); b.className='fane egen'; b.dataset.s=key; faner.appendChild(b); }
     b.style.background=EGEN_FARVER[i%EGEN_FARVER.length];
-    b.innerHTML='<span class="em">'+ikon('pen')+'</span>'+esc(f.navn);
+    b.innerHTML='<span class="em">'+ikon('pen')+'</span>'+esc(f.navn); b.dataset.orig=f.navn;
     let s=document.getElementById('s-'+key);
     if(!s){
       s=document.createElement('div'); s.className='sektion egen'; s.id='s-'+key;
@@ -3117,6 +3164,7 @@ function visEgneFaner(){
     if(document.activeElement!==ta){ const sd=egenSider(f); const akt=Math.min(egenAktSide[f.id]||0,sd.length-1); if(ta.value!==sd[akt]) ta.value=sd[akt]; if(s.classList.contains('aktiv')) egenVisSide(f.id); }
     visUdtraek(f,s);
   });
+  anvendFaner();
 }
 function visUdtraek(f,s){
   const el=s.querySelector('.udtraek'); const alle=Object.values(f.trukket||{}).sort((a,b)=>(b.t||0)-(a.t||0));
