@@ -1,5 +1,6 @@
 import UIKit
 import WebKit
+import WidgetKit
 
 // Paperhead — iOS-appen: fuld skærm om bogen (hoved-bog.html) + Siri via App Intents
 // (se PaperheadIntents.swift). Siden bruger selv viewport-fit=cover og env(safe-area-inset-*),
@@ -13,6 +14,23 @@ let noteGemtBesked = Notification.Name("PaperheadNoteGemt")
 
 final class BogController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     var webView: WKWebView!
+    /// Fane fra et deep link (paperhead://fane/skriv) der venter på at bogen er indlæst.
+    var ventendeFane: String?
+
+    /// Åbner bogen på en fane. Kaldes fra widget/URL-skema; fanen huskes hvis siden ikke er klar endnu.
+    func aabnFane(_ fane: String) {
+        let sikker = fane.filter { $0.isLetter || $0.isNumber || $0 == "-" }
+        guard !sikker.isEmpty else { return }
+        if webView.isLoading { ventendeFane = sikker; return }
+        webView.evaluateJavaScript(
+            "try{document.getElementById('forside').classList.add('aaben');skiftSide('\(sikker)');if(typeof gfanerSynlighed==='function')gfanerSynlighed();}catch(e){}",
+            completionHandler: nil)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if let f = ventendeFane { ventendeFane = nil; aabnFane(f) }
+        WidgetCenter.shared.reloadAllTimelines()   // bogen er åbnet → widgeten kan have ændret sig
+    }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
@@ -133,6 +151,19 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         vindue.makeKeyAndVisible()
         window = vindue
         return true
+    }
+
+    // paperhead://fane/<navn> (fra widgeten) → bogen åbner på fanen
+    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        guard url.scheme == "paperhead", url.host == "fane",
+              let bog = window?.rootViewController as? BogController else { return false }
+        let fane = url.pathComponents.dropFirst().first ?? "skriv"
+        bog.aabnFane(fane)
+        return true
+    }
+
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        WidgetCenter.shared.reloadAllTimelines()   // nye noter skrevet i bogen → widgeten følger med
     }
 }
 

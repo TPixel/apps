@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 // Hovedet på håndleddet: hurtig-knapper der vælger destinationen,
 // diktering via systemets tekst-input, POST direkte til hoved-API'et.
@@ -77,6 +78,7 @@ struct ContentView: View {
                 }
             }
             status = "✓ Gemt: \(d.navn)"
+            WidgetCenter.shared.reloadAllTimelines()   // komplikationen viser den nye note med det samme
         } catch {
             status = "✗ Fejl — prøv igen"
         }

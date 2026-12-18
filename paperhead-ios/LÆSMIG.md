@@ -64,3 +64,20 @@ Siger Xcode »No Accounts«, så log ind først: Xcode → Settings → Accounts
 Deling fra andre apps går stadig gennem Genveje-genvejen »Paperhead«
 (`~/Documents/Genveje/byg-paperhead-genvej.py`) — appen har ingen
 share-extension (det ville kræve app-group og en ekstra target).
+
+## Uret: komplikationer (PaperheadWatchWidget)
+
+`../hovedet-watch/PaperheadWatchWidget.swift` er en WidgetKit-udvidelse til watchOS, indlejret i
+`PaperheadWatch.app` (target `PaperheadWatchWidget`, bundle-id
+`dk.ditzel.paperhead.watchkitapp.widget`). Den viser de åbne noter fra API'et i fire former:
+cirkel (antal), hjørne (antal + "x i dag"), én linje (antal + øverste note) og rektangel/Smart
+Stack (to noter med frist). Noter med frist ligger øverst, derefter prioritet. Tryk åbner ur-appen,
+og ur-appen genindlæser komplikationen når den har sendt en note. Opdateres ellers hver halve time.
+
+- `./byg.sh ur` bygger og starter ur-appen i watch-simulatoren. Komplikationen tilføjes med langt
+  tryk på urskiven → Rediger → vælg et felt → Paperhead.
+- På et rigtigt ur skal uret først være registreret i teamet: sæt iPhonen til Mac'en med uret
+  parret, slå Udviklertilstand til på uret (Indstillinger → Anonymitet og sikkerhed), og se at det
+  dukker op under Xcode → Window → Devices and Simulators. Tilføj derefter »Embed Watch Content«
+  + afhængigheden til target Paperhead igen og kør `./byg.sh iphone` med
+  `-allowProvisioningDeviceRegistration`, så følger ur-appen og komplikationerne med iPhone-appen.

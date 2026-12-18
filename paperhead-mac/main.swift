@@ -1,7 +1,8 @@
 import Cocoa
 import WebKit
 
-// Paperhead — et lille vindue om bogen (hoved-bog.html) på Mac'en.
+// Paperhead — bogen (hoved-bog.html) svævende på skrivebordet: vinduet er gennemsigtigt,
+// uden titellinje, og kan trækkes i bogen selv. Bogen tegner sin egen skygge.
 // Bogen er maks 480 bred + ca. 62px fane-kant i højre side → 542 x 720.
 // Adgangsnøglen (Noegle.swift, genereret af byg.sh) lægges i bogens localStorage
 // første gang, så den ikke spørger efter nøglen.
@@ -30,19 +31,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
         webView.allowsMagnification = true
-        webView.underPageBackgroundColor = bogBaggrund
-        webView.setValue(false, forKey: "drawsBackground") // vinduets mørke farve bag siden
+        webView.underPageBackgroundColor = .clear
+        webView.setValue(false, forKey: "drawsBackground") // gennemsigtigt bag siden (siden selv er transparent i Mac-appen)
 
         vindue = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 542, height: 720),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
         vindue.title = "Paperhead"
         vindue.appearance = NSAppearance(named: .darkAqua)
-        vindue.backgroundColor = bogBaggrund
+        vindue.isOpaque = false
+        vindue.backgroundColor = .clear          // kun bogen ses — resten er skrivebordet
+        vindue.hasShadow = false                  // ingen vinduesskygge og ingen mørk kant om bogen
         vindue.titlebarAppearsTransparent = true
+        vindue.titleVisibility = .hidden
+        vindue.isMovableByWindowBackground = true // træk i bogen for at flytte den
+        vindue.standardWindowButton(.zoomButton)?.isHidden = true
         vindue.minSize = NSSize(width: 360, height: 480)
         vindue.contentView = webView
         vindue.isReleasedWhenClosed = false
