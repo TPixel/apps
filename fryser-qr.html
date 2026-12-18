@@ -27,13 +27,19 @@ body{background:#e9e9ee;font-family:'Helvetica Neue',Arial,sans-serif;color:#111
 .hint{width:100%;color:#999;font-size:12px}
 .wrap{display:flex;justify-content:center;padding:16px}
 .sheet{
-  width:210mm;height:297mm;background:#fff;overflow:hidden;
+  /* 296mm (ikke 297): præcis sidehøjde + afrunding/printerkant gav en tom/afklippet side 2 */
+  width:210mm;height:296mm;background:#fff;overflow:hidden;
   padding:var(--mtop) var(--mside);
+  /* kalibrerings-forskydning: transform påvirker ikke layout/sideskift og kan være negativ */
+  transform:translate(var(--offx,0mm),var(--offy,0mm));
   display:grid;grid-template-columns:repeat(5,var(--lw));
   column-gap:var(--gap);row-gap:var(--gap);
   grid-auto-rows:var(--lh);justify-content:start;align-content:start;
   box-shadow:0 2px 14px rgba(0,0,0,.18);
+  page-break-after:avoid;page-break-inside:avoid;
 }
+.cal{display:flex;gap:6px;align-items:center;font-size:12px;color:#ccc}
+.cal input{width:58px;padding:6px;border-radius:7px;border:1px solid #333;background:#1a1a24;color:#fff;font-family:inherit;font-weight:bold;font-size:13px}
 .label{position:relative;width:var(--lw);height:var(--lh);break-inside:avoid;page-break-inside:avoid}
 .qr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--qr);height:var(--qr)}
 .qr svg{width:100%;height:100%;display:block}
@@ -52,12 +58,25 @@ body{background:#e9e9ee;font-family:'Helvetica Neue',Arial,sans-serif;color:#111
   <span class="logo">Ditzel &amp; Co</span>
   <h1>🧊 QR-labels · Avery L7120 (35×35)</h1>
   <button class="btn new" onclick="build()">🔄 Nyt ark (nye koder)</button>
+  <span class="cal">↕<input id="offy" type="number" step="0.5" value="0" onchange="setOff()" title="Flyt print op/ned (mm, minus = op)">↔<input id="offx" type="number" step="0.5" value="0" onchange="setOff()" title="Flyt print venstre/højre (mm, minus = venstre)">mm</span>
   <button class="btn print" onclick="window.print()">🖨️ Print</button>
-  <div class="hint">35 QR-labels pr. A4 (35×35 mm — Avery L7120/J8120). Geometrien er kalibreret efter dit fysiske ark (pitch 39 mm, top 14 mm, side 9,5 mm). <b>Print:</b> Margener = Ingen, Skala = 100 % (ikke “tilpas til side”), sidehoved/-fod fra. Koderne matcher fryser-appen.</div>
+  <div class="hint">35 QR-labels pr. A4 (35×35 mm — Avery L7120/J8120). <b>Print:</b> Margener = Ingen, Skala = 100 % (ikke “tilpas til side”), sidehoved/-fod fra. <b>Rammer printet ved siden af labelerne:</b> mål hvor langt det er forskudt og skriv det i ↕/↔ (minus = op/venstre) — det huskes til næste gang. Testprint på alm. papir først. Koderne matcher fryser-appen.</div>
 </div>
 <div class="wrap"><div class="sheet" id="sheet"></div></div>
 
 <script>
+// Kalibrering: forskyd hele printet (mm). Gemmes pr. browser.
+function setOff(){
+  var y=parseFloat(document.getElementById('offy').value)||0;
+  var x=parseFloat(document.getElementById('offx').value)||0;
+  document.documentElement.style.setProperty('--offy',y+'mm');
+  document.documentElement.style.setProperty('--offx',x+'mm');
+  try{localStorage.setItem('fryserqr-off',y+','+x);}catch(e){}
+}
+(function(){
+  var s=null;try{s=localStorage.getItem('fryserqr-off');}catch(e){}
+  if(s){var p=s.split(',');document.getElementById('offy').value=p[0]||0;document.getElementById('offx').value=p[1]||0;setOff();}
+})();
 function kode(){
   var cs='ACDEFGHJKMNPQRTUVWXYZ2346789',out='';
   var a=new Uint8Array(6);
