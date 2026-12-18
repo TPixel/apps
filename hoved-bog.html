@@ -191,6 +191,21 @@ body{
    .solofane = system-indstilling "kun den aktive fane" (alle faner vises når bogen er lukket) */
 .adressebog .fane:not(.aktiv),.solofane .fane:not(.aktiv){visibility:hidden;pointer-events:none}
 .fane.skjult:not(.aktiv){display:none} /* skjult på System → Faner; vises kun mens siden er slået op */
+/* fanetræ: en fane kan ligge under en anden (ét niveau). Underfaner folder ud når forælderen eller en søskende er slået op */
+.fane.under{font-size:11px;padding:3px 9px 3px 10px;margin-left:14px;border-radius:0 7px 7px 0}
+.fane.under:not(.vis):not(.lander){display:none}
+.fane.harborn::after{content:'▾';font-size:9px;margin-left:1px;opacity:.65}
+.solofane .fane.under.vis{visibility:visible;pointer-events:auto}
+.fanerk .greb{flex:0 0 auto;color:#c6bda8;font-size:16px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:0 4px}
+.fanerk.barn{padding-left:26px}
+.fanerk.barn .fnavn{font-weight:500}
+.fanerk .fantal{font-weight:400;font-size:11px;color:var(--svag);margin-left:6px}
+.fanerk.traekkes{opacity:.45}
+.fanerk.maal{box-shadow:inset 0 -2px 0 var(--orange)}
+.fanerk.maal.foer{box-shadow:inset 0 2px 0 var(--orange)}
+.fanerk.maal.maalunder{box-shadow:inset 0 -2px 0 var(--orange),inset 26px 0 0 #E8820A22}
+.fanerk.ny{cursor:pointer;color:var(--svag);border-bottom:none}
+.fanerk.ny .fnavn{color:var(--svag);border-bottom:none;font-weight:500}
 /* System → Faner på kanten */
 .fanerk{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #00000012}
 .fanerk .fik{flex:0 0 18px;text-align:center;font-size:12px;color:#6b6555}
@@ -1003,7 +1018,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v45';
+const BOGVERSION='v46';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -1159,6 +1174,7 @@ function skiftSide(s){
   const f=document.querySelector('.fane[data-s="'+(FANE_FOR[s]||s)+'"]');
   if(f) f.classList.add('aktiv');
   document.getElementById('s-'+s).classList.add('aktiv');
+  if(typeof anvendFaner==='function') anvendFaner(); /* fanetræ: fold forælderens underfaner ud */
   document.getElementById('sidefod').textContent='— '+(SIDETAL[s]||'·')+' —';
   document.getElementById('side').scrollTop=0;
   try{localStorage.setItem('bogSidsteSide',s)}catch(e){}
@@ -1828,7 +1844,29 @@ function faneNavn(id){ const b=document.querySelector('.fane[data-s="'+id+'"]');
   if(id.startsWith('egen-')){ const g=egneFaner.liste.find(x=>x.id===id.slice(5)); return g?g.navn:faneOrig(b); } /* ikke egenFane(): defineres senere i filen */
   return (indstil.fanenavne||{})[id]||faneOrig(b); }
 function faneSkjult(id){ return Array.isArray(indstil.fanerskjult)&&indstil.fanerskjult.includes(id); }
+/* fanetræet: indstil.fanetrae = [{id, born:[id,…]}] i rækkefølge. Faner der ikke står i træet, hægtes på som hovedfaner i DOM-rækkefølge;
+   faner der ikke findes (slettede egne faner), falder ud. System er altid hovedfane. */
+function faneTrae(){
+  const ids=[...document.querySelectorAll('.fane')].map(b=>b.dataset.s), har=new Set(ids), set=new Set(), ud=[];
+  (Array.isArray(indstil.fanetrae)?indstil.fanetrae:[]).forEach(e=>{
+    if(!e||!har.has(e.id)||set.has(e.id)) return; set.add(e.id);
+    const born=(Array.isArray(e.born)?e.born:[]).filter(c=>har.has(c)&&!set.has(c)&&c!==e.id&&c!=='system'); born.forEach(c=>set.add(c));
+    ud.push({id:e.id,born});
+  });
+  ids.forEach(id=>{ if(!set.has(id)){ set.add(id); ud.push({id,born:[]}); } });
+  return ud;
+}
+function gemFaneTrae(trae){ indstil.fanetrae=trae.map(e=>({id:e.id,born:e.born.slice()})); gemIndstil(); }
+function faneForaelder(id){ const e=faneTrae().find(x=>x.born.includes(id)); return e?e.id:null; }
 function anvendFaner(){
+  const holder=document.getElementById('faner'), akt=document.querySelector('.fane.aktiv'), aktId=akt?akt.dataset.s:null;
+  const byId=id=>holder.querySelector('.fane[data-s="'+id+'"]');
+  faneTrae().forEach(e=>{
+    const pb=byId(e.id); if(!pb) return;
+    holder.appendChild(pb); pb.classList.remove('under','vis'); pb.classList.toggle('harborn',e.born.length>0); delete pb.dataset.parent;
+    const aabent=aktId===e.id||e.born.includes(aktId);
+    e.born.forEach(c=>{ const cb=byId(c); if(!cb) return; holder.appendChild(cb); cb.classList.add('under'); cb.classList.toggle('vis',aabent); cb.classList.remove('harborn'); cb.dataset.parent=e.id; });
+  });
   document.querySelectorAll('.fane').forEach(b=>{
     const id=b.dataset.s, orig=faneOrig(b), navn=faneNavn(id);
     const tn=[...b.childNodes].find(n=>n.nodeType===3); if(tn) tn.textContent=navn; else b.appendChild(document.createTextNode(navn));
@@ -1837,13 +1875,60 @@ function anvendFaner(){
   });
 }
 function fanerKantHtml(){
-  return [...document.querySelectorAll('.fane')].filter(b=>b.dataset.s!=='system').map(b=>{
-    const id=b.dataset.s, orig=faneOrig(b), navn=faneNavn(id), sk=faneSkjult(id), em=b.querySelector('.em'), omd=navn!==orig&&!id.startsWith('egen-');
-    return '<div class="fanerk'+(sk?' skjult':'')+'"><span class="fik">'+(em?em.innerHTML:'')+'</span>'
-      +'<span class="fnavn'+(omd?' omd':'')+'" data-fane="'+esc(id)+'" data-orig="'+esc(orig)+'" title="Tryk for at omdøbe">'+esc(navn)+(omd?'<span class="forig">'+esc(orig)+'</span>':'')+'</span>'
-      +'<div class="tnd'+(sk?'':' til')+'" data-fane="'+esc(id)+'" title="'+(sk?'Vis fanen':'Skjul fanen')+'"></div></div>';
-  }).join('');
+  const raekke=(id,barn)=>{
+    const b=document.querySelector('.fane[data-s="'+id+'"]'); if(!b) return '';
+    const orig=faneOrig(b), navn=faneNavn(id), sk=faneSkjult(id), em=b.querySelector('.em'), egen=id.startsWith('egen-'), omd=navn!==orig&&!egen;
+    const born=barn?0:(faneTrae().find(e=>e.id===id)||{born:[]}).born.length;
+    return '<div class="fanerk'+(sk?' skjult':'')+(barn?' barn':'')+'" data-fane="'+esc(id)+'">'
+      +(id==='system'?'<span class="greb" style="visibility:hidden">⠿</span>':'<span class="greb" title="Træk for at flytte">⠿</span>')
+      +'<span class="fik">'+(em?em.innerHTML:'')+'</span>'
+      +'<span class="fnavn'+(omd?' omd':'')+'" data-fane="'+esc(id)+'" data-orig="'+esc(orig)+'" title="Tryk for at omdøbe">'+esc(navn)
+      +(omd?'<span class="forig">'+esc(orig)+'</span>':'')+(egen?'<span class="fantal">egen</span>':'')+(born?'<span class="fantal">'+born+(born===1?' underfane':' underfaner')+'</span>':'')+'</span>'
+      +(id==='system'?'':'<div class="tnd'+(sk?'':' til')+'" data-fane="'+esc(id)+'" title="'+(sk?'Vis fanen':'Skjul fanen')+'"></div>')+'</div>';
+  };
+  return faneTrae().map(e=>raekke(e.id,false)+e.born.map(c=>raekke(c,true)).join('')).join('')
+    +'<div class="fanerk ny" title="Lav en ny fritekst-fane"><span class="greb" style="visibility:hidden">⠿</span><span class="fik">+</span><span class="fnavn">Ny fane</span><span class="fantal">laves som hovedfane — træk den ind under en anden bagefter</span></div>';
 }
+/* flyt en fane: maal = fanen der slippes på; under = slip et stykke inde (→ underfane); foer = slip i øverste del (→ før målet) */
+function flytFane(id,maal,under,foer){
+  if(!id||!maal||id===maal||id==='system') return;
+  let trae=faneTrae(), egneBorn=[];
+  trae=trae.filter(e=>{ if(e.id===id){ egneBorn=e.born; return false; } e.born=e.born.filter(c=>c!==id); return true; });
+  const iTop=x=>trae.findIndex(e=>e.id===x), iForaelder=x=>trae.findIndex(e=>e.born.includes(x));
+  if(under&&maal!=='system'){
+    let pi=iTop(maal);
+    if(pi>=0) trae[pi].born.push(id);                                   // under en hovedfane → sidste barn
+    else { pi=iForaelder(maal); if(pi<0) return; const b=trae[pi].born; b.splice(b.indexOf(maal)+(foer?0:1),0,id); } // ved siden af et barn
+    egneBorn.forEach((c,k)=>trae.splice(pi+1+k,0,{id:c,born:[]}));      // den flyttedes egne børn bliver hovedfaner lige efter
+  } else {
+    let ti=iTop(maal); if(ti<0) ti=iForaelder(maal);
+    if(ti<0) return;
+    trae.splice(foer?ti:ti+1,0,{id,born:egneBorn});
+  }
+  const si=trae.findIndex(e=>e.id==='system'); if(si>=0&&si!==trae.length-1){ const [sy]=trae.splice(si,1); trae.push(sy); }
+  gemFaneTrae(trae); anvendFaner(); visIndstillinger();
+}
+/* træk-og-slip i listen (pointer events — virker med mus og finger) */
+let faneTraek=null;
+document.getElementById('indstillinger').addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.fanerk .greb'); if(!g||g.style.visibility==='hidden') return;
+  const row=g.closest('.fanerk'); e.preventDefault(); try{ g.setPointerCapture(e.pointerId); }catch(x){}
+  faneTraek={id:row.dataset.fane,row,maal:null,under:false,foer:false}; row.classList.add('traekkes');
+});
+document.getElementById('indstillinger').addEventListener('pointermove',e=>{
+  if(!faneTraek) return; e.preventDefault();
+  document.querySelectorAll('.fanerk.maal').forEach(x=>x.classList.remove('maal','maalunder','foer'));
+  const el=document.elementFromPoint(e.clientX,e.clientY), r=el&&el.closest('.fanerk:not(.ny)');
+  if(!r||r===faneTraek.row){ faneTraek.maal=null; return; }
+  const rect=r.getBoundingClientRect();
+  faneTraek.maal=r.dataset.fane; faneTraek.under=(e.clientX-rect.left)>70&&faneTraek.maal!=='system'; faneTraek.foer=(e.clientY-rect.top)<rect.height*0.4;
+  r.classList.add('maal'); if(faneTraek.under) r.classList.add('maalunder'); else if(faneTraek.foer) r.classList.add('foer');
+});
+const faneTraekSlut=e=>{ if(!faneTraek) return; const d=faneTraek; faneTraek=null; d.row.classList.remove('traekkes');
+  document.querySelectorAll('.fanerk.maal').forEach(x=>x.classList.remove('maal','maalunder','foer'));
+  if(e.type==='pointerup'&&d.maal) flytFane(d.id,d.maal,d.under,d.foer); };
+document.getElementById('indstillinger').addEventListener('pointerup',faneTraekSlut);
+document.getElementById('indstillinger').addEventListener('pointercancel',faneTraekSlut);
 /* ---------- system-indstillinger (INDSTILLINGER + bogIndstil defineret øverst) ---------- */
 function visIndstillinger(){
   document.getElementById('indstillinger').innerHTML=INDSTILLINGER.map(d=>{
@@ -1855,7 +1940,7 @@ function visIndstillinger(){
   +'<div class="indst"><div><div class="lbl">Forsidens udseende</div><div class="sub">foto, stickers, materiale og farve</div></div>'
   +'<button class="redigerknap">'+ikon('blyant')+' Redigér forside</button></div>'
   +'<div class="indst"><div><div class="lbl">Egne faner</div><div class="sub">langt tryk på omslaget laver en ny fritekst-fane · slå »Træk data ud« til på fanen, så linjer med et tydeligt hjem selv lander i Tracking, Opgaver, MC, Gaver … · '+egneFaner.liste.length+' i bogen</div></div></div>'
-  +'<div class="indst" style="display:block"><div class="lbl">Faner på kanten</div><div class="sub">tryk på et navn for at omdøbe · kontakten skjuler fanen (siden findes stadig og kan slås op via Register) · gælder på alle dine enheder</div>'
+  +'<div class="indst" style="display:block"><div class="lbl">Faner på kanten</div><div class="sub">tryk på et navn for at omdøbe · kontakten skjuler fanen (siden kan stadig slås op via Register) · træk i grebet for at flytte — slip et stykke inde på en anden fane, så bliver den en underfane · gælder på alle dine enheder</div>'
   +fanerKantHtml()+'</div>'
   +'<div class="indst"><div><div class="lbl">Version</div><div class="sub">nævn den når noget driller</div></div>'
   +'<div style="font-family:\'Caveat\',cursive;font-size:27px;color:var(--orange)">'+BOGVERSION+' · '+PLATFORM+'</div></div>';
@@ -1864,6 +1949,7 @@ document.getElementById('indstillinger').addEventListener('click',e=>{
   if(e.target.closest('.redigerknap')){ redigerForside(); return; }
   const c=e.target.closest('.ichip');
   if(c){ indstil[c.dataset.n]=c.dataset.v; gemIndstil(); visIndstillinger(); anvendPraeg(); anvendDesign(); return; }
+  if(e.target.closest('.fanerk.ny')){ nyEgenFane(); return; }
   const fn=e.target.closest('.fnavn');
   if(fn){ const id=fn.dataset.fane, orig=fn.dataset.orig;
     const svar=prompt('Navn på fanen (tomt = tilbage til »'+orig+'«):',faneNavn(id)); if(svar===null) return;
@@ -3218,6 +3304,7 @@ function nyEgenFane(){
   const n=(prompt('Ny fane — hvad skal den hedde?','')||'').trim(); if(!n) return;
   const f={id:Date.now().toString(36),navn:n.slice(0,24),tekst:'',sider:[''],udtraek:false,trukket:{}};
   egneFaner.liste.push(f); gemEgneFaner(); visEgneFaner(); visIndstillinger();
+  if(document.querySelector('.sektion.aktiv')&&document.querySelector('.sektion.aktiv').id==='s-system'){ anvendFaner(); return; } /* lavet fra System → bliv der og træk den på plads */
   const fs=document.getElementById('forside'); fs.classList.add('aaben'); skiftSide('egen-'+f.id); gfanerSynlighed();
   setTimeout(()=>{ const t=document.querySelector('#s-egen-'+f.id+' textarea'); if(t) t.focus(); },650);
 }
