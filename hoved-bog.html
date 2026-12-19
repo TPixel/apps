@@ -196,6 +196,17 @@ body{
 .fane.under:not(.vis):not(.lander){display:none}
 .fane.harborn::after{content:'▾';font-size:9px;margin-left:1px;opacity:.65}
 .solofane .fane.under.vis{visibility:visible;pointer-events:auto}
+/* forbindelse tabt (API svarer ikke / nøgle afvist / kør hoved eller event-søgning udebliver): System-fanen pulserer rødt — også når kanten kun viser den aktive fane */
+@keyframes alarm{0%,100%{background:#e5484d;box-shadow:2px 3px 8px #00000030}50%{background:#ff8f93;box-shadow:0 0 0 7px #e5484d55,2px 3px 8px #00000030}}
+.fane.alarm{animation:alarm 1.1s ease-in-out infinite;color:#fff !important;filter:none !important}
+.solofane .fane.alarm,.adressebog .fane.alarm{visibility:visible;pointer-events:auto}
+.forb{margin:4px 0 14px;padding:8px 12px;border-radius:8px;background:#00000006;font-size:13px}
+.forb .flbl{font-weight:bold;margin-bottom:4px}
+.forb .fr{display:flex;align-items:center;gap:8px;padding:3px 0}
+.forb .prik{width:9px;height:9px;border-radius:50%;background:#3cb371;flex:0 0 auto}
+.forb .fr.fejl .prik{background:#e5484d;animation:alarm 1.1s ease-in-out infinite;box-shadow:none}
+.forb .fr.ukendt .prik{background:#c9c2ad}
+.forb .fm{color:var(--svag);margin-left:auto;font-size:12px;text-align:right}
 .fanerk .greb{flex:0 0 auto;color:#c6bda8;font-size:16px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:0 4px}
 .fanerk.barn{padding-left:26px}
 .fanerk.barn .fnavn{font-weight:500}
@@ -851,6 +862,7 @@ body.pr-patina .patina{display:block}
       <div class="sektion" id="s-system">
         <h1 class="rubrik">System</h1>
         <div class="dato">indstillinger for bogen</div>
+        <div id="forbindelse" class="forb"></div>
         <div id="indstillinger"></div>
       </div>
 
@@ -1018,7 +1030,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v46';
+const BOGVERSION='v47';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -1049,11 +1061,47 @@ const _fetch=window.fetch.bind(window);
 window.fetch=(url,o)=>{
   if(typeof url==='string'&&url.startsWith(API)){
     o=o||{}; o.headers=Object.assign({},o.headers,{'Authorization':'Bearer '+kontaktNoegle()});
-    return _fetch(url,o).then(r=>{ if(r.status===401) visLaas(!!kontaktNoegle()); return r; });
+    return _fetch(url,o).then(r=>{
+      if(r.status===401){ visLaas(!!kontaktNoegle()); forbSaet('laast'); }
+      else if(r.status>=500) forbSaet('fejl','serveren svarer '+r.status);
+      else forbSaet('ok');
+      return r;
+    },err=>{ forbSaet('fejl','ingen netværksforbindelse'); throw err; });
   }
   return _fetch(url,o);
 };
 if(!kontaktNoegle()) visLaas(false);
+/* ---------- forbindelse: API-svar + livstegn fra scripts (puls) → System → Forbindelse, og System-fanen pulserer rødt ---------- */
+const forb={api:'ukendt',apiBesked:'',puls:{}};
+const PULS_KRAV={koerhoved:{navn:'kør hoved (hver 2. time)',maksTimer:5},events:{navn:'event-søgning (hver morgen)',maksTimer:30}};
+function forbStatus(){
+  const rows=[], a=forb.api;
+  rows.push({navn:'Forbindelse til API\'et',tilstand:a==='ok'?'ok':a==='ukendt'?'ukendt':'fejl',
+    besked:a==='laast'?'nøglen afvist — lås op':a==='fejl'?(forb.apiBesked||'svarer ikke'):a==='ok'?'svarer':'ikke tjekket endnu'});
+  for(const [k,krav] of Object.entries(PULS_KRAV)){
+    const p=forb.puls[k];
+    if(!p||!p.tid){ rows.push({navn:krav.navn,tilstand:'ukendt',besked:'ingen livstegn endnu'}); continue; }
+    const timer=(Date.now()-p.tid)/36e5, hv=new Date(p.tid).toLocaleString('da-DK',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+    if(p.ok===false) rows.push({navn:krav.navn,tilstand:'fejl',besked:'fejlede '+hv+(p.besked?' · '+p.besked:'')});
+    else if(timer>krav.maksTimer) rows.push({navn:krav.navn,tilstand:'fejl',besked:'sidst '+hv+' — udebliver'});
+    else rows.push({navn:krav.navn,tilstand:'ok',besked:'sidst '+hv+(p.besked?' · '+p.besked:'')});
+  }
+  return rows;
+}
+function visForbindelse(){
+  const rows=forbStatus(), fejl=rows.some(r=>r.tilstand==='fejl'), e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const f=document.querySelector('.fane[data-s="system"]'); if(f) f.classList.toggle('alarm',fejl);
+  const el=document.getElementById('forbindelse'); if(!el) return;
+  el.innerHTML='<div class="flbl">Forbindelse'+(fejl?' — noget svarer ikke':'')+'</div>'
+    +rows.map(r=>'<div class="fr '+r.tilstand+'"><span class="prik"></span><span>'+e(r.navn)+'</span><span class="fm">'+e(r.besked)+'</span></div>').join('');
+}
+function forbSaet(tilstand,besked){
+  besked=besked||''; if(forb.api===tilstand&&forb.apiBesked===besked) return;
+  forb.api=tilstand; forb.apiBesked=besked; visForbindelse();
+}
+/* genvurder hvert minut (udeblivelse opdages uden ny hentning) og hent livstegn hvert 5. minut */
+setInterval(visForbindelse,60000);
+setInterval(()=>{ opsaetSidstHentet=0; hentOpsaet(); },300000);
 /* håndtegnet ikon fra SVG-spriten øverst i body */
 const ikon=n=>'<svg class="ik" aria-hidden="true"><use href="#ik-'+n+'"/></svg>';
 const FUNK={send:'send',slaaop:'lup',koeb:'kurv',undersoeg:'kolbe',projekt:'hammer'};
@@ -1110,6 +1158,7 @@ async function hentOpsaet(){
   if(!kontaktNoegle()||Date.now()-opsaetSidstHentet<20000) return;
   opsaetSidstHentet=Date.now();
   let j; try{ const r=await fetch(API+'/api/hoved/opsaet'); if(!r.ok) return; j=await r.json(); }catch(e){ return; }
+  forb.puls=j.puls||{}; visForbindelse();
   let aendret=false;
   for(const [navn,obj,noegle] of [['design',design,'bogDesign'],['indstil',indstil,'bogIndstil'],['faner',egneFaner,'bogFaner'],['vedligehold',vedl,'bogVedl']]){
     const serverTid=(j.opdateret||{})[navn]||0;
