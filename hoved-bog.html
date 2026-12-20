@@ -94,41 +94,28 @@ body{
   30%,70%{transform:translateX(4px) rotate(var(--rot,0deg))}
 }
 .faner .fane.lander{animation:fane-lander 1.7s ease;filter:none !important;visibility:visible !important;pointer-events:auto;z-index:6}
-.fane:nth-child(1){--rot:-2deg;  font-size:11px}
-.fane:nth-child(2){--rot:1.6deg; font-size:9.5px}
-.fane:nth-child(3){--rot:-1deg;  font-size:10.5px}
-.fane:nth-child(4){--rot:2.2deg; font-size:10px}
-.fane:nth-child(5){--rot:-1.8deg;font-size:9.5px}
-.fane:nth-child(6){--rot:1deg;   font-size:10.5px}
-.fane:nth-child(7){--rot:-2.3deg;font-size:9.5px}
-.fane:nth-child(8){--rot:1.4deg; font-size:10px}
-.fane:nth-child(9){--rot:-1.6deg;font-size:10px}
-.fane:nth-child(10){--rot:1.9deg;font-size:9.5px}
-.fane:nth-child(11){--rot:-1.2deg;font-size:10px}
-.fane:nth-child(12){--rot:1.3deg;font-size:10px}
-.fane:nth-child(13){--rot:-1.7deg;font-size:9.5px}
-.fane:nth-child(14){--rot:1.3deg;font-size:9.5px}
-.fane:nth-child(15){--rot:-1.4deg;font-size:9px}
-.fane:nth-child(16){--rot:1.1deg;font-size:9px}
-.fane:nth-child(1){background:#E8820A}
-.fane:nth-child(2){background:#f2a2a2}
-.fane:nth-child(3){background:#f4c04e}
-.fane:nth-child(4){background:#c9a6e8}
-.fane:nth-child(5){background:#6fd793}
-.fane:nth-child(6){background:#9dbff5}
-.fane:nth-child(7){background:#c9a27a}
-.fane:nth-child(8){background:#8fd4d1}
-.fane:nth-child(9){background:#f0b6d2}
-.fane:nth-child(10){background:#e8dd73}
-.fane:nth-child(11){background:#f5a97f}
-.fane:nth-child(12){background:#e07a7a}
-.fane:nth-child(13){background:#9fb4c7}
-.fane:nth-child(14){background:#a8d8a0}
-.fane:nth-child(15){background:#b7c98a}
-.fane:nth-child(16){background:#c4c4c4}
-/* egne faner (langt tryk på omslaget) — farve sættes inline, de ligger efter System */
+/* fanestil pr. fane (data-s), ikke pr. plads: så ser en fane ens ud uanset rækkefølge og antal (før: nth-child(1–16) — fane 17+ fik ingen stil) */
+.fane[data-s="skriv"]{--rot:-2deg;  font-size:11px;  background:#E8820A}
+.fane[data-s="dag"]{--rot:1.4deg;   font-size:10px;  background:#f7c873}
+.fane[data-s="seneste"]{--rot:1.6deg; font-size:9.5px;background:#f2a2a2}
+.fane[data-s="aabne"]{--rot:-1deg;  font-size:10.5px;background:#f4c04e}
+.fane[data-s="ideer"]{--rot:2.2deg; font-size:10px;  background:#c9a6e8}
+.fane[data-s="rapporter"]{--rot:-1.8deg;font-size:9.5px;background:#6fd793}
+.fane[data-s="projekter"]{--rot:1deg; font-size:10.5px;background:#9dbff5}
+.fane[data-s="adresser"]{--rot:-2.3deg;font-size:9.5px;background:#c9a27a}
+.fane[data-s="links"]{--rot:1.4deg; font-size:10px;  background:#8fd4d1}
+.fane[data-s="holdmeat"]{--rot:-1.6deg;font-size:10px;background:#f0b6d2}
+.fane[data-s="opgaver"]{--rot:1.9deg;font-size:9.5px; background:#e8dd73}
+.fane[data-s="events"]{--rot:-1.2deg;font-size:10px;  background:#f5a97f}
+.fane[data-s="gaver"]{--rot:1.3deg; font-size:10px;   background:#e07a7a}
+.fane[data-s="boeger"]{--rot:-1.5deg;font-size:9.5px; background:#e6b8a2}
+.fane[data-s="mc"]{--rot:-1.7deg;   font-size:9.5px;  background:#9fb4c7}
+.fane[data-s="tracking"]{--rot:1.3deg;font-size:9.5px;background:#a8d8a0}
+.fane[data-s="vedligehold"]{--rot:-1.4deg;font-size:9px;background:#b7c98a}
+.fane[data-s="register"]{--rot:1.1deg;font-size:9px;  background:#c4c4c4}
+.fane[data-s="system"]{--rot:-1.2deg;font-size:9.5px; background:#cfc9bb}
+/* egne faner (langt tryk på omslaget) — farve og hældning sættes inline pr. fane i visEgneFaner */
 .fane.egen{font-size:9.5px;--rot:-1.4deg}
-.fane.egen:nth-child(even){--rot:1.5deg}
 .egenbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:12px;color:#55503f}
 .egentnd{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;-webkit-user-select:none;font-weight:bold}
 .egentnd .tnd{transform:scale(.8);transform-origin:left center}
@@ -196,6 +183,7 @@ body{
 .fane.under:not(.vis):not(.lander){display:none}
 .fane.harborn::after{content:'▾';font-size:9px;margin-left:1px;opacity:.65}
 .solofane .fane.under.vis{visibility:visible;pointer-events:auto}
+.solofane .fane.foraelder,.adressebog .fane.foraelder{visibility:visible;pointer-events:auto;filter:brightness(.95) saturate(.5) opacity(.7)}
 /* forbindelse tabt (API svarer ikke / nøgle afvist / kør hoved eller event-søgning udebliver): System-fanen pulserer rødt — også når kanten kun viser den aktive fane */
 @keyframes alarm{0%,100%{background:#e5484d;box-shadow:2px 3px 8px #00000030}50%{background:#ff8f93;box-shadow:0 0 0 7px #e5484d55,2px 3px 8px #00000030}}
 .fane.alarm{animation:alarm 1.1s ease-in-out infinite;color:#fff !important;filter:none !important}
@@ -1161,7 +1149,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v55';
+const BOGVERSION='v56';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -1414,6 +1402,7 @@ if(harBro()){
 const FANE_FOR={tags:'skriv',datoer:'skriv',faerdige:'system',eventops:'events',mcvaerk:'mc',mcnyt:'mc',kladde:'skriv'};
 function skiftSide(s){
   if(!document.getElementById('s-'+s)) s='skriv';
+  if(typeof erMappeFane==='function'&&erMappeFane(s)){ const b=mappeFoersteBarn(s); if(b&&document.getElementById('s-'+b)) s=b; } /* mappe-fane → første underfane, ikke en tom kladde */
   document.querySelectorAll('.fane').forEach(x=>x.classList.remove('aktiv'));
   document.querySelectorAll('.sektion').forEach(x=>x.classList.remove('aktiv'));
   const f=document.querySelector('.fane[data-s="'+(FANE_FOR[s]||s)+'"]');
@@ -1798,11 +1787,20 @@ document.getElementById('datoSoeg').addEventListener('input',function(){
   datoSoeg=this.value.trim().toLowerCase(); visDatoer();
 });
 let alleNoter=null;
+/* mappe-fane: en egen fane uden tekst, der har underfaner (INPUT, OUTPUT, VERDEN …) — bruges som gruppe, ikke som side */
+function erMappeFane(id){
+  if(!id||!id.startsWith('egen-')||typeof egenFane!=='function') return false;
+  const g=egenFane(id.slice(5)); if(!g) return false;
+  const e=faneTrae().find(x=>x.id===id); if(!e||!e.born.length) return false;
+  return egenSider(g).join('').trim()==='';
+}
+function mappeFoersteBarn(id){ const e=faneTrae().find(x=>x.id===id); return e?(e.born.find(c=>!faneSkjult(c))||e.born[0]):null; }
 document.getElementById('faner').addEventListener('click',e=>{
   const f=e.target.closest('.fane'); if(!f) return;
   const forside=document.getElementById('forside');
-  if(f.classList.contains('aktiv') && forside.classList.contains('aaben')){
-    forside.classList.remove('aaben'); gfanerSynlighed(); if(typeof lukTandlap==='function') lukTandlap(); return;   // samme fane igen → luk bogen
+  const erAktiv=f.classList.contains('aktiv')||(f.classList.contains('foraelder')&&erMappeFane(f.dataset.s)); /* mappen tæller som aktiv når et af dens børn er slået op */
+  if(erAktiv && forside.classList.contains('aaben')){
+    forside.classList.remove('aaben'); gfanerSynlighed(); if(typeof lukTandlap==='function') lukTandlap(); return;   // samme fane igen → luk bogen (mappe: fold ind)
   }
   forside.classList.add('aaben');                 // fane på lukket bog → åbn på den side
   skiftSide(f.dataset.s);
@@ -2159,6 +2157,7 @@ function anvendFaner(){
     const pb=byId(e.id); if(!pb) return;
     holder.appendChild(pb); pb.classList.remove('under','vis'); pb.classList.toggle('harborn',e.born.length>0); delete pb.dataset.parent;
     const aabent=aktId===e.id||e.born.includes(aktId);
+    pb.classList.toggle('foraelder',e.born.includes(aktId)); /* et barn er slået op → forælderen bliver synlig (nedtonet) over børnene */
     e.born.forEach(c=>{ const cb=byId(c); if(!cb) return; holder.appendChild(cb); cb.classList.add('under'); cb.classList.toggle('vis',aabent); cb.classList.remove('harborn'); cb.dataset.parent=e.id; });
   });
   document.querySelectorAll('.fane').forEach(b=>{
@@ -3558,7 +3557,7 @@ function visEgneFaner(){
     const key='egen-'+f.id, fid=f.id; SIDETAL[key]=16+i;
     let b=faner.querySelector('.fane[data-s="'+key+'"]');
     if(!b){ b=document.createElement('button'); b.className='fane egen'; b.dataset.s=key; faner.appendChild(b); }
-    b.style.background=EGEN_FARVER[i%EGEN_FARVER.length];
+    b.style.background=EGEN_FARVER[i%EGEN_FARVER.length]; b.style.setProperty('--rot',i%2?'1.5deg':'-1.4deg');
     b.innerHTML='<span class="em">'+ikon('pen')+'</span>'+esc(f.navn); b.dataset.orig=f.navn;
     let s=document.getElementById('s-'+key);
     if(!s){
