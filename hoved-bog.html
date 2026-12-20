@@ -324,6 +324,20 @@ body{
 /* ---------- SIDE-INDHOLD ---------- */
 h1.rubrik{font-family:'Caveat',cursive;font-size:34px;font-weight:700;color:#1d1d22;line-height:1}
 .dato{font-family:'Caveat',cursive;font-size:19px;color:var(--orange);margin-bottom:14px}
+/* "I dag" øverst på Skriv — KUN i Mac-/iOS-appen (bogen spørger skallen gennem broen window.paperhead);
+   i Safari/PWA findes broen ikke, og blokken bliver væk. Håndskrevet: Caveat, orange tider, stiplede linjer */
+.idag{display:none;margin:-8px 0 14px;font-family:'Caveat',cursive;font-size:18px;line-height:24px;color:var(--blaek)}
+.idag.vis{display:block}
+.idag .ihov{font-size:15px;color:var(--orange);margin-top:6px;letter-spacing:.3px}
+.idag .ir{display:flex;gap:8px;align-items:baseline;border-bottom:1px dashed #00000012;padding:1px 0}
+.idag .it{flex:0 0 68px;white-space:nowrap;color:var(--orange);font-weight:700;font-size:16px}
+.idag .ix{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idag .ik2{color:var(--svag);font-size:14px;margin-left:6px}
+.idag .ik2.over{color:#c0392b}
+.idag .iok{flex:0 0 16px;width:16px;height:16px;align-self:center;border:1.5px solid var(--orange);border-radius:50%;background:transparent;padding:0;cursor:pointer}
+.idag .iok:hover,.idag .iok.sat{background:var(--orange)}
+.idag .ir.vaek{opacity:.3;text-decoration:line-through}
+.idag .istille{color:var(--svag);font-size:16px}
 .sektion{display:none}
 .sektion.aktiv{display:block}
 
@@ -545,6 +559,47 @@ a.bfsoeg{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#efe7
   display:inline-flex;align-items:center;justify-content:center;margin-right:2px;text-decoration:none}
 a.bfsoeg .ik{width:14px;height:14px}
 .note.koebt .bfsoeg{opacity:.4}
+/* v54 I dag: håndtegnede målere */
+#dagGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:4px}
+#dagGrid.hent{display:block}
+.maaler{background:#fffdf4;border:1px solid #00000014;border-radius:9px;padding:8px 11px 9px;box-shadow:0 1px 0 #0000000a;cursor:pointer;
+  min-height:92px;display:flex;flex-direction:column;gap:3px;transform:rotate(-.35deg);animation:mind .5s ease-out both;animation-delay:calc(var(--i,0)*55ms)}
+.maaler:nth-child(even){transform:rotate(.3deg)}
+.maaler:active{background:#fff8e2}
+.maaler.bred{grid-column:1/-1}
+.maaler .mt{font-family:'Caveat',cursive;font-size:18px;color:#a8690f;line-height:1;display:flex;align-items:center;gap:5px}
+.maaler .mt .ik{width:15px;height:15px}
+.maaler .mk{display:flex;align-items:center;gap:10px;flex:1;min-height:0}
+.maaler .tal{font-family:'Caveat',cursive;font-size:38px;font-weight:700;line-height:.95;color:var(--blaek);white-space:nowrap}
+.maaler .tal small{font-size:20px;font-weight:600;color:var(--svag)}
+.maaler .ms{font-size:12px;color:var(--svag);line-height:1.35}
+.maaler .ms b{color:var(--blaek);font-weight:600}
+.maaler .vglyf{width:46px;height:46px;color:#a8690f;flex:0 0 46px}
+@keyframes mind{from{opacity:0;transform:translateY(6px) rotate(0)}}
+.ring{position:relative;width:64px;height:64px;flex:0 0 64px}
+.ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.ring .bag{fill:none;stroke:#00000012;stroke-width:6}
+.ring .arc{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:var(--omk);stroke-dashoffset:var(--omk);animation:ringind 1s .15s ease-out forwards}
+@keyframes ringind{to{stroke-dashoffset:var(--rest)}}
+.ring .rt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Caveat',cursive;line-height:1}
+.ring .rt b{font-size:23px;color:var(--blaek)}
+.ring .rt span{font-size:11px;color:var(--svag);margin-top:1px}
+.dagslys{width:100%;height:46px;display:block;margin-top:2px}
+.dagslys .bue{fill:none;stroke:#00000018;stroke-width:1.6;stroke-dasharray:3 4}
+.dagslys .lys{fill:none;stroke:#E8820A;stroke-width:2.2;stroke-linecap:round}
+.dagslys .sol{fill:#E8820A}
+.dagslys text{font-family:'Caveat',cursive;font-size:11px;fill:var(--svag)}
+.vaneprik{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--svag);margin-right:8px}
+.vaneprik .firk{flex:0 0 11px;width:11px;height:11px;border-width:1.5px}
+.vaneprik .firk.fuld{background:#2a2a30}
+.pulsrk{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--svag);flex-wrap:wrap}
+.pulsrk .prik{width:11px;height:11px;border-radius:50%;background:#bbb;display:inline-block;margin-right:4px;vertical-align:-1px}
+.pulsrk .ok .prik{background:#2aa35a;animation:pulsslag 2.4s ease-in-out infinite}
+.pulsrk .fejl .prik{background:#c0392b;animation:pulsslag .9s ease-in-out infinite}
+@keyframes pulsslag{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.6}}
+.dagbro{margin-top:12px;border-top:1px dashed #00000018;padding-top:6px}
+.dagbro .linje{display:flex;gap:8px;align-items:baseline;font-size:14px;padding:3px 0;border-bottom:1px dashed #00000012}
+.dagbro .linje .kl{font-family:'Caveat',cursive;font-size:17px;color:#a8690f;min-width:44px}
 .mcrow{display:flex;gap:8px;align-items:baseline;border-bottom:1px dashed #00000016;padding:4px 0}
 .mcrow .mck{width:128px;flex:0 0 auto;border:none;background:none;font-size:11px;font-weight:bold;
   color:#8d8679;text-transform:uppercase;letter-spacing:1px;outline:none}
@@ -683,6 +738,7 @@ body.pr-patina .patina{display:block}
       <div class="sektion aktiv" id="s-skriv">
         <h1 class="rubrik">Ud af hovedet…</h1>
         <div class="dato" id="dato"></div>
+        <div class="idag" id="idag"></div>
         <textarea id="tekst" placeholder="Skriv eller indtal en tanke…" rows="4"></textarea>
         <div class="chips" id="chips"></div>
         <div class="noegle" style="margin:-6px 0 12px">noten lander selv på den rigtige fane · tving med fx #mc, #idé, #gave, #bog, #film, #opgave, #kontakt, #link eller #track forrest</div>
@@ -715,6 +771,15 @@ body.pr-patina .patina{display:block}
       </div>
 
       <!-- 🕐 SENESTE -->
+      <!-- ☀️ I DAG (v54): dagens side — levende målere -->
+      <div class="sektion" id="s-dag">
+        <h1 class="rubrik">I dag</h1>
+        <div class="dato" id="dagDato"></div>
+        <div id="dagGrid" class="hent">Henter…</div>
+        <div id="dagBro" class="dagbro" style="display:none"></div>
+        <div class="noegle">hver måler svarer på ét spørgsmål · tryk på den for at slå op på siden bag tallet · vejret er for Tisvilde (Open-Meteo) og hentes hver halve time · kalender og påmindelser kommer, når bogen får sin native bro i Mac- og iPhone-appen</div>
+      </div>
+
       <div class="sektion" id="s-seneste">
         <h1 class="rubrik">Seneste</h1>
         <div class="dato">sidste døgn</div>
@@ -1070,6 +1135,7 @@ body.pr-patina .patina{display:block}
 
   <div class="faner" id="faner">
     <button class="fane aktiv" data-s="skriv"><span class="em"><svg class="ik"><use href="#ik-pen"/></svg></span>Skriv</button>
+    <button class="fane" data-s="dag"><span class="em"><svg class="ik"><use href="#ik-gnist"/></svg></span>I dag</button>
     <button class="fane" data-s="seneste"><span class="em"><svg class="ik"><use href="#ik-ur"/></svg></span>Seneste</button>
     <button class="fane" data-s="aabne"><span class="em"><svg class="ik"><use href="#ik-bakke"/></svg></span>Åbne</button>
     <button class="fane" data-s="ideer"><span class="em"><svg class="ik"><use href="#ik-pare"/></svg></span>Idé</button>
@@ -1095,7 +1161,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v52';
+const BOGVERSION='v54';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -1171,12 +1237,12 @@ setInterval(()=>{ opsaetSidstHentet=0; hentOpsaet(); },300000);
 const ikon=n=>'<svg class="ik" aria-hidden="true"><use href="#ik-'+n+'"/></svg>';
 const FUNK={send:'send',slaaop:'lup',koeb:'kurv',undersoeg:'kolbe',projekt:'hammer'};
 const TAGS=['#nu','#morgen','#indkøb','#slåop','#idé','#kontakt','#projekt','#kalender','#husmøde','#tvl','#master','#engang'];
-const SIDETAL={skriv:1,tags:1,datoer:1,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19,vedligehold:20,register:21,boeger:22};
+const SIDETAL={skriv:1,tags:1,datoer:1,dag:2,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19,vedligehold:20,register:21,boeger:22};
 
 /* ---------- personligt præg: gemmes pr. bruger/enhed i bogIndstil ---------- */
 const INDSTILLINGER=[
   {n:'solofane',lbl:'Kun den aktive fane på kanten',sub:'alle faner vises når bogen er lukket',std:true},
-  {n:'aabnside',lbl:'Bogen åbner på',sub:'siden du lander på når du slår bogen op',valg:[['sidst','Sidste side'],['blank','Kladden'],['skriv','Skriv']],std:'sidst'},
+  {n:'aabnside',lbl:'Bogen åbner på',sub:'siden du lander på når du slår bogen op',valg:[['sidst','Sidste side'],['blank','Kladden'],['skriv','Skriv'],['dag','I dag']],std:'sidst'},
   {n:'materiale',lbl:'Omslagets materiale',sub:'slidt af brug — se også Redigér forside nederst',valg:[['laeder','Læder'],['pap','Pap']],std:'laeder'},
   {n:'papirtone',lbl:'Papirtone',sub:'farven på siderne',valg:[['hvid','Hvid'],['cremet','Cremet'],['gullig','Gullig']],std:'cremet'},
   {n:'linjetype',lbl:'Linjer på papiret',valg:[['linjeret','Linjeret'],['kvadreret','Kvadreret'],['blank','Blank']],std:'linjeret'},
@@ -1281,6 +1347,68 @@ function bullet(r){
 
 document.getElementById('dato').textContent=new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
 
+/* ---------- "I dag"-blokken: kalender + påmindelser fra skallen (kun i appen) ----------
+   Mac-/iOS-appen definerer window.paperhead i et user script før bogens kode kører:
+     paperhead.native(kald, arg) → Promise  (afvises med dansk .message og .kode ved fejl)
+   Kald: kalender.naeste {dage} · paamindelser.aabne {liste?} · paamindelser.fuldfoer {id} ·
+         paamindelser.ny {liste?,titel,forfald?} · bro.info
+   Uden bro (Safari/PWA) gør koden her ingenting. Ingen tilladelse → én stille linje, aldrig en fejlboks. */
+const harBro=()=>!!(window.paperhead&&typeof window.paperhead.native==='function');
+const IDAG_DAGE=3;
+function idagDagnavn(d){
+  const nu=new Date(), a=new Date(nu.getFullYear(),nu.getMonth(),nu.getDate()), b=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const diff=Math.round((b-a)/86400000);
+  if(diff===0) return ''; if(diff===1) return 'i morgen'; if(diff<0) return 'forfalden';
+  return d.toLocaleDateString('da-DK',{weekday:'short'}).replace('.','');
+}
+const idagKlok=d=>d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'});
+function idagTid(e){ /* "10:30" · "i morgen 09:00" · "hele dagen" */
+  const d=new Date(e.start); const dag=idagDagnavn(d);
+  if(e.heldag) return dag||'hele dagen';
+  return (dag?dag+' ':'')+idagKlok(d);
+}
+function idagForfald(p){ /* "i dag 15:00" · "i morgen" · "forfalden" · "24.12." */
+  if(!p.forfald) return ''; const d=new Date(p.forfald); const dag=idagDagnavn(d);
+  if(dag==='forfalden') return dag;
+  const dato=dag||(d.toDateString()===new Date().toDateString()?'i dag':d.toLocaleDateString('da-DK',{day:'numeric',month:'numeric'}));
+  return dato+(p.heldag?'':' '+idagKlok(d));
+}
+function idagRaekke(tid,tekst,ekstra,knapId,over){
+  return '<div class="ir">'+(knapId!==undefined?'<button class="iok" data-id="'+esc(knapId)+'" title="Markér fuldført"></button>':'<span class="it">'+esc(tid)+'</span>')
+    +'<span class="ix">'+esc(tekst||'(uden titel)')+(ekstra?'<span class="ik2'+(over?' over':'')+'">'+esc(ekstra)+'</span>':'')+'</span></div>';
+}
+async function visIdag(){
+  const el=document.getElementById('idag'); if(!el||!harBro()) return;
+  const spoerg=(k,a)=>paperhead.native(k,a).then(r=>({ok:Array.isArray(r)?r:[]}),e=>({fejl:e||{}}));
+  const [kal,paam]=await Promise.all([spoerg('kalender.naeste',{dage:IDAG_DAGE}),spoerg('paamindelser.aabne',{})]);
+  let h='';
+  if(kal.fejl&&paam.fejl&&kal.fejl.kode==='adgang'&&paam.fejl.kode==='adgang'){
+    h='<div class="istille">'+esc((kal.fejl.message||'').replace('Kalender','Kalender og Påmindelser'))+'</div>';
+  }else{
+    h+='<div class="ihov">kalender</div>';
+    if(kal.fejl) h+='<div class="istille">'+esc(kal.fejl.message||'Kalenderen svarede ikke')+'</div>';
+    else if(!kal.ok.length) h+='<div class="istille">ingen aftaler de næste '+IDAG_DAGE+' dage</div>';
+    else kal.ok.slice(0,3).forEach(e=>{ h+=idagRaekke(idagTid(e),e.titel,e.sted||e.kalender); });
+    h+='<div class="ihov">påmindelser</div>';
+    if(paam.fejl) h+='<div class="istille">'+esc(paam.fejl.message||'Påmindelserne svarede ikke')+'</div>';
+    else if(!paam.ok.length) h+='<div class="istille">intet der venter</div>';
+    else paam.ok.slice(0,5).forEach(p=>{ const f=idagForfald(p); h+=idagRaekke('',p.titel,(p.liste||'')+(f?' · '+f:''),p.id,f==='forfalden'); });
+  }
+  el.innerHTML=h; el.classList.add('vis');
+}
+document.getElementById('idag').addEventListener('click',async e=>{
+  const b=e.target.closest('.iok'); if(!b||!harBro()||b.disabled) return;
+  b.disabled=true; b.classList.add('sat'); const r=b.closest('.ir');
+  try{ await paperhead.native('paamindelser.fuldfoer',{id:b.dataset.id}); r.classList.add('vaek'); setTimeout(visIdag,700); }
+  catch(err){ b.disabled=false; b.classList.remove('sat'); }
+});
+if(harBro()){
+  visIdag();
+  window.addEventListener('focus',visIdag);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') visIdag(); });
+  setInterval(visIdag,10*60*1000);
+}
+
 /* skift til en side (sektion) — fælles for faner, under-faner og åbne-valget.
    Husker siden som "sidste side" til System → "Bogen åbner på". */
 const FANE_FOR={tags:'skriv',datoer:'skriv',faerdige:'system',eventops:'events',mcvaerk:'mc',mcnyt:'mc',kladde:'skriv'};
@@ -1296,6 +1424,7 @@ function skiftSide(s){
   document.getElementById('side').scrollTop=0;
   try{localStorage.setItem('bogSidsteSide',s)}catch(e){}
   if(s==='register'&&alleNoter) visRegister();
+  if(s==='dag'&&typeof visDag==='function') visDag();
   if(s==='opgaver'){ opgArkiv=false; if(opgLister[0]) aktivOpgListe=opgLister[0].id; if(alleNoter) visOpgaver(); } /* seneste liste som standard */
   gfanerSynlighed(); visSideFotos();
   if(s==='gaver'||s==='mc') alleNoter=null; /* hent friske søge-resultater fra pipelinen */
@@ -1320,6 +1449,7 @@ document.getElementById('forside').addEventListener('click',function(e){
   const start=indstilVal('aabnside');
   if(start==='blank') skiftSide('kladde');
   else if(start==='skriv') skiftSide('skriv');
+  else if(start==='dag') skiftSide('dag');
   else{ const s=localStorage.getItem('bogSidsteSide'); if(s) skiftSide(s); }
   gfanerSynlighed();
 });
@@ -1778,6 +1908,7 @@ function visLister(){
   visEvNoter(ikkeK);
   fyld('l-faerdige', n.filter(r=>r.status==='udfoert').slice(0,30), 'Intet udført endnu');
   visRegister();
+  if(aktSide()==='dag'&&typeof visDag==='function') visDag();
   // fane-tæller på Åbne + Hold Meat
   const aabne=n.filter(r=>r.status==='aaben').length;
   const f=document.querySelector('.fane[data-s="aabne"]');
@@ -3501,6 +3632,7 @@ function lapSidensPunkter(akt){
   else if(sid==='opgaver') p.push({ik:'plus',t:'Ny opgaveliste',g:()=>nyListe('opgaver')});
   else if(sid==='holdmeat') p.push({ik:'plus',t:'Nyt møde',g:()=>nyListe('husmoede')});
   else if(sid==='system') p.push({ik:'blyant',t:'Redigér forsiden',g:()=>redigerForside()});
+  else if(sid==='dag') p.push({ik:'gnist',t:'Hent vejr og tal igen',g:()=>visDag(true)});
   return p;
 }
 function lapHjaelpTekst(akt){
@@ -3607,6 +3739,151 @@ window.addEventListener('resize',()=>{ const a=document.querySelector('.sektion.
 /* opsætning: hent den fælles forside ved start og når bogen får fokus igen (fx efter ændring på telefonen) */
 hentOpsaet().then(()=>hentVedlNoter());
 window.addEventListener('focus',()=>{hentOpsaet().then(()=>hentVedlNoter());});
+
+/* ---------- ☀️ I DAG (v54): dagens side — bogen som levende instrumentbræt ----------
+   Små håndtegnede målere der hver svarer på ét spørgsmål: vejr og dagslys (Open-Meteo, ingen nøgle),
+   åbne noter og forfald, dagens opgaveliste, vaner, Hold Meat, vedligehold, events og systemets puls.
+   Tryk på en måler slår op på den side tallet kommer fra. Kalender/påmindelser fyldes når den native
+   bro (window.paperhead.native, se visIdag) findes i Mac-/iPhone-appen — ellers skjules blokken stille. */
+const DAG_STED={lat:56.05,lon:12.07,navn:'Tisvilde'};
+let dagVejr=null, dagTimer=null, dagEvHentet=false;
+try{ dagVejr=JSON.parse(localStorage.getItem('bogVejr')||'null'); }catch(e){}
+const VEJR_TXT=c=>c===0?'klart':c<=2?'let skyet':c===3?'overskyet':c<=48?'tåge':c<=57?'støvregn':c<=67?'regn':c<=77?'sne':c<=82?'byger':c<=86?'snebyger':'torden';
+function vejrGlyf(c,dag){
+  const sol='<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M5.6 18.4l1.7-1.7M16.7 7.3l1.7-1.7"/>';
+  const maane='<path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.3 7 7 0 0 1-5-13.3z"/>';
+  const sky='<path d="M7 18.5h10.2a3.8 3.8 0 0 0 .6-7.6 5.3 5.3 0 0 0-10.2-1.2A4.4 4.4 0 0 0 7 18.5z"/>';
+  const regn='<path d="M9 20.5l-.8 2.3M13 20.5l-.8 2.3M17 20.5l-.8 2.3"/>', sne='<path d="M9 21.2v.1M13 21.2v.1M17 21.2v.1"/>', lyn='<path d="M12.8 12.5l-2 4h3l-2 4"/>';
+  const lille=dag?'<g transform="translate(-2 -3) scale(.62)">'+sol+'</g>':'<g transform="translate(-1 -3) scale(.55)">'+maane+'</g>';
+  let ind;
+  if(c===0) ind=dag?sol:maane;
+  else if(c<=2) ind=lille+'<g transform="translate(2 2) scale(.9)">'+sky+'</g>';
+  else if(c===3) ind=sky;
+  else if(c<=48) ind='<path d="M4 10h16M4 14h16M6 18h12"/>';
+  else if(c<=67) ind=sky+regn;
+  else if(c<=77) ind=sky+sne;
+  else if(c<=82) ind=sky+regn;
+  else if(c<=86) ind=sky+sne;
+  else ind=sky+lyn;
+  return '<svg class="vglyf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ind+'</svg>';
+}
+async function hentVejr(tving){
+  if(!tving&&dagVejr&&Date.now()-(dagVejr.hentet||0)<30*60000) return dagVejr;
+  try{
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+DAG_STED.lat+'&longitude='+DAG_STED.lon
+      +'&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day'
+      +'&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,weather_code'
+      +'&hourly=precipitation_probability&forecast_days=2&timezone=Europe%2FCopenhagen&wind_speed_unit=ms';
+    const j=await fetch(u).then(r=>r.json());
+    if(j&&j.current){ dagVejr={hentet:Date.now(),nu:j.current,dag:j.daily,time:j.hourly}; try{localStorage.setItem('bogVejr',JSON.stringify(dagVejr))}catch(e){} }
+  }catch(e){}
+  return dagVejr;
+}
+const grad=v=>(v===null||v===undefined||isNaN(v))?'–':Math.round(v)+'°';
+const klok=t=>String(t||'').slice(11,16);
+function ugeNr(d){ const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const dag=x.getUTCDay()||7; x.setUTCDate(x.getUTCDate()+4-dag); const y=new Date(Date.UTC(x.getUTCFullYear(),0,1)); return Math.ceil(((x-y)/864e5+1)/7); }
+function ring(pct,farve,tekst,sub){
+  const r=26, omk=2*Math.PI*r, p=Math.max(0,Math.min(1,+pct||0));
+  return '<div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="bag" cx="32" cy="32" r="'+r+'"/>'
+    +'<circle class="arc" cx="32" cy="32" r="'+r+'" style="--omk:'+omk.toFixed(1)+';--rest:'+(omk*(1-p)).toFixed(1)+';stroke:'+farve+'"/></svg>'
+    +'<div class="rt"><b>'+tekst+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div></div>';
+}
+function dagslysSvg(op,ned){
+  /* halvbue fra solopgang (venstre) til solnedgang (højre); solen står hvor dagen er nået til */
+  const t=x=>{const [h,m]=klok(x).split(':').map(Number);return h*60+m};
+  const nu=new Date(), mn=nu.getHours()*60+nu.getMinutes(), a=t(op), b=t(ned);
+  const f=Math.max(0,Math.min(1,(mn-a)/Math.max(1,b-a))), nat=mn<a||mn>b;
+  const cx=60,cy=42,r=38, vink=Math.PI*(1-f), sx=cx+r*Math.cos(vink), sy=cy-r*Math.sin(vink);
+  const bue='M'+(cx-r)+' '+cy+' A'+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy;
+  const lys=nat?'':'M'+(cx-r)+' '+cy+' A'+r+' '+r+' 0 0 1 '+sx.toFixed(1)+' '+sy.toFixed(1);
+  const timer=((b-a)/60).toFixed(1).replace('.',',').replace(',0','');
+  return '<svg class="dagslys" viewBox="0 0 120 50" aria-hidden="true"><path class="bue" d="'+bue+'"/>'+(lys?'<path class="lys" d="'+lys+'"/>':'')
+    +(nat?'':'<circle class="sol" cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="4"/>')
+    +'<text x="'+(cx-r-2)+'" y="49" text-anchor="start">op '+klok(op)+'</text><text x="'+cx+'" y="49" text-anchor="middle">'+timer+' t lys</text><text x="'+(cx+r+2)+'" y="49" text-anchor="end">ned '+klok(ned)+'</text></svg>';
+}
+function vejrKort(){
+  const v=dagVejr;
+  if(!v||!v.nu) return '<div class="maaler bred" id="dagVejrKort" data-go="dag"><div class="mt">Vejret i '+DAG_STED.navn+'</div><div class="ms">henter vejret…</div></div>';
+  const n=v.nu, d=v.dag||{}, idag=isoDag();
+  let regn=null;
+  if(v.time&&v.time.time){ const i=v.time.time.findIndex(t=>t>=idag+'T'+String(new Date().getHours()).padStart(2,'0')); if(i>=0) regn=Math.max(...v.time.precipitation_probability.slice(i,i+6).map(x=>+x||0)); }
+  const imorgen=d.weather_code&&d.weather_code[1]!==undefined?VEJR_TXT(d.weather_code[1])+' '+grad(d.temperature_2m_min[1])+'/'+grad(d.temperature_2m_max[1]):'';
+  return '<div class="maaler bred" id="dagVejrKort" data-go="dag"><div class="mt">Vejret i '+DAG_STED.navn+' <span style="font-size:13px;color:var(--svag)">· '+VEJR_TXT(n.weather_code)+'</span></div>'
+    +'<div class="mk">'+vejrGlyf(n.weather_code,!!n.is_day)+'<div class="tal">'+grad(n.temperature_2m)+'<small> føles '+grad(n.apparent_temperature)+'</small></div>'
+    +'<div class="ms" style="margin-left:auto;text-align:right">dag <b>'+grad(d.temperature_2m_min&&d.temperature_2m_min[0])+' / '+grad(d.temperature_2m_max&&d.temperature_2m_max[0])+'</b><br>vind <b>'+(n.wind_speed_10m!==undefined?Math.round(n.wind_speed_10m)+' m/s':'–')+'</b>'
+    +(regn!==null?'<br>regn næste timer <b>'+regn+' %</b>':'')+(imorgen?'<br>i morgen '+imorgen:'')+'</div></div>'
+    +(d.sunrise?dagslysSvg(d.sunrise[0],d.sunset[0]):'')+'</div>';
+}
+function visDag(tving){
+  const sek=document.getElementById('s-dag'); if(!sek) return;
+  const nu=new Date(), idag=isoDag(), DOGN=864e5;
+  document.getElementById('dagDato').textContent=nu.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})+' · uge '+ugeNr(nu);
+  const alle=(alleNoter||[]).filter(r=>r.status!=='arkiv'), ikkeK=alle.filter(r=>!erKontakt(r));
+  const kort=[];
+  kort.push(vejrKort());
+  /* åbne + forfald */
+  const aabne=ikkeK.filter(r=>r.status==='aaben'&&!erLink(r)&&!erHoldMeat(r)&&!erOpgave(r)&&!erSaer(r));
+  const forf=ikkeK.filter(r=>r.status==='aaben'&&r.deadline&&!erLink(r)&&!erOpgave(r)).map(r=>({r,t:new Date(r.deadline+'T23:59:59').getTime()})).filter(x=>!isNaN(x.t)&&x.t<Date.now()+DOGN);
+  const over=forf.filter(x=>x.t<Date.now()-DOGN).length;
+  kort.push('<div class="maaler" data-go="aabne"><div class="mt">'+ikon('bakke')+' Åbne noter</div><div class="mk"><div class="tal">'+aabne.length+'</div><div class="ms">'
+    +(forf.length?'<b>'+forf.length+'</b> forfalder inden i morgen'+(over?'<br><b style="color:#c0392b">'+over+'</b> over tiden':''):'intet forfalder')+'</div></div></div>');
+  /* dagens opgaveliste */
+  const ol=opgLister[0];
+  if(ol){
+    const rows=alle.filter(r=>erOpgave(r)&&r.bogliste===String(ol.id)), done=rows.filter(r=>r.status==='udfoert').length, igang=rows.filter(r=>r.status==='igang').length;
+    kort.push('<div class="maaler" data-go="opgaver"><div class="mt">'+ikon('liste')+' '+esc(ol.navn)+'</div><div class="mk">'+ring(rows.length?done/rows.length:0,'#2a2a30',done+'/'+rows.length,'færdige')
+      +'<div class="ms">'+(rows.length-done)+' tilbage'+(igang?'<br><b>'+igang+'</b> i gang':'')+'</div></div></div>');
+  }
+  /* vaner i dag */
+  if(typeof trk==='object'&&trk.vaner&&trk.vaner.length){
+    const dag=trk.dage[idag]||{}, gjort=trk.vaner.filter(v=>(dag[v.id]||{}).d).length;
+    const bedst=trk.vaner.map(v=>({v,s:trkStreak(v.id)})).sort((a,b)=>b.s-a.s)[0];
+    kort.push('<div class="maaler" data-go="tracking"><div class="mt">'+ikon('track')+' Vaner</div><div class="mk">'+ring(gjort/trk.vaner.length,'#E8820A',gjort+'/'+trk.vaner.length,'i dag')
+      +'<div class="ms">'+trk.vaner.slice(0,5).map(v=>'<span class="vaneprik"><span class="firk'+((dag[v.id]||{}).d?' fuld':'')+'"></span>'+esc(v.navn)+'</span>').join('')
+      +(bedst&&bedst.s>1?'<br><b>'+esc(bedst.v.navn)+'</b> '+bedst.s+' dage i træk':'')+'</div></div></div>');
+  }
+  /* Hold Meat */
+  const hm=ikkeK.filter(r=>erHoldMeat(r)&&r.status!=='udfoert'), hml=hmLister[0];
+  kort.push('<div class="maaler" data-go="holdmeat"><div class="mt">'+ikon('bobler')+' Hold Meat</div><div class="mk"><div class="tal">'+hm.length+'</div><div class="ms">'+(hm.length===1?'punkt':'punkter')+' til mødet'+(hml?'<br><b>'+esc(hml.navn)+'</b>':'')+'</div></div></div>');
+  /* vedligehold */
+  if(typeof vedl==='object'&&Array.isArray(vedl.opg)&&vedl.opg.length){
+    const st=vedl.opg.map(o=>({o,s:vdStatus(o,idag)})), ff=st.filter(x=>x.s.st==='forfalden');
+    const naeste=st.filter(x=>x.s.st!=='forfalden'&&x.s.forfald).sort((a,b)=>a.s.forfald<b.s.forfald?-1:1)[0];
+    kort.push('<div class="maaler" data-go="vedligehold"><div class="mt">'+ikon('noegle')+' Vedligehold</div><div class="mk"><div class="tal"'+(ff.length?' style="color:#c0392b"':'')+'>'+ff.length+'</div><div class="ms">'+(ff.length?(ff.length===1?'forfalden':'forfaldne')+'<br><b>'+esc(ff[0].o.navn)+'</b>':'alt i orden')
+      +(naeste?'<br>næste: '+esc(naeste.o.navn)+' '+esc(String(naeste.s.forfald).slice(5).split('-').reverse().join('/')):'')+'</div></div></div>');
+  }
+  /* events i dag og i morgen */
+  const imorgen=isoDag(new Date(Date.now()+DOGN));
+  const ev=(evListe||[]).filter(e=>e.dato===idag||e.dato===imorgen);
+  if(!evListe.length&&!dagEvHentet){ dagEvHentet=true; hentEvents().then(()=>{ if(aktSide()==='dag') visDag(); }); }
+  kort.push('<div class="maaler" data-go="events"><div class="mt">'+ikon('maske')+' På plakaten</div><div class="mk"><div class="tal">'+ev.length+'</div><div class="ms">'
+    +(ev.length?ev.slice(0,2).map(e=>'<b>'+esc(e.titel)+'</b> · '+(e.dato===idag?'i dag':'i morgen')).join('<br>'):'intet i dag eller i morgen')+'</div></div></div>');
+  /* systemets puls */
+  const rows=forbStatus();
+  kort.push('<div class="maaler bred" data-go="system"><div class="mt">'+ikon('tandhjul')+' Systemets puls</div><div class="pulsrk">'
+    +rows.map(r=>'<span class="'+r.tilstand+'"><span class="prik"></span>'+esc(r.navn.replace(/\s*\(.*\)/,''))+'</span>').join('')+'</div>'
+    +'<div class="ms">'+(rows.some(r=>r.tilstand==='fejl')?'<b style="color:#c0392b">noget svarer ikke</b> — se System':'alt svarer · '+(forb.puls.koerhoved&&forb.puls.koerhoved.tid?'kør hoved sidst '+new Date(forb.puls.koerhoved.tid).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):''))+'</div></div>');
+  const g=document.getElementById('dagGrid'); g.classList.remove('hent');
+  g.innerHTML=kort.map((h,i)=>h.replace('<div class="maaler','<div style="--i:'+i+'" class="maaler')).join('');
+  hentVejr(tving).then(v=>{ if(v&&aktSide()==='dag'){ const e=document.getElementById('dagVejrKort'); if(e) e.outerHTML=vejrKort().replace('<div class="maaler','<div style="--i:0" class="maaler'); } });
+  dagBro();
+  clearInterval(dagTimer); dagTimer=setInterval(()=>{ if(aktSide()==='dag') visDag(); else clearInterval(dagTimer); },5*60000);
+}
+/* kalender + påmindelser via den native bro (samme kald som visIdag på Skriv); findes broen ikke, vises intet */
+async function dagBro(){
+  const el=document.getElementById('dagBro'); if(!el) return;
+  if(!(window.paperhead&&typeof window.paperhead.native==='function')){ el.style.display='none'; return; }
+  el.style.display='';
+  try{
+    const [k,p]=await Promise.all([window.paperhead.native('kalender.naeste',{dage:2}).catch(()=>[]),window.paperhead.native('paamindelser.aabne',{}).catch(()=>[])]);
+    const tid=x=>{const d=new Date(x);return isNaN(d)?'':d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})};
+    const dato=x=>{const d=new Date(x);return isNaN(d)?'':d.toLocaleDateString('da-DK',{day:'numeric',month:'numeric'})};
+    const kal=(Array.isArray(k)?k:[]).slice(0,4).map(e=>'<div class="linje"><span class="kl">'+esc(e.heldag?'hele dagen':tid(e.start))+'</span><span>'+esc(e.titel||'')+(e.sted?' <span style="color:var(--svag)">· '+esc(e.sted)+'</span>':'')+'</span></div>').join('');
+    const paa=(Array.isArray(p)?p:[]).slice(0,5).map(e=>'<div class="linje"><span class="kl">'+esc(e.forfald?dato(e.forfald):'')+'</span><span>'+esc(e.titel||'')+(e.liste?' <span style="color:var(--svag)">· '+esc(e.liste)+'</span>':'')+'</span></div>').join('');
+    el.innerHTML=(kal?'<div class="grupperubrik">'+ikon('kalender')+' Kalender</div>'+kal:'')+(paa?'<div class="grupperubrik">'+ikon('flueben')+' Påmindelser</div>'+paa:'')||'<div class="ms">ingen aftaler eller påmindelser de næste dage</div>';
+  }catch(e){ el.innerHTML='<div class="ms">'+esc((e&&e.message)||String(e))+'</div>'; }
+}
+document.getElementById('dagGrid').addEventListener('click',e=>{ const m=e.target.closest('.maaler'); if(m&&m.dataset.go&&m.dataset.go!=='dag') skiftSide(m.dataset.go); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') hentOpsaet().then(()=>hentVedlNoter()); });
 </script>
 </body>
