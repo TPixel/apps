@@ -409,7 +409,11 @@ textarea::placeholder{color:#b8b0a0}
 /* 📖 register */
 .regsoeg input{width:100%;box-sizing:border-box;border:none;border-bottom:1.5px solid #00000022;background:transparent;font:inherit;font-size:15px;padding:6px 2px;outline:none;color:#1d1d22}
 .regbogstav{font-family:'Caveat',cursive;font-size:28px;line-height:1;color:var(--orange);margin:16px 0 4px;border-bottom:1px solid #00000022;padding-bottom:2px}
-.regpost{display:flex;align-items:baseline;gap:8px;padding:4px 2px;border-bottom:1px dashed #00000012;cursor:pointer}
+.regpost{display:flex;align-items:baseline;gap:8px;padding:4px 2px;border-bottom:1px dashed #00000012;cursor:pointer;flex-wrap:wrap}
+.regpost .reguddrag{flex:0 0 100%;font-size:12px;color:#55503f;line-height:1.4;margin-top:-1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.regpost .reguddrag .side{color:#b4ab99;font-size:10px;letter-spacing:.5px;margin-left:5px}
+mark.regmark{background:#ffe08a;color:inherit;padding:0 1px;border-radius:2px}
+.reggrp{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:#b4ab99;margin:14px 0 2px}
 .regpost .regnavn{flex:1;font-size:14px;font-weight:600;color:#1d1d22;line-height:1.3}
 .regpost.done .regnavn{color:#6b6555;text-decoration:line-through;text-decoration-thickness:1.5px;font-weight:500}
 .regpost .regfane{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:#8d8679;white-space:nowrap}
@@ -804,8 +808,8 @@ body.pr-patina .patina{display:block}
       <div class="sektion" id="s-register">
         <h1 class="rubrik">Register</h1>
         <div class="dato">alt i bogen fra A til Å — titler, ting, idéer, firmaer, personer og links · <span id="regAntal"></span></div>
-        <div class="regsoeg"><input id="regSoeg" placeholder="søg i registret" autocomplete="off"></div>
-        <div class="noegle">tryk på et navn for at slå op · ↗ åbner et link direkte · adressebogen er ikke med</div>
+        <div class="regsoeg"><input id="regSoeg" placeholder="søg i hele bogen — titler og al tekst" autocomplete="off"></div>
+        <div class="noegle">tryk på et navn for at slå op · søgningen leder i al tekst i noter og egne faner, ikke kun i titlerne · ↗ åbner et link direkte · adressebogen er ikke med</div>
         <div id="l-register" class="hent">Henter…</div>
       </div>
 
@@ -1064,7 +1068,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v50';
+const BOGVERSION='v51';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -1782,27 +1786,62 @@ function regTitel(r){
   return t.length>70?t.slice(0,68)+'…':t;
 }
 let regSoegeTekst='';
+/* v51: søgningen leder i al tekst (titel, tekst, resultat, ansvar) og i egne faners sider — ikke kun i titlerne.
+   Et træf i teksten vises med et uddrag omkring ordet; på egne faner ét uddrag pr. linje med træf (maks 6 pr. fane). */
+function regUddrag(tekst,q,maks){
+  const t=String(tekst||'').replace(/\s+/g,' '), i=t.toLowerCase().indexOf(q); if(i<0) return '';
+  const fra=Math.max(0,i-(maks||38)), til=Math.min(t.length,i+q.length+(maks||38));
+  return (fra>0?'…':'')+esc(t.slice(fra,i))+'<mark class="regmark">'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length,til))+(til<t.length?'…':'');
+}
 function visRegister(){
   const el=document.getElementById('l-register'); if(!el||!alleNoter) return; el.classList.remove('hent');
   const poster=[];
   alleNoter.filter(r=>r.status!=='arkiv'&&!erKontakt(r)&&!erTrack(r)&&!erVedl(r)).forEach(r=>{
     const navn=regTitel(r); if(!navn) return;
     const m=(r.tekst||'').match(/https?:\/\/[^\s<]+/i);
-    poster.push({navn,fane:noteFane(r),id:r.id,url:m?m[0]:'',done:r.status==='udfoert'});
+    poster.push({navn,fane:noteFane(r),id:r.id,url:m?m[0]:'',done:r.status==='udfoert',
+      tekst:[r.titel,r.tekst,r.resultat,r.ansvar,r.projekt].filter(Boolean).join(' · ')});
   });
-  egneFaner.liste.forEach(f=>poster.push({navn:f.navn,fane:'egen-'+f.id,egen:true}));
+  egneFaner.liste.forEach(f=>poster.push({navn:f.navn,fane:'egen-'+f.id,egen:true,tekst:f.tekst||'',sider:egenSider(f)}));
   const q=regSoegeTekst;
-  const vis=q?poster.filter(p=>p.navn.toLowerCase().includes(q)):poster;
-  vis.sort((a,b)=>a.navn.localeCompare(b.navn,'da',{sensitivity:'base'}));
-  let h='',sidst='';
-  vis.forEach(p=>{
-    const c=p.navn.charAt(0).toUpperCase(), b=/\p{L}/u.test(c)?c:'#';
-    if(b!==sidst){ h+='<div class="regbogstav">'+b+'</div>'; sidst=b; }
-    h+='<div class="regpost'+(p.done?' done':'')+'" data-fane="'+p.fane+'"'+(p.id?' data-id="'+p.id+'"':'')+'><span class="regnavn">'+esc(p.navn)+'</span>'
-      +(p.url?'<a class="regurl" href="'+esc(p.url)+'" target="_blank" title="'+esc(p.url)+'">↗</a>':'')
-      +'<span class="regfane">'+esc(p.egen?'egen fane':(FANE_NAVN[p.fane]||p.fane))+'</span></div>';
-  });
-  document.getElementById('regAntal').textContent=(q?vis.length+' af ':'')+poster.length+' opslag';
+  const regfane=p=>'<span class="regfane">'+esc(p.egen?'egen fane':(FANE_NAVN[p.fane]||p.fane))+'</span>';
+  const post=(p,ekstra,uddrag)=>'<div class="regpost'+(p.done?' done':'')+'" data-fane="'+p.fane+'"'+(p.id?' data-id="'+p.id+'"':'')+(ekstra||'')+'><span class="regnavn">'+esc(p.navn)+'</span>'
+      +(p.url?'<a class="regurl" href="'+esc(p.url)+'" target="_blank" title="'+esc(p.url)+'">↗</a>':'')+regfane(p)
+      +(uddrag?'<div class="reguddrag">'+uddrag+'</div>':'')+'</div>';
+  let h='';
+  if(!q){
+    const vis=poster.slice().sort((a,b)=>a.navn.localeCompare(b.navn,'da',{sensitivity:'base'}));
+    let sidst='';
+    vis.forEach(p=>{
+      const c=p.navn.charAt(0).toUpperCase(), b=/\p{L}/u.test(c)?c:'#';
+      if(b!==sidst){ h+='<div class="regbogstav">'+b+'</div>'; sidst=b; }
+      h+=post(p);
+    });
+    document.getElementById('regAntal').textContent=poster.length+' opslag';
+  } else {
+    const iNavn=[], iTekst=[];
+    poster.forEach(p=>{
+      if(p.navn.toLowerCase().includes(q)) iNavn.push(p);
+      else if((p.tekst||'').toLowerCase().includes(q)) iTekst.push(p);
+    });
+    const sorter=l=>l.sort((a,b)=>a.navn.localeCompare(b.navn,'da',{sensitivity:'base'}));
+    sorter(iNavn); sorter(iTekst);
+    let antal=0;
+    if(iNavn.length){ h+='<div class="reggrp">I navnet</div>'; iNavn.forEach(p=>{ h+=post(p); antal++; }); }
+    if(iTekst.length){
+      h+='<div class="reggrp">I teksten</div>';
+      iTekst.forEach(p=>{
+        if(p.egen){ /* én linje pr. træf, med sidetal så man lander på den rigtige side */
+          let n=0;
+          p.sider.forEach((side,si)=>{ side.split('\n').forEach(linje=>{
+            if(n>=6||!linje.toLowerCase().includes(q)) return;
+            h+=post(p,' data-side="'+si+'"',regUddrag(linje,q)+(p.sider.length>1?'<span class="side">side '+(si+1)+'</span>':'')); n++; antal++;
+          }); });
+        } else { h+=post(p,'',regUddrag(p.tekst,q)); antal++; }
+      });
+    }
+    document.getElementById('regAntal').textContent=antal+' træf i '+poster.length+' opslag';
+  }
   el.innerHTML=h||'<div class="tom">Intet fundet</div>';
 }
 document.getElementById('regSoeg').addEventListener('input',function(){ regSoegeTekst=this.value.trim().toLowerCase(); visRegister(); });
@@ -1812,6 +1851,7 @@ document.getElementById('l-register').addEventListener('click',e=>{
   const p=e.target.closest('.regpost'); if(!p) return;
   const fane=p.dataset.fane, id=p.dataset.id;
   const r=id?(alleNoter||[]).find(x=>String(x.id)===id):null;
+  if(fane.startsWith('egen-')&&p.dataset.side!==undefined) egenAktSide[fane.slice(5)]=+p.dataset.side;   /* v51: land på siden med træffet */
   skiftSide(fane);
   if(fane==='opgaver'&&r&&r.bogliste){ aktivOpgListe=parseInt(r.bogliste); opgArkiv=!!(opgLister[0]&&opgLister[0].id!==aktivOpgListe); gfanerSynlighed(); visOpgaver(); }
   if(!id) return;
