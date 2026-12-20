@@ -1030,7 +1030,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v47';
+const BOGVERSION='v48';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -3276,6 +3276,7 @@ function visEgneFaner(){
       sys.parentNode.insertBefore(s,sys);
       const ta=s.querySelector('textarea');
       ta.addEventListener('input',()=>egenSkrevet(fid,ta));
+      ta.addEventListener('blur',()=>{ const g=egenFane(fid); if(g&&g.udtraek) planlaegUdtraek(fid); });   /* feltet forlades → den sidste linje må gerne trækkes ud */
       s.querySelector('.egensider').addEventListener('click',e=>{
         const k=e.target.closest('button'); const g=egenFane(fid); if(!k||!g) return;
         const sider=egenSider(g); let akt=egenAktSide[fid]||0;
@@ -3286,9 +3287,9 @@ function visEgneFaner(){
       });
       s.querySelector('.egenbar').addEventListener('click',e=>{
         const g=egenFane(fid); if(!g) return;
-        if(e.target.closest('.egentnd')){ g.udtraek=!g.udtraek; gemEgneFaner(); visEgneFaner(); if(g.udtraek) traekUd(fid); return; }
+        if(e.target.closest('.egentnd')){ g.udtraek=!g.udtraek; gemEgneFaner(); visEgneFaner(); if(g.udtraek) traekUd(fid,true); return; }
         const k=e.target.closest('.egenknap'); if(!k) return;
-        if(k.dataset.g==='nu') traekUd(fid);
+        if(k.dataset.g==='nu') traekUd(fid,true);
         else if(k.dataset.g==='omdoeb'){ const n=(prompt('Nyt navn på fanen:',g.navn)||'').trim(); if(n){ g.navn=n.slice(0,24); gemEgneFaner(); visEgneFaner(); visIndstillinger(); } }
         else if(k.dataset.g==='slet'&&confirm('Slet fanen »'+g.navn+'« og dens tekst? Det der allerede er trukket ud, bliver i bogen.')){ egneFaner.liste=egneFaner.liste.filter(x=>x.id!==fid); gemEgneFaner(); visEgneFaner(); visIndstillinger(); }
       });
@@ -3307,18 +3308,30 @@ function visUdtraek(f,s){
   el.innerHTML='<div class="ulbl">Trukket ud</div>'+alle.slice(0,12).map(u=>'<div class="ulinje">'+faneIkon(u.fane)+' <b>'+esc(RUTE_FANER[u.fane]||u.fane)+'</b>'+(u.note?' · '+esc(u.note):'')+' <span class="usub">'+esc(u.linje)+'</span></div>').join('')
     +(alle.length>12?'<div class="usub">… og '+(alle.length-12)+' mere</div>':'');
 }
-/* udtræk: hver linje uden punkttegn/nummer → samme routing som Skriv. Kører én ad gangen, så API'et ikke bombes. */
+/* udtræk: hver linje uden punkttegn/nummer → samme routing som Skriv. Kører én ad gangen, så API'et ikke bombes.
+   v48: den linje markøren står i, springes over mens der skrives (ellers blev hver halvfærdig udgave af linjen til sin egen note);
+   den trækkes først ud, når markøren har forladt linjen eller feltet (blur). »Træk ud nu« og kontakten tager alt med (alt=true). */
 const udtraekTimer={}; let traekKoerer=false;
 function planlaegUdtraek(fid){ clearTimeout(udtraekTimer[fid]); udtraekTimer[fid]=setTimeout(()=>traekUd(fid),2500); }
+function egenMarkoerLinje(f,fid,ta){   /* linjenummer i f.tekst for markøren i textarea'et (siderne er adskilt af \n) */
+  const sider=egenSider(f), akt=egenAktSide[fid]||0; let pos=ta.selectionStart||0;
+  for(let i=0;i<akt&&i<sider.length;i++) pos+=sider[i].length+1;
+  return ((f.tekst||'').slice(0,pos).match(/\n/g)||[]).length;
+}
 const EGEN_LINJE_RE=/^\s*(?:[-–—•*·]|\d+[.)])?\s*(?:\[[ xX]\])?\s*(.*?)\s*$/;
-async function traekUd(fid){
+async function traekUd(fid,alt){
   const f=egenFane(fid); if(!f) return;
   if(traekKoerer){ planlaegUdtraek(fid); return; }
   traekKoerer=true; f.trukket=f.trukket||{};
   const s=document.getElementById('s-egen-'+fid);
+  const ta=s?s.querySelector('textarea'):null;
+  const spring=(!alt&&ta&&document.activeElement===ta)?egenMarkoerLinje(f,fid,ta):-1;
   try{
     let antal=0;
-    for(const raaLinje of (f.tekst||'').split('\n')){
+    const linjer=(f.tekst||'').split('\n');
+    for(let li=0;li<linjer.length;li++){
+      if(li===spring) continue;   /* linjen der skrives i lige nu */
+      const raaLinje=linjer[li];
       const linje=(raaLinje.match(EGEN_LINJE_RE)||[])[1]||''; if(linje.length<3) continue;
       const h=egenHash(linje); if(f.trukket[h]) continue;
       const rute=ruteTekst(linje);
