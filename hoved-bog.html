@@ -744,8 +744,12 @@ body.pr-patina .patina{display:block}
       <div class="sektion" id="s-holdmeat">
         <h1 class="rubrik" id="hmTitel">Hold Meat</h1>
         <div class="dato">dagsorden til husmødet — Maya &amp; Thomas</div>
-        <div class="noegle">nye punkter: skriv med #husmøde · fold ud og sæt hvem + deadline</div>
+        <div class="noegle">nye punkter: skriv nederst (eller med #husmøde på Skriv) · fold ud og sæt hvem + deadline</div>
         <div id="l-holdmeat" class="hent">Henter…</div>
+        <div class="skrivlinje" id="hmSkriv" style="display:none">
+          <span class="firk"></span>
+          <input id="hmInput" placeholder="nyt punkt til mødet — tryk retur" enterkeyhint="done" autocomplete="off">
+        </div>
       </div>
 
       <!-- 🎭 EVENTS: Plakaten (agentens fund) ↔ Opsætning (hvem følger jeg) som under-faner -->
@@ -1030,7 +1034,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v48';
+const BOGVERSION='v49';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -2150,8 +2154,26 @@ function visHoldMeatListe(ikkeK){
   rows.sort((a,b)=>a.id-b.id);
   const liste=hmLister.find(l=>l.id===aktivHmListe);
   document.getElementById('hmTitel').textContent=liste?liste.navn:'Hold Meat';
-  el.innerHTML=rows.length?rows.map(r=>noteHtml(r)).join(''):'<div class="tom">Ingen punkter — skriv med #husmøde</div>';
+  el.innerHTML=rows.length?rows.map(r=>noteHtml(r)).join(''):'<div class="tom">'+(liste?'Ingen punkter endnu — skriv nederst':'Ingen mødeliste endnu — tryk '+ikon('plus')+' Ny på kanten')+'</div>';
+  document.getElementById('hmSkriv').style.display=liste?'flex':'none';   /* v49: skrivelinje direkte på mødelisten */
 }
+/* v49: skrivelinjen på Hold Meat — punktet gemmes uden om sorteringen og stemples på den valgte mødeliste */
+document.getElementById('hmInput').addEventListener('keydown',async e=>{
+  if(e.key!=='Enter') return;
+  const inp=e.target, t=inp.value.trim();
+  if(!t||aktivHmListe===null) return;
+  inp.value=''; inp.disabled=true;
+  try{
+    const rs=await fetch(API+'/api/hoved',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({tekst:(harTag(t,'#husmøde')?t:t+' #husmøde'),kilde:'bog',sorter:false})});
+    const d=await rs.json();
+    const ret={bogliste:String(aktivHmListe),behandlet:1,titel:t.slice(0,60),resultat:'punkt på dagsordenen'};
+    await fetch(API+'/api/hoved/'+d.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ret)});
+    if(d.entry){ d.entry.bogliste=String(aktivHmListe); d.entry.behandlet=1; (alleNoter||(alleNoter=[])).unshift(d.entry); }
+    if(alleNoter) visLister(); else visHoldMeatListe([]);
+  }catch(err){ alert('Kunne ikke gemme punktet — prøv igen'); }
+  inp.disabled=false; inp.focus();
+});
 /* 📋 Opgaver: den valgte liste som håndskreven seddel */
 function visOpgaver(){
   const el=document.getElementById('l-opgaver'); el.classList.remove('hent');
