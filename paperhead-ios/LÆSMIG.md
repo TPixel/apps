@@ -119,4 +119,13 @@ Test af en lokal bog inden push: `cd ~/apps && python3 -m http.server 8765`, så
 (Mac: `open -n paperhead-mac/Paperhead.app --args -bog http://localhost:8765/hoved-bog.html`).
 Simulatorens kalender er tom — læg en begivenhed ind i Kalender-appen dér.
 
+Selvtest uden at røre bogen: start appen med `-brotest <kald>` (og evt. `-broarg '{"dage":3}'`), så
+kalder skallen broen fra JS-siden efter load og logger svaret som »PaperheadBro test …«:
+
+```
+xcrun simctl launch "iPhone 17 Pro" dk.ditzel.paperhead -brotest paamindelser.aabne
+xcrun simctl spawn "iPhone 17 Pro" log show --last 2m --predicate 'eventMessage CONTAINS "PaperheadBro test"' --style compact
+open -n ~/apps/paperhead-mac/Paperhead.app --args -brotest kalender.naeste -broarg '{"dage":7}'   # Mac: log stream --predicate 'process == "Paperhead"'
+```
+
 Næste kilder kan hægtes på samme bro: et nyt `case` i `haandter(...)` i PaperheadBro.swift.

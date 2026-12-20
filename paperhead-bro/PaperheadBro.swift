@@ -76,6 +76,33 @@ final class PaperheadBro: NSObject, WKScriptMessageHandler {
                  .replacingOccurrences(of: "__VERSION__", with: String(version))
     }
 
+    // MARK: - Selvtest uden at ændre bogen
+    // Start appen med  -brotest kalender.naeste [-broarg '{"dage":3}']  → efter load kaldes broen fra
+    // JS-siden (som bogen ville gøre) og svaret logges med NSLog ("PaperheadBro test …").
+    // Mac: open -n Paperhead.app --args -brotest paamindelser.aabne
+    // iOS: xcrun simctl launch "iPhone 17 Pro" dk.ditzel.paperhead -brotest kalender.naeste
+    //      xcrun simctl spawn "iPhone 17 Pro" log show --last 2m --predicate 'eventMessage CONTAINS "PaperheadBro test"'
+    func selvtest() {
+        guard let kald = UserDefaults.standard.string(forKey: "brotest"), !kald.isEmpty, let webView = webView else { return }
+        // -broarg '{"dage":3}' går tabt i UserDefaults (JSON i {} tolkes som plist og fejler) — læs argumentet råt
+        var arg = "{}"
+        let argv = CommandLine.arguments
+        if let i = argv.firstIndex(of: "-broarg"), i + 1 < argv.count { arg = argv[i + 1] }
+        let js = """
+        if(!(window.paperhead&&typeof paperhead.native==='function')) return 'FEJL: window.paperhead findes ikke';
+        let a={}; try{ a=JSON.parse(arg) }catch(e){ return 'FEJL: broarg er ikke JSON' }
+        try{ return JSON.stringify(await paperhead.native(kald,a)) }catch(e){ return 'FEJL '+e.kode+': '+e.message }
+        """
+        webView.callAsyncJavaScript(js, arguments: ["kald": kald, "arg": arg], in: nil, in: .page) { r in
+            let svar: String
+            switch r {
+            case .success(let v): svar = (v as? String) ?? String(describing: v ?? "null")
+            case .failure(let e): svar = "FEJL (JS): \(e.localizedDescription)"
+            }
+            NSLog("PaperheadBro test %@ %@ → %@", kald, arg, svar)
+        }
+    }
+
     // MARK: - Besked ind, svar ud
 
     enum Resultat {

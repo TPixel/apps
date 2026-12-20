@@ -128,6 +128,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         return true
     }
 
+    // Bogen er indlæst → kør evt. selvtest af broen (-brotest <kald>, se PaperheadBro.swift)
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { bro.selvtest() }
+
     // Hvis siden fejler (fx ingen net ved opstart) → prøv igen efter 2 sek.
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { webView.load(URLRequest(url: bogURL)) }

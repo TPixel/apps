@@ -35,6 +35,7 @@ final class BogController: UIViewController, WKNavigationDelegate, WKUIDelegate 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         if let f = ventendeFane { ventendeFane = nil; aabnFane(f) }
         WidgetCenter.shared.reloadAllTimelines()   // bogen er åbnet → widgeten kan have ændret sig
+        bro.selvtest()                             // -brotest <kald> → kald broen og log svaret (se PaperheadBro.swift)
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
