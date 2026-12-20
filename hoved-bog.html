@@ -1161,7 +1161,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v54';
+const BOGVERSION='v55';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -1302,7 +1302,7 @@ async function hentOpsaet(){
     }
   }
   vdSynket=true;
-  if(aendret){ gemOpsaetTid(); if(design.titel==='Hovedet') design.titel='Paperhead'; if(!Array.isArray(egneFaner.liste)) egneFaner.liste=[]; anvendPraeg(); anvendDesign(); visForsidePynt(); visSideFotos(); visIndstillinger(); visEgneFaner();
+  if(aendret){ gemOpsaetTid(); if(design.titel==='Hovedet') design.titel='Paperhead'; if(!Array.isArray(egneFaner.liste)) egneFaner.liste=[]; anvendPraeg(); anvendDesign(); visForsidePynt(); visSideFotos(); visEgneFaner(); visIndstillinger(); /* egne faner først, så Faner-listen kender dem */
     if(!Array.isArray(vedl.opg)) vedl.opg=[]; if(!Array.isArray(vedl.kt)) vedl.kt=[]; if(aktSide()==='vedligehold') visVedl(); else vdBadge(); }
 }
 const PAPIR={hvid:'#fdfcf7',cremet:'#faf6ec',gullig:'#f3ead2'};
@@ -2118,9 +2118,16 @@ function gfanerSynlighed(){
   g.classList.toggle('vis',vis);
   document.querySelector('.bogholder').classList.toggle('adressebog',vis);
   document.querySelector('.bogholder').classList.toggle('solofane',indstilVal('solofane')&&aaben);
-  if(vis){ // under-fanerne starter lige under den aktive fane (fanerne bliver på deres plads)
-    const f=document.querySelector('.fane.aktiv');
-    g.style.top=f?(34+f.offsetTop+f.offsetHeight+7)+'px':'72px';
+  if(vis){ // under-fanerne starter under den nederste SYNLIGE fane på kanten: den aktive — eller fanetræets udfoldede
+           // underfaner under den (ellers tegnes Plakaten/Stamdata oven i fx »lysmiddag« og »VOLVO«)
+    let bund=null;
+    document.querySelectorAll('#faner .fane').forEach(f=>{
+      if(f.offsetParent===null) return;                                                    /* display:none */
+      const aktiv=f.classList.contains('aktiv'), under=f.classList.contains('under')&&f.classList.contains('vis')&&getComputedStyle(f).visibility!=='hidden';
+      if(!aktiv&&!under) return;   /* kun den aktive og dens udfoldede underfaner — ikke en System-fane der pulserer rødt længere nede */
+      const b=f.offsetTop+f.offsetHeight; if(bund===null||b>bund) bund=b;
+    });
+    g.style.top=bund!==null?(34+bund+7)+'px':'72px';
   }
 }
 /* ---------- faner på kanten: omdøb + skjul (System → Faner). Gemmes i indstil (fanenavne, fanerskjult) og synkes ---------- */
@@ -2139,6 +2146,8 @@ function faneTrae(){
     ud.push({id:e.id,born});
   });
   ids.forEach(id=>{ if(!set.has(id)){ set.add(id); ud.push({id,born:[]}); } });
+  /* System er altid sidst — også når en ny indbygget fane (der endnu ikke står i det gemte træ) lige er hægtet på */
+  const si=ud.findIndex(e=>e.id==='system'); if(si>=0&&si!==ud.length-1){ const [sy]=ud.splice(si,1); ud.push(sy); }
   return ud;
 }
 function gemFaneTrae(trae){ indstil.fanetrae=trae.map(e=>({id:e.id,born:e.born.slice()})); gemIndstil(); }
@@ -3734,6 +3743,7 @@ function nyEgenFane(){
   setTimeout(()=>{ const t=document.querySelector('#s-egen-'+f.id+' textarea'); if(t) t.focus(); },650);
 }
 visEgneFaner();
+visIndstillinger();   /* System → Faner tegnes igen nu hvor de egne faner er på kanten — ellers mangler de i listen, og deres underfaner står som hovedfaner efter System */
 window.addEventListener('resize',()=>{ const a=document.querySelector('.sektion.egen.aktiv'); if(a) egenVisSide(a.id.slice(7)); });
 
 /* opsætning: hent den fælles forside ved start og når bogen får fokus igen (fx efter ændring på telefonen) */
