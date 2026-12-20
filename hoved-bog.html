@@ -3850,7 +3850,7 @@ function visDag(tving){
     const st=vedl.opg.map(o=>({o,s:vdStatus(o,idag)})), ff=st.filter(x=>x.s.st==='forfalden');
     const naeste=st.filter(x=>x.s.st!=='forfalden'&&x.s.forfald).sort((a,b)=>a.s.forfald<b.s.forfald?-1:1)[0];
     kort.push('<div class="maaler" data-go="vedligehold"><div class="mt">'+ikon('noegle')+' Vedligehold</div><div class="mk"><div class="tal"'+(ff.length?' style="color:#c0392b"':'')+'>'+ff.length+'</div><div class="ms">'+(ff.length?(ff.length===1?'forfalden':'forfaldne')+'<br><b>'+esc(ff[0].o.navn)+'</b>':'alt i orden')
-      +(naeste?'<br>næste: '+esc(naeste.o.navn)+' '+esc(String(naeste.s.forfald).slice(5).split('-').reverse().join('/')):'')+'</div></div></div>');
+      +(naeste?'<br>næste: '+esc(naeste.o.navn)+' '+esc(vdDM(naeste.s.forfald)):'')+'</div></div></div>');
   }
   /* events i dag og i morgen */
   const imorgen=isoDag(new Date(Date.now()+DOGN));
