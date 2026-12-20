@@ -3,6 +3,7 @@
 # Brug: ./byg.sh            → bygger Paperhead.app her i mappen
 #        ./byg.sh installer  → … og lægger den i /Applications og starter den
 # Nøglen kompileres ind fra ~/.config/hoved/noegle via Noegle.swift (gitignoreret).
+# Broen til kalender/påmindelser (../paperhead-bro/PaperheadBro.swift) deles med iOS-appen.
 set -e
 cd "$(dirname "$0")"
 
@@ -18,7 +19,7 @@ umask 077
 umask 022
 
 echo "→ Kompilerer…"
-swiftc -O main.swift Noegle.swift -o Paperhead
+swiftc -O main.swift Noegle.swift ../paperhead-bro/PaperheadBro.swift -o Paperhead
 
 echo "→ Bygger app-bundle…"
 rm -rf "$APP"

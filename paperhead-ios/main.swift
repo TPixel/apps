@@ -5,8 +5,12 @@ import WidgetKit
 // Paperhead — iOS-appen: fuld skærm om bogen (hoved-bog.html) + Siri via App Intents
 // (se PaperheadIntents.swift). Siden bruger selv viewport-fit=cover og env(safe-area-inset-*),
 // så webviewet fylder HELE skærmen og siden håndterer safe-area.
+// Broen (../paperhead-bro/PaperheadBro.swift) giver bogen window.paperhead.native(...) →
+// Kalender og Påmindelser via EventKit; tilladelses-teksterne står i xcode/Info.plist.
 
-let bogURL = URL(string: "https://tpixel.github.io/apps/hoved-bog.html")!
+// Til test af en lokal udgave af bogen (fx inden push): start `python3 -m http.server 8765` i ~/apps og kør
+//   xcrun simctl launch <sim> dk.ditzel.paperhead -bog http://localhost:8765/hoved-bog.html
+let bogURL = URL(string: UserDefaults.standard.string(forKey: "bog") ?? "") ?? URL(string: "https://tpixel.github.io/apps/hoved-bog.html")!
 let bogBaggrund = UIColor(red: 0x0C / 255.0, green: 0x0C / 255.0, blue: 0x12 / 255.0, alpha: 1.0)
 
 /// Sendes når en note er gemt uden om webviewet (Siri) — bogen genindlæses så den viser noten.
@@ -14,6 +18,7 @@ let noteGemtBesked = Notification.Name("PaperheadNoteGemt")
 
 final class BogController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     var webView: WKWebView!
+    let bro = PaperheadBro(platform: "ios")   // JS ↔ Swift: kalender, påmindelser …
     /// Fane fra et deep link (paperhead://fane/skriv) der venter på at bogen er indlæst.
     var ventendeFane: String?
 
@@ -52,7 +57,10 @@ final class BogController: UIViewController, WKNavigationDelegate, WKUIDelegate 
                 WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
 
+        bro.installer(paa: opsaetning) // definerer window.paperhead KUN her i appen
+
         webView = WKWebView(frame: view.bounds, configuration: opsaetning)
+        bro.webView = webView
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.navigationDelegate = self
         webView.uiDelegate = self

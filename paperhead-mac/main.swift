@@ -7,8 +7,12 @@ import WebKit
 // størrelse: bogen skalerer med (CSS-layoutet er 542 x 720 — bog + fane-kant).
 // Adgangsnøglen (Noegle.swift, genereret af byg.sh) lægges i bogens localStorage
 // første gang, så den ikke spørger efter nøglen.
+// Broen (../paperhead-bro/PaperheadBro.swift) giver bogen window.paperhead.native(...) →
+// Kalender og Påmindelser via EventKit; tilladelses-teksterne står i Info.plist.
 
-let bogURL = URL(string: "https://tpixel.github.io/apps/hoved-bog.html")!
+// Til test af en lokal udgave af bogen (fx inden push): start `python3 -m http.server 8765` i ~/apps og kør
+//   open -n Paperhead.app --args -bog http://localhost:8765/hoved-bog.html
+let bogURL = URL(string: UserDefaults.standard.string(forKey: "bog") ?? "") ?? URL(string: "https://tpixel.github.io/apps/hoved-bog.html")!
 let bogBaggrund = NSColor(srgbRed: 0x0C / 255.0, green: 0x0C / 255.0, blue: 0x12 / 255.0, alpha: 1.0)
 
 /* Web-visning der lader vinduet flytte: tryk uden for bogen (bogen melder sin rektangel via
@@ -33,6 +37,7 @@ let grundBredde: CGFloat = 542, grundHoejde: CGFloat = 720
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     var vindue: NSWindow!
     var webView: BogWebView!
+    let bro = PaperheadBro(platform: "mac")   // JS ↔ Swift: kalender, påmindelser …
 
     func applicationDidFinishLaunching(_ note: Notification) {
         let opsaetning = WKWebViewConfiguration()
@@ -45,6 +50,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             opsaetning.userContentController.addUserScript(
                 WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
+
+        bro.installer(paa: opsaetning) // definerer window.paperhead KUN her i appen
 
         // bogen melder løbende hvor den ligger (CSS-px), så tryk uden for den kan flytte vinduet
         opsaetning.userContentController.add(self, name: "bogRekt")
@@ -61,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             WKUserScript(source: rektJs, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
 
         webView = BogWebView(frame: .zero, configuration: opsaetning)
+        bro.webView = webView
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true

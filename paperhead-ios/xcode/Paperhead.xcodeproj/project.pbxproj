@@ -11,6 +11,7 @@
 		AA0000000000000000000002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000002 /* Assets.xcassets */; };
 		AA0000000000000000000003 /* PaperheadIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000005 /* PaperheadIntents.swift */; };
 		AA0000000000000000000004 /* Noegle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000020 /* Noegle.swift */; };
+		AA0000000000000000000005 /* PaperheadBro.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000006 /* PaperheadBro.swift */; };
 		D10000000000000000000006 /* HovedetWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000003 /* HovedetWatchApp.swift */; };
 		D10000000000000000000007 /* WatchAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000004 /* WatchAssets.xcassets */; };
 		D10000000000000000000021 /* Noegle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000020 /* Noegle.swift */; };
@@ -28,6 +29,7 @@
 		AB0000000000000000000003 /* Paperhead.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Paperhead.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB0000000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AB0000000000000000000005 /* PaperheadIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PaperheadIntents.swift; path = ../PaperheadIntents.swift; sourceTree = "<group>"; };
+		AB0000000000000000000006 /* PaperheadBro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PaperheadBro.swift; path = "../../paperhead-bro/PaperheadBro.swift"; sourceTree = "<group>"; };
 		D10000000000000000000002 /* PaperheadWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PaperheadWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D10000000000000000000003 /* HovedetWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HovedetWatchApp.swift; path = "../../hovedet-watch/HovedetWatchApp.swift"; sourceTree = "<group>"; };
 		D10000000000000000000004 /* WatchAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = WatchAssets.xcassets; path = "../../hovedet-watch/xcode/Assets.xcassets"; sourceTree = "<group>"; };
@@ -120,6 +122,7 @@
 			children = (
 				AB0000000000000000000001 /* main.swift */,
 				AB0000000000000000000005 /* PaperheadIntents.swift */,
+				AB0000000000000000000006 /* PaperheadBro.swift */,
 				AB0000000000000000000002 /* Assets.xcassets */,
 				AB0000000000000000000004 /* Info.plist */,
 				D10000000000000000000003 /* HovedetWatchApp.swift */,
@@ -306,6 +309,7 @@
 				AA0000000000000000000001 /* main.swift in Sources */,
 				AA0000000000000000000003 /* PaperheadIntents.swift in Sources */,
 				AA0000000000000000000004 /* Noegle.swift in Sources */,
+				AA0000000000000000000005 /* PaperheadBro.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

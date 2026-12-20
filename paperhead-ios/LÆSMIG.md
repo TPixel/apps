@@ -81,3 +81,42 @@ og ur-appen genindlæser komplikationen når den har sendt en note. Opdateres el
   dukker op under Xcode → Window → Devices and Simulators. Tilføj derefter »Embed Watch Content«
   + afhængigheden til target Paperhead igen og kør `./byg.sh iphone` med
   `-allowProvisioningDeviceRegistration`, så følger ur-appen og komplikationerne med iPhone-appen.
+
+## Native bro
+
+Én generel vej fra bogen (JS) til skallen (Swift), delt af Mac- og iOS-appen:
+`../paperhead-bro/PaperheadBro.swift` (Mac: `paperhead-mac/byg.sh` kompilerer den
+med; iOS: filen ligger i Xcode-projektet). Begge `main.swift` installerer den på
+webviewets konfiguration (`bro.installer(paa:)` + `bro.webView = webView`).
+
+- Et user script ved dokument-start definerer `window.paperhead` **kun i appen**.
+  Bogen feature-detekterer: `window.paperhead && typeof paperhead.native==='function'`
+  — i Safari/PWA findes den ikke, og "I dag"-blokken på Skriv-siden bliver væk.
+- `paperhead.native(kald, arg)` → Promise. Fejl = afvist Promise med dansk
+  `.message` og `.kode` (`adgang`, `ukendt`, `argument`, `findes-ikke`, `liste`, `gem`).
+  Svaret går tilbage via `evaluateJavaScript("paperhead._svar(id, fejl, data)")`.
+- Første gang spørger systemet om adgang (tekster: `NSCalendarsFullAccessUsageDescription`
+  / `NSRemindersFullAccessUsageDescription` i begge Info.plist). Nej tak → koden `adgang`
+  og teksten »Giv Paperhead adgang til Kalender i Systemindstillinger/Indstillinger«,
+  som bogen viser som én stille linje.
+
+Kald (status 2026-12-20, alle via EventKit):
+
+| Kald | Arg | Svar |
+|---|---|---|
+| `bro.info` | – | `{platform:'mac'\|'ios', version, kald:[…]}` |
+| `kalender.naeste` | `{dage:3}` (1–60) | `[{id,titel,start,slut,heldag,kalender,farve,sted}]` fra nu til og med dag N, sorteret |
+| `paamindelser.aabne` | `{liste?}` | `[{id,liste,titel,forfald\|null,heldag,prioritet,noter}]` — nærmeste forfald først, uden forfald sidst |
+| `paamindelser.fuldfoer` | `{id}` | `{ok:true,id}` |
+| `paamindelser.ny` | `{titel, liste?, forfald?, noter?, prioritet?}` | `{id,liste}` — `forfald` som `ÅÅÅÅ-MM-DD` eller ISO-8601 (med klokkeslæt sættes også en alarm) |
+
+Datoer er ISO-8601-strenge (UTC). Bogen (v53/v54) bruger de to første + `fuldfoer` i
+"I dag"-blokken under datoen på Skriv: 3 næste begivenheder, 5 nærmeste påmindelser,
+○ = markér fuldført; opdateres ved start, fokus og hvert 10. minut.
+
+Test af en lokal bog inden push: `cd ~/apps && python3 -m http.server 8765`, så
+`./byg.sh` og `xcrun simctl launch "iPhone 17 Pro" dk.ditzel.paperhead -bog http://localhost:8765/hoved-bog.html`
+(Mac: `open -n paperhead-mac/Paperhead.app --args -bog http://localhost:8765/hoved-bog.html`).
+Simulatorens kalender er tom — læg en begivenhed ind i Kalender-appen dér.
+
+Næste kilder kan hægtes på samme bro: et nyt `case` i `haandter(...)` i PaperheadBro.swift.

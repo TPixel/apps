@@ -50,6 +50,14 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Paperhead viser dine næste aftaler øverst i bogen.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Paperhead viser dine næste aftaler øverst i bogen.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Paperhead viser dine åbne påmindelser i bogen og kan markere dem fuldført.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Paperhead viser dine åbne påmindelser i bogen og kan markere dem fuldført.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Thomas Ditzel</string>
 </dict>
