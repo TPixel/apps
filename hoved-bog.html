@@ -479,6 +479,34 @@ textarea::placeholder{color:#b8b0a0}
 .redigerer .sfjern,.redigerer .sskaler,.redigerer .sroter,.redigerer .sspejl{display:block}
 /* fotos på bogens sider: lag ovenpå indholdet, rører ikke teksten uden redigering */
 #sideFotoLag{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+/* ---------- v50 TANDHJUL: lille tandhjul øverst til venstre på alle sider → papirlap med sidens knapper og hjælp ---------- */
+#tandhjul{position:absolute;left:25px;top:23px;z-index:6;width:24px;height:24px;border-radius:50%;border:none;background:#00000010;color:#9d957f;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .25s,background .15s}
+#tandhjul .ik{width:15px;height:15px}
+#tandhjul.aaben{background:var(--orange);color:#fff;transform:rotate(60deg)}
+#tandlap{position:absolute;left:30px;top:54px;z-index:9;width:236px;display:none;background:#fffdf4;color:#2a2a30;
+  padding:10px 14px 12px;border:1px solid #00000022;border-radius:2px 3px 2px 3px;box-shadow:0 10px 26px #00000045,0 1px 2px #00000020;
+  transform:rotate(-1.4deg);transform-origin:top left;font-size:14px}
+#tandlap.vis{display:block;animation:lapud .18s ease-out}
+@keyframes lapud{from{opacity:0;transform:rotate(-1.4deg) translateY(-8px) scale(.97)}to{opacity:1;transform:rotate(-1.4deg)}}
+#tandlap::before{content:"";position:absolute;left:14px;right:14px;top:-5px;height:9px;background:#e9dfbf99;transform:rotate(-.6deg)} /* tape */
+#tandlap .lgrp{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#b4ab99;margin:4px 0 1px}
+#tandlap .lrk{display:flex;align-items:center;gap:9px;padding:5px 2px;cursor:pointer;border-radius:4px;line-height:1.25}
+#tandlap .lrk:hover{background:#00000008}
+#tandlap .lrk .ik{width:16px;height:16px;flex:0 0 16px;color:#8d8679}
+#tandlap .lrk.til .ik{color:var(--orange)}
+#tandlap .lrk .lt{flex:1}
+#tandlap .lrk .ltnd{width:30px;height:17px;border-radius:9px;background:#d8cfb6;position:relative;flex:0 0 30px}
+#tandlap .lrk .ltnd::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003}
+#tandlap .lrk.til .ltnd{background:var(--orange)}
+#tandlap .lrk.til .ltnd::after{left:15px}
+#tandlap .lrk.valgt .lt{font-weight:bold}
+#tandlap .lskil{border-top:1px dashed #00000022;margin:6px 0 3px}
+#tandlap .lhjaelp{font-size:12px;color:#55503f;line-height:1.5;padding:4px 2px 2px;border-top:1px dashed #00000022;margin-top:4px;display:none}
+#tandlap .lhjaelp.vis{display:block}
+#tandlap .lhjaelp p{margin:0 0 6px}
+/* det der nu bor på lappen: hjælpelinjer, knaprækker og kamera-knappen */
+.noegle,.hjaelp,.egenbar,#sorter,#vdNytKt,#mcPlus,#sideFotoKnap{display:none !important}
 #sideFotoKnap{position:absolute;right:9px;bottom:42px;z-index:6;width:30px;height:30px;border-radius:50%;
   border:none;background:#00000010;color:#b4ab99;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #sideFotoKnap .ik{width:16px;height:16px}
@@ -732,7 +760,7 @@ body.pr-patina .patina{display:block}
       <!-- 📋 OPGAVER -->
       <div class="sektion" id="s-opgaver">
         <h1 class="rubrik opgrubrik" id="opgTitel">Opgaver</h1>
-        <div class="dato" style="text-align:center"><span style="background:#ff6b5a80;padding:0 5px;border-radius:3px">rød</span> = skal løses · <span style="background:#5c9dff80;padding:0 5px;border-radius:3px">blå</span> = godt at nå i dag · <span style="background:#5ad17a80;padding:0 5px;border-radius:3px">grøn</span> = nice to do — tryk på prikken for at skifte · ældre lister under Arkiv</div>
+        <div class="dato hjaelp" style="text-align:center"><span style="background:#ff6b5a80;padding:0 5px;border-radius:3px">rød</span> = skal løses · <span style="background:#5c9dff80;padding:0 5px;border-radius:3px">blå</span> = godt at nå i dag · <span style="background:#5ad17a80;padding:0 5px;border-radius:3px">grøn</span> = nice to do — tryk på prikken for at skifte · ældre lister under Arkiv</div>
         <div id="l-opgaver" class="hent">Henter…</div>
         <div class="skrivlinje" id="opgSkriv" style="display:none">
           <span class="firk"></span>
@@ -951,6 +979,8 @@ body.pr-patina .patina{display:block}
     </div>
     <!-- fotos klistret ind på siden (pr. fane, gemmes i bogIndstil.sideFotos) -->
     <div id="sideFotoLag" aria-hidden="true"></div>
+    <button id="tandhjul" title="Sidens knapper og hjælp" aria-label="Sidens knapper og hjælp"><svg class="ik"><use href="#ik-tandhjul"/></svg></button>
+    <div id="tandlap" role="menu"></div>
     <button id="sideFotoKnap" title="Foto på denne side"><svg class="ik"><use href="#ik-foto"/></svg></button>
     <div id="sideFotoBar">
       <button class="dknap" id="sideFotoVaelg"><svg class="ik"><use href="#ik-foto"/></svg> Sæt foto på</button>
@@ -1034,7 +1064,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v49';
+const BOGVERSION='v50';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -1120,7 +1150,7 @@ const INDSTILLINGER=[
   {n:'papirtone',lbl:'Papirtone',sub:'farven på siderne',valg:[['hvid','Hvid'],['cremet','Cremet'],['gullig','Gullig']],std:'cremet'},
   {n:'linjetype',lbl:'Linjer på papiret',valg:[['linjeret','Linjeret'],['kvadreret','Kvadreret'],['blank','Blank']],std:'linjeret'},
   {n:'patina',lbl:'Patina på siderne',sub:'kaffering og æseløre',std:false},
-  {n:'hjaelp',lbl:'Vis hjælpetekster',sub:'forklaringer, symbol-nøgler og tips på siderne',std:true},
+  {n:'hjaelp',lbl:'Vis hjælpetekster',sub:'den orange underlinje og tomme-side-tekster · tips og symbol-nøgler ligger altid under tandhjulet → Sådan virker siden',std:true},
 ];
 let indstil={};
 try{Object.assign(indstil,JSON.parse(localStorage.getItem('bogIndstil')||'{}'))}catch(e){}
@@ -1608,7 +1638,7 @@ document.getElementById('faner').addEventListener('click',e=>{
   const f=e.target.closest('.fane'); if(!f) return;
   const forside=document.getElementById('forside');
   if(f.classList.contains('aktiv') && forside.classList.contains('aaben')){
-    forside.classList.remove('aaben'); gfanerSynlighed(); return;   // samme fane igen → luk bogen
+    forside.classList.remove('aaben'); gfanerSynlighed(); if(typeof lukTandlap==='function') lukTandlap(); return;   // samme fane igen → luk bogen
   }
   forside.classList.add('aaben');                 // fane på lukket bog → åbn på den side
   skiftSide(f.dataset.s);
@@ -3330,6 +3360,81 @@ function visUdtraek(f,s){
   el.innerHTML='<div class="ulbl">Trukket ud</div>'+alle.slice(0,12).map(u=>'<div class="ulinje">'+faneIkon(u.fane)+' <b>'+esc(RUTE_FANER[u.fane]||u.fane)+'</b>'+(u.note?' · '+esc(u.note):'')+' <span class="usub">'+esc(u.linje)+'</span></div>').join('')
     +(alle.length>12?'<div class="usub">… og '+(alle.length-12)+' mere</div>':'');
 }
+/* ---------- v50 TANDHJUL: sidens knapper og hjælp samlet på en papirlap (samme sted på alle sider) ---------- */
+const tandhjulEl=document.getElementById('tandhjul'), tandlapEl=document.getElementById('tandlap');
+let lapHjaelpAaben=false;
+function aktivSektion(){ return document.querySelector('.sektion.aktiv'); }
+function aktivFaneId(){ const f=document.querySelector('.fane.aktiv'); if(f) return f.dataset.s; const a=aktivSektion(); return a?a.id.slice(2):'skriv'; }
+/* omdøb + skjul for den aktive fane — samme regler som System → Faner */
+function omdoebFane(id){
+  if(id.startsWith('egen-')){ const g=egenFane(id.slice(5)); if(!g) return; const n=(prompt('Nyt navn på fanen:',g.navn)||'').trim(); if(n){ g.navn=n.slice(0,24); gemEgneFaner(); visEgneFaner(); visIndstillinger(); anvendFaner(); } return; }
+  const b=document.querySelector('.fane[data-s="'+id+'"]'); if(!b) return; const orig=faneOrig(b);
+  const svar=prompt('Navn på fanen (tomt = tilbage til »'+orig+'«):',faneNavn(id)); if(svar===null) return;
+  const n=svar.trim().slice(0,24); indstil.fanenavne=indstil.fanenavne||{};
+  if(n&&n!==orig) indstil.fanenavne[id]=n; else delete indstil.fanenavne[id];
+  gemIndstil(); anvendFaner(); visIndstillinger();
+}
+function skjulFane(id){
+  if(id==='system') return;
+  if(!confirm('Skjul fanen »'+faneNavn(id)+'« på kanten? Den kan slås til igen under System → Faner, og siden kan stadig slås op i Register.')) return;
+  let sk=Array.isArray(indstil.fanerskjult)?indstil.fanerskjult.slice():[]; if(!sk.includes(id)) sk.push(id);
+  indstil.fanerskjult=sk; gemIndstil(); anvendFaner(); visIndstillinger(); skiftSide('skriv');
+}
+/* sidens egne punkter — knapperne findes stadig (skjult) på siden, så lappen trykker på dem */
+function lapSidensPunkter(akt){
+  const sid=akt.id.slice(2), p=[], klik=sel=>()=>{ const k=akt.querySelector(sel); if(k) k.click(); };
+  if(sid.startsWith('egen-')){
+    const f=egenFane(sid.slice(5)); if(!f) return p;
+    p.push({ik:'naal',t:'Træk data ud',tnd:!!f.udtraek,g:klik('.egentnd'),bliv:true});
+    p.push({ik:'send',t:'Træk ud nu',g:klik('.egenknap[data-g="nu"]')});
+    p.push({ik:'advarsel',t:'Slet fane',g:klik('.egenknap[data-g="slet"]')});
+  }
+  else if(sid==='adresser'){
+    akt.querySelectorAll('#sorter button').forEach(b=>p.push({ik:'liste',t:'Sortér efter '+b.textContent.toLowerCase(),valgt:b.classList.contains('valgt'),g:()=>b.click(),bliv:true}));
+  }
+  else if(sid==='vedligehold') p.push({ik:'plus',t:'Nyt køretøj',g:klik('#vdNytKt')});
+  else if(sid==='mc') p.push({ik:'plus',t:'Nyt felt i stamdata',g:klik('#mcPlus')});
+  else if(sid==='opgaver') p.push({ik:'plus',t:'Ny opgaveliste',g:()=>nyListe('opgaver')});
+  else if(sid==='holdmeat') p.push({ik:'plus',t:'Nyt møde',g:()=>nyListe('husmoede')});
+  else if(sid==='system') p.push({ik:'blyant',t:'Redigér forsiden',g:()=>redigerForside()});
+  return p;
+}
+function lapHjaelpTekst(akt){
+  const dele=[...akt.querySelectorAll('.noegle,.hjaelp')].map(e=>e.innerHTML.trim()).filter(Boolean);
+  return dele.length?dele.map(d=>'<p>'+d+'</p>').join(''):'<p>Ingen særlig hjælp til denne side.</p>';
+}
+function visTandlap(){
+  const akt=aktivSektion(); if(!akt) return;
+  const fid=aktivFaneId(), egne=lapSidensPunkter(akt);
+  const rk=(x,i)=>'<div class="lrk'+(x.tnd?' til':'')+(x.valgt?' valgt':'')+'" data-i="'+i+'">'+ikon(x.ik)+'<span class="lt">'+esc(x.t)+'</span>'+(x.tnd!==undefined?'<span class="ltnd"></span>':'')+'</div>';
+  const faelles=[
+    {ik:'foto',t:'Foto på siden',tnd:document.getElementById('sideFotoKnap').classList.contains('aktivt'),g:()=>document.getElementById('sideFotoKnap').click()},
+    {ik:'blyant',t:'Omdøb fanen',g:()=>omdoebFane(fid)},
+    ...(fid==='system'?[]:[{ik:'maske',t:'Skjul fanen',g:()=>skjulFane(fid)}]),
+    {ik:'bog',t:'Sådan virker siden',g:()=>{ lapHjaelpAaben=!lapHjaelpAaben; visTandlap(); },bliv:true},
+    {ik:'timeglas',t:'Genindlæs bogen',g:()=>location.reload()}
+  ];
+  tandlapEl._punkter=egne.concat(faelles);
+  tandlapEl.innerHTML=(egne.length?'<div class="lgrp">Denne side</div>'+egne.map(rk).join('')+'<div class="lskil"></div>':'')
+    +'<div class="lgrp">Alle sider</div>'+faelles.map((x,i)=>rk(x,i+egne.length)).join('')
+    +'<div class="lhjaelp'+(lapHjaelpAaben?' vis':'')+'">'+lapHjaelpTekst(akt)+'</div>';
+}
+function lukTandlap(){ tandlapEl.classList.remove('vis'); tandhjulEl.classList.remove('aaben'); lapHjaelpAaben=false; }
+function aabnTandlap(){ visTandlap(); tandlapEl.classList.add('vis'); tandhjulEl.classList.add('aaben'); }
+tandhjulEl.addEventListener('click',e=>{ e.stopPropagation(); if(tandlapEl.classList.contains('vis')) lukTandlap(); else aabnTandlap(); });
+tandlapEl.addEventListener('click',e=>{
+  e.stopPropagation();
+  const r=e.target.closest('.lrk'); if(!r) return;
+  const x=(tandlapEl._punkter||[])[+r.dataset.i]; if(!x) return;
+  if(!x.bliv) lukTandlap();
+  try{ x.g(); }catch(err){ console.warn('tandlap',err); }
+  if(x.bliv) setTimeout(visTandlap,60);   /* kontakter og valg: lappen bliver åben og viser den nye tilstand */
+});
+document.addEventListener('click',e=>{ if(tandlapEl.classList.contains('vis')&&!e.target.closest('#tandlap,#tandhjul')) lukTandlap(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&tandlapEl.classList.contains('vis')) lukTandlap(); });
+/* lappen lukker når siden skiftes */
+const _skiftSideFoerLap=skiftSide; skiftSide=function(s){ lukTandlap(); return _skiftSideFoerLap(s); };
+
 /* udtræk: hver linje uden punkttegn/nummer → samme routing som Skriv. Kører én ad gangen, så API'et ikke bombes.
    v48: den linje markøren står i, springes over mens der skrives (ellers blev hver halvfærdig udgave af linjen til sin egen note);
    den trækkes først ud, når markøren har forladt linjen eller feltet (blur). »Træk ud nu« og kontakten tager alt med (alt=true). */
