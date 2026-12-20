@@ -538,6 +538,13 @@ mark.regmark{background:#ffe08a;color:inherit;padding:0 1px;border-radius:2px}
 .gsoeg .ik{width:14px;height:14px}
 .gsoeg.sendt{background:var(--orange);color:#fff}
 .note.koebt .ti{text-decoration:line-through;opacity:.55}
+/* v52 Bøger & film */
+.bfgrp{font-family:'Caveat',cursive;font-size:25px;color:var(--orange);margin:20px 0 4px;font-weight:400}
+.bfgrp:first-of-type{margin-top:4px}
+a.bfsoeg{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#efe7d2;color:#7a6a3f;
+  display:inline-flex;align-items:center;justify-content:center;margin-right:2px;text-decoration:none}
+a.bfsoeg .ik{width:14px;height:14px}
+.note.koebt .bfsoeg{opacity:.4}
 .mcrow{display:flex;gap:8px;align-items:baseline;border-bottom:1px dashed #00000016;padding:4px 0}
 .mcrow .mck{width:128px;flex:0 0 auto;border:none;background:none;font-size:11px;font-weight:bold;
   color:#8d8679;text-transform:uppercase;letter-spacing:1px;outline:none}
@@ -678,7 +685,7 @@ body.pr-patina .patina{display:block}
         <div class="dato" id="dato"></div>
         <textarea id="tekst" placeholder="Skriv eller indtal en tanke…" rows="4"></textarea>
         <div class="chips" id="chips"></div>
-        <div class="noegle" style="margin:-6px 0 12px">noten lander selv på den rigtige fane · tving med fx #mc, #idé, #gave, #opgave, #kontakt, #link eller #track forrest</div>
+        <div class="noegle" style="margin:-6px 0 12px">noten lander selv på den rigtige fane · tving med fx #mc, #idé, #gave, #bog, #film, #opgave, #kontakt, #link eller #track forrest</div>
         <div class="knapper">
           <button class="gem" id="gem">Gem i hovedet</button>
           <button class="mik" id="mik" title="Indtal"><svg class="ik"><use href="#ik-mik"/></svg></button>
@@ -823,6 +830,25 @@ body.pr-patina .patina{display:block}
           <span class="firk"></span>
           <input id="gaveInput" placeholder="ønske, evt. med 'til Maya' — tryk retur" enterkeyhint="done" autocomplete="off">
         </div>
+      </div>
+
+      <!-- 📚 BØGER & FILM (v52) -->
+      <div class="sektion" id="s-boeger">
+        <h1 class="rubrik">Bøger &amp; film</h1>
+        <div class="dato">det du vil læse og se · ✓ = læst/set · luppen slår titlen op</div>
+        <h2 class="bfgrp">Bøger</h2>
+        <div id="l-boeger" class="hent">Henter…</div>
+        <div class="skrivlinje">
+          <span class="firk"></span>
+          <input id="bogInput" placeholder="bog, gerne med forfatter — tryk retur" enterkeyhint="done" autocomplete="off">
+        </div>
+        <h2 class="bfgrp">Film &amp; serier</h2>
+        <div id="l-film" class="hent">Henter…</div>
+        <div class="skrivlinje">
+          <span class="firk"></span>
+          <input id="filmInput" placeholder="film eller serie — tryk retur" enterkeyhint="done" autocomplete="off">
+        </div>
+        <div class="noegle">skriv »bog«, »roman«, »læs«, »film« eller »serie« på Skriv, så lander den her selv · tving med #bog eller #film forrest · ✓ én gang = læst/set (streget ud), ✓ igen = væk fra listen</div>
       </div>
 
       <!-- 🏍 MOTORCYKEL -->
@@ -1055,6 +1081,7 @@ body.pr-patina .patina{display:block}
     <button class="fane" data-s="opgaver"><span class="em"><svg class="ik"><use href="#ik-liste"/></svg></span>Opgaver</button>
     <button class="fane" data-s="events"><span class="em"><svg class="ik"><use href="#ik-maske"/></svg></span>Events</button>
     <button class="fane" data-s="gaver"><span class="em"><svg class="ik"><use href="#ik-gave"/></svg></span>Gaver</button>
+    <button class="fane" data-s="boeger"><span class="em"><svg class="ik"><use href="#ik-film"/></svg></span>Bøger &amp; film</button>
     <button class="fane" data-s="mc"><span class="em"><svg class="ik"><use href="#ik-mc"/></svg></span>MC</button>
     <button class="fane" data-s="tracking"><span class="em"><svg class="ik"><use href="#ik-track"/></svg></span>Tracking</button>
     <button class="fane" data-s="vedligehold"><span class="em"><svg class="ik"><use href="#ik-noegle"/></svg></span>Vedligehold</button>
@@ -1068,7 +1095,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v51';
+const BOGVERSION='v52';
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -1144,7 +1171,7 @@ setInterval(()=>{ opsaetSidstHentet=0; hentOpsaet(); },300000);
 const ikon=n=>'<svg class="ik" aria-hidden="true"><use href="#ik-'+n+'"/></svg>';
 const FUNK={send:'send',slaaop:'lup',koeb:'kurv',undersoeg:'kolbe',projekt:'hammer'};
 const TAGS=['#nu','#morgen','#indkøb','#slåop','#idé','#kontakt','#projekt','#kalender','#husmøde','#tvl','#master','#engang'];
-const SIDETAL={skriv:1,tags:1,datoer:1,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19,vedligehold:20,register:21};
+const SIDETAL={skriv:1,tags:1,datoer:1,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19,vedligehold:20,register:21,boeger:22};
 
 /* ---------- personligt præg: gemmes pr. bruger/enhed i bogIndstil ---------- */
 const INDSTILLINGER=[
@@ -1229,12 +1256,15 @@ const erOpgave=r=>/#opgave\b/i.test((r.tags||'')+' '+(r.tekst||''))||(!!r.boglis
 
 const erIde=r=>r.kategori==='Idé'||/idé/i.test(r.handling||'')||/#id[eé](?![\p{L}\p{N}])/iu.test((r.tags||'')+' '+(r.tekst||''));
 const erGave=r=>/#gave2026\b/i.test((r.tags||'')+' '+(r.tekst||''));
+const erBog=r=>/#bog\b/i.test((r.tags||'')+' '+(r.tekst||''));                 /* v52 */
+const erFilm=r=>/#(film|serie)\b/i.test((r.tags||'')+' '+(r.tekst||''));
+const erBogFilm=r=>erBog(r)||erFilm(r);
 const erMcLog=r=>/#mclog\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erMcNyt=r=>/#mcnyt\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erEvent=r=>/#event\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erTrack=r=>/#track\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erVedl=r=>/(?:^|\s)vedl:[\w-]+/.test(r.tekst||'')||/#vedligehold\b/i.test((r.tags||'')+' '+(r.tekst||''));
-const erSaer=r=>erGave(r)||erMcLog(r)||erMcNyt(r)||erEvent(r)||erTrack(r)||erVedl(r); /* egne sider — holdes ude af de alm. lister */
+const erSaer=r=>erGave(r)||erBogFilm(r)||erMcLog(r)||erMcNyt(r)||erEvent(r)||erTrack(r)||erVedl(r); /* egne sider — holdes ude af de alm. lister */
 /* Projekt/Rapport: pipelinens felter + routing-tags (#projekt / #slåop) så noten lander på fanen med det samme */
 const erProjekt=r=>r.funktion==='projekt'||r.kode===1||/#projekt\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erRapport=r=>!!r.rapport||(r.status!=='udfoert'&&/#sl[åa]a?op(?![\p{L}\p{N}])/iu.test((r.tags||'')+' '+(r.tekst||'')));
@@ -1721,7 +1751,7 @@ async function hentNoter(){
     const rs=await fetch(API+'/api/hoved?status=alle&limit=1000');
     const d=await rs.json(); alleNoter=Array.isArray(d)?d:(d.rows||[]);
     visLister();
-  }catch(e){ ['l-aabne','l-rapporter','l-projekter','l-faerdige','l-links','l-holdmeat','l-opgaver','l-gaver','l-mcvaerk','l-mcnyt','l-datoer'].forEach(id=>document.getElementById(id).textContent='Kunne ikke hente (offline?)'); }
+  }catch(e){ ['l-aabne','l-rapporter','l-projekter','l-faerdige','l-links','l-holdmeat','l-opgaver','l-gaver','l-boeger','l-film','l-mcvaerk','l-mcnyt','l-datoer'].forEach(id=>document.getElementById(id).textContent='Kunne ikke hente (offline?)'); }
 }
 function visLister(){
   const alle=alleNoter.filter(r=>r.status!=='arkiv');
@@ -1733,7 +1763,7 @@ function visLister(){
   fyld('l-links', ikkeK.filter(r=>erLink(r)&&!erHoldMeat(r)&&!erOpgave(r)), 'Ingen links endnu — del fra Safari med Hoved-genvejen');
   visHoldMeatListe(ikkeK);
   visOpgaver();
-  visGaver(); visMcNyt(); visMcVaerk();
+  visGaver(); visBoeger(); visMcNyt(); visMcVaerk();
   const nu=Date.now(), DOGN=24*3600*1000;
   const opr=r=>{const d=new Date(String(r.oprettet||'').replace(' ','T')+'Z');return isNaN(d)?0:d.getTime()};
   fyld('l-nye', ikkeK.filter(r=>nu-opr(r)<DOGN&&!erOpgave(r)&&!erSaer(r)), 'Intet nyt siden i går');
@@ -1761,13 +1791,14 @@ function visLister(){
   else if(bh) bh.remove();
 }
 /* ---------- 📖 REGISTER: alt i bogen fra A til Å (uden adressebogen og tracking) ---------- */
-const FANE_NAVN={aabne:'Åbne',ideer:'Idé',rapporter:'Rapport',projekter:'Projekt',links:'Link',holdmeat:'Hold Meat',opgaver:'Opgaver',events:'Events',gaver:'Gaver',mcvaerk:'MC',mcnyt:'MC',faerdige:'Færdig',tracking:'Tracking',vedligehold:'Vedligehold',adresser:'Adresse'};
+const FANE_NAVN={aabne:'Åbne',ideer:'Idé',rapporter:'Rapport',projekter:'Projekt',links:'Link',holdmeat:'Hold Meat',opgaver:'Opgaver',events:'Events',gaver:'Gaver',boeger:'Bøger & film',mcvaerk:'MC',mcnyt:'MC',faerdige:'Færdig',tracking:'Tracking',vedligehold:'Vedligehold',adresser:'Adresse'};
 /* hvilken side en note hører hjemme på — samme rækkefølge som visLister fordeler dem */
 function noteFane(r){
   if(erKontakt(r)) return 'adresser';
   if(erHoldMeat(r)) return 'holdmeat';
   if(erOpgave(r)) return 'opgaver';
   if(erGave(r)) return 'gaver';
+  if(erBogFilm(r)) return 'boeger';
   if(erMcLog(r)) return 'mcvaerk';
   if(erMcNyt(r)) return 'mcnyt';
   if(erEvent(r)) return 'events';
@@ -2345,6 +2376,33 @@ function visGaver(){
   const rows=(alleNoter||[]).filter(r=>erGave(r)&&r.status!=='arkiv'); rows.sort((a,b)=>a.id-b.id);
   el.innerHTML=rows.map(r=>oenskeHtml(r,'gave')).join('')||'<div class="tom">Ingen ønsker endnu — skriv nederst</div>';
 }
+/* v52 Bøger & film: to lister på én side. ✓ = læst/set (status udfoert, streget ud), ✓ igen = arkiv. Luppen slår titlen op. */
+function bfHtml(r,film){
+  const titel=(r.tekst||'').replace(/#\S+/g,'').replace(/\s{2,}/g,' ').trim();
+  const q=encodeURIComponent(titel+(film?' film':' bog'));
+  const d=String(r.oprettet||'').slice(0,10);
+  let krop='<div class="m">skrevet '+esc(d)+(r.status==='udfoert'?' · '+(film?'set':'læst'):'')+'</div>';
+  if(r.resultat&&!/^(Bøger|Film & serier)$/.test(r.resultat)) krop+='<div class="r">'+linkify(r.resultat)+'</div>';
+  return '<div class="note'+(r.status==='udfoert'?' koebt':'')+'" data-id="'+r.id+'"><div class="nt">'
+    +'<span class="em">'+ikon(film?'film':'bog')+'</span><span class="ti">'+esc(titel)+'</span>'
+    +'<a class="bfsoeg" href="https://www.google.com/search?q='+q+'" target="_blank" rel="noopener" title="Slå op">'+ikon('lup')+'</a>'
+    +'<span class="fjern" title="'+(film?'Set':'Læst')+'">✓</span><span class="pil">▶</span></div><div class="nb">'+krop+'</div></div>';
+}
+function visBoeger(){
+  const alle=(alleNoter||[]).filter(r=>r.status!=='arkiv');
+  const sortBF=(a,b)=>(a.status==='udfoert')-(b.status==='udfoert')||a.id-b.id;   /* ulæste først, så i skriverækkefølge */
+  const b=alle.filter(erBog).sort(sortBF), f=alle.filter(r=>erFilm(r)&&!erBog(r)).sort(sortBF);
+  const eb=document.getElementById('l-boeger'), ef=document.getElementById('l-film');
+  eb.classList.remove('hent'); ef.classList.remove('hent');
+  eb.innerHTML=b.map(r=>bfHtml(r,false)).join('')||'<div class="tom">Ingen bøger på listen — skriv nedenunder</div>';
+  ef.innerHTML=f.map(r=>bfHtml(r,true)).join('')||'<div class="tom">Ingen film eller serier — skriv nedenunder</div>';
+}
+document.getElementById('bogInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter') nyLinje(e.target,'#bog','Bøger',visBoeger);
+});
+document.getElementById('filmInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter') nyLinje(e.target,'#film','Film & serier',visBoeger);
+});
 function visMcNyt(){
   const el=document.getElementById('l-mcnyt'); el.classList.remove('hent');
   const rows=(alleNoter||[]).filter(r=>erMcNyt(r)&&r.status!=='arkiv'); rows.sort((a,b)=>a.id-b.id);
@@ -2560,10 +2618,10 @@ kladdeEl.addEventListener('input',()=>{ try{localStorage.setItem('bogKladde',kla
    routeInput(text) er ren (ingen DOM) og returnerer fanens id (data-s på kanten).
    Rækkefølgen af RUTE_REGLER er prioriteten: første træffer vinder, ellers 'aabne' (indbakken).
    Et #tag forrest (eller hvor som helst i teksten) der står i RUTE_ALIAS tvinger fanen: "#mc vinterdæk". */
-const RUTE_FANER={mc:'MC',opgaver:'Opgaver',rapporter:'Rapport',ideer:'Idé',gaver:'Gaver',events:'Events',
+const RUTE_FANER={mc:'MC',opgaver:'Opgaver',rapporter:'Rapport',ideer:'Idé',gaver:'Gaver',boeger:'Bøger & film',events:'Events',
   adresser:'Adresse',links:'Link',projekter:'Projekt',aabne:'Åbne',holdmeat:'Hold Meat',tracking:'Tracking'};
 /* tagget der får fanens filter til at fange noten */
-const RUTE_TAG={mc:'#mcnyt',opgaver:'#opgave',rapporter:'#slåop',ideer:'#idé',gaver:'#gave2026',events:'#event',
+const RUTE_TAG={mc:'#mcnyt',opgaver:'#opgave',rapporter:'#slåop',ideer:'#idé',gaver:'#gave2026',boeger:'#bog',events:'#event',
   adresser:'#kontakt',links:'#link',projekter:'#projekt',aabne:'',holdmeat:'#husmøde',tracking:'#track'};
 const RUTE_ALIAS={
   track:'tracking',tracking:'tracking',vane:'tracking',
@@ -2572,6 +2630,7 @@ const RUTE_ALIAS={
   rapporter:'rapporter',rapport:'rapporter',research:'rapporter',undersøg:'rapporter',slåop:'rapporter',slaaop:'rapporter',
   ideer:'ideer',idéer:'ideer',ide:'ideer',idé:'ideer',
   gaver:'gaver',gave:'gaver',gave2026:'gaver',
+  bog:'boeger',bøger:'boeger',boeger:'boeger',film:'boeger',serie:'boeger',serier:'boeger',
   events:'events',event:'events',
   adresser:'adresser',adresse:'adresser',kontakt:'adresser',
   links:'links',link:'links',
@@ -2579,7 +2638,7 @@ const RUTE_ALIAS={
   aabne:'aabne',åbne:'aabne',åben:'aabne',indbakke:'aabne',
   husmøde:'holdmeat',husmoede:'holdmeat',holdmeat:'holdmeat'};
 /* aliasser der peger på en under-side og derfor skal have sit eget tag */
-const RUTE_UNDERTAG={mclog:'#mclog',værksted:'#mclog',vaerksted:'#mclog'};
+const RUTE_UNDERTAG={mclog:'#mclog',værksted:'#mclog',vaerksted:'#mclog',film:'#film',serie:'#film',serier:'#film'};
 const RUTE_OVERRIDE_RE=new RegExp('(?:^|\\s)#('+Object.keys(RUTE_ALIAS).join('|')+')(?=\\s|$)','iu');
 /* ordgrænser der også virker med æøå (\b kender kun ASCII) */
 const B1='(?<![\\p{L}\\p{N}])', B2='(?![\\p{L}\\p{N}])';
@@ -2590,9 +2649,13 @@ const RE_TLF=/(?<!\d)(?:\+45\s?)?(?:\d{2}[ .]?){3}\d{2}(?!\d)/;
 const RE_MAIL=/[^\s@]+@[^\s@]+\.[\p{L}]{2,}/u;
 const RE_KONTAKTORD=ord('telefon(?:nummer|nr)?','tlf','nummer','nr','e-?mail','adresse(?:n|r)?','kontakt(?:en)?');
 const RE_NAVN=/(?<![\p{L}\p{N}#@])\p{Lu}\p{Ll}{2,}/gu;   /* et stort begyndelsesbogstav = et navn */
+/* v52: bog- og film-ord. Bog-ord vinder over film-ord når begge står der ("bogen bag filmen") */
+const RE_BOGORD=ord('bog(?:en)?','bøger(?:ne)?','lydbog(?:en)?','e-?bog(?:en)?','roman(?:en|er|erne)?','novelle(?:n|r|rne)?','læs(?:e|er)?','forfatter(?:en|e)?','digtsamling(?:en)?');
+const RE_FILMORD=ord('film(?:en|s|ene)?','serie(?:n|r|rne)?','dokumentar(?:en|er)?','netflix','hbo','viaplay','disney\\+?','prime video','biograf(?:en)?','bio','sæson(?:en|er)?','afsnit(?:tet|tene)?','streame?(?:r)?');
 const RUTE_REGLER=[
   ['mc',t=>ord('t ?700','motorcykel(?:en|er|erne)?','mc','(?:vinter|sommer|regn)?dæk(?:ket|kene|s)?','kæde(?:n|r)?',
       'olie(?:n|skift)?','hjelm(?:en|e)?','tur(?:en|e)?','rute(?:n|r)?').test(t)],
+  ['boeger',t=>RE_BOGORD.test(t)||RE_FILMORD.test(t)],   /* "læs Lykke-Per", "filmen Drive", "serie på Netflix" — før opgaver, så "køb bogen" også lander her */
   ['opgaver',t=>ord('køb(?:e|er)?','ring(?:e)?','husk(?:e)?','bestil(?:le|ler)?','betal(?:e|er)?','send(?:e|er)?',
       'hent(?:e|er)?','aflever(?:e|er)?','book(?:e|er)?').test(t)],
   ['tracking',t=>!!parseTrack(t)],   /* "30 armbøjninger", "juice i dag", "løb 5 km", "2 rådyr på Tisvilde Hegn", "track meditation" */
@@ -2633,6 +2696,7 @@ function ruteTekst(raa){
     else if(l) note=l.navn;
   }
   else if(fane==='mc') note=tag==='#mclog'?'Værksted':'NYT til cyklen';
+  else if(fane==='boeger'){ if(!o) tag=RE_BOGORD.test(tekst)?'#bog':'#film'; note=tag==='#film'?'Film & serier':'Bøger'; }
   else if(fane==='tracking'){
     const p=parseTrack(tekst+' #track');
     if(p) note=p.vane.navn+(p.ny?' (ny vane)':'')+(p.v!==null?' '+trkFmt(p.v)+(p.vane.type==='km'?' km':p.vane.enhed?' '+p.vane.enhed:''):'')+(p.note?' · '+p.note:'')+(p.dato?' · '+p.dato:' · i dag');
@@ -2644,12 +2708,12 @@ const harTag=(tekst,tag)=>tag&&new RegExp('(^|\\s)'+tag.replace(/[.*+?^${}()|[\]
    præcis som skrivelinjerne på de sider gør — resten går gennem hoved-pipelinen som før. */
 async function gemRutet(r){
   let tekst=r.tekst; if(r.tag&&!harTag(tekst,r.tag)) tekst+=' '+r.tag;
-  const direkte=r.fane==='mc'||r.fane==='gaver'||r.fane==='opgaver'||r.fane==='tracking';
+  const direkte=r.fane==='mc'||r.fane==='gaver'||r.fane==='boeger'||r.fane==='opgaver'||r.fane==='tracking';
   const body={tekst:tekst.trim(),kilde:'bog'}; if(direkte) body.sorter=false;
   const rs=await fetch(API+'/api/hoved',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await rs.json(); const e=d.entry||{}; const id=d.id||e.id;
   if(direkte&&id){
-    const ret={behandlet:1,titel:r.tekst.slice(0,60),resultat:r.fane==='opgaver'?'punkt på listen':r.fane==='tracking'?'tracking':''};
+    const ret={behandlet:1,titel:r.tekst.slice(0,60),resultat:r.fane==='opgaver'?'punkt på listen':r.fane==='tracking'?'tracking':r.fane==='boeger'?r.note:''};
     if(r.fane==='opgaver'){ ret.bogliste=String(r.liste); const pr=opgPrio(r.tekst); if(pr) ret.prioritet=pr; }
     if(r.fane==='tracking') ret.status='udfoert';   /* et faktum, ikke en åben opgave */
     await fetch(API+'/api/hoved/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ret)});
