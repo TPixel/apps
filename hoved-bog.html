@@ -295,6 +295,22 @@ body{
 .noeglebox input{border:1px solid #00000022;border-radius:8px;padding:8px 10px;font-size:14px;outline:none;background:#fff;width:130px}
 .noeglebox button{background:var(--orange);color:#fff;font-weight:bold;border:none;border-radius:8px;padding:8px 14px;margin-left:6px;cursor:pointer}
 /* adgangslås: hele bogen er privat — nøglen gemmes kun på enheden */
+/* v58: papir-dialog (erstatter prompt/confirm/alert) — samme lap-stil som tandhjulets lap */
+#lapdialog{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:#1a171255;padding:20px}
+#lapdialog.vis{display:flex}
+#lapdialog .lap{position:relative;width:min(330px,92vw);background:#fffdf4;color:#2a2a30;padding:18px 18px 14px;border:1px solid #00000022;
+  border-radius:2px 3px 2px 3px;box-shadow:0 14px 34px #00000055,0 1px 2px #00000020;transform:rotate(-1.2deg);animation:lapud .18s ease-out;font-size:14.5px;line-height:1.45}
+#lapdialog .lap::before{content:"";position:absolute;left:50%;top:-7px;width:74px;height:14px;margin-left:-37px;background:#e9dfbf99;transform:rotate(-2deg)}
+#lapdialog .ltekst{white-space:pre-line;word-break:break-word}
+#lapdialog .lfelt{display:none;width:100%;box-sizing:border-box;margin-top:12px;border:none;border-bottom:1.5px solid #00000033;background:transparent;
+  font-family:'Caveat',cursive;font-size:23px;color:var(--blaek);padding:4px 2px;outline:none;caret-color:var(--orange);-webkit-appearance:none;border-radius:0}
+#lapdialog .lfelt::placeholder{color:#c6bda8;font-size:18px}
+#lapdialog.spoerg .lfelt{display:block}
+#lapdialog .lknapper{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#lapdialog .lknapper button{font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:8px 14px;border:1px solid #00000022;background:#f3eedf;color:#2a2a30;cursor:pointer;min-height:38px;min-width:72px}
+#lapdialog .lknapper .lok{background:var(--orange);border-color:var(--orange);color:#fff}
+#lapdialog .lknapper .lok.farlig{background:#c0392b;border-color:#c0392b}
+#lapdialog.besked .lfortryd{display:none}
 #laasSkaerm{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:#1a1712ee}
 #laasSkaerm.vis{display:flex}
 #laasSkaerm .lkort{background:#f2ecd9;border-radius:14px;padding:26px 24px;max-width:320px;margin:16px;box-shadow:0 18px 60px #000a;transform:rotate(-.6deg);text-align:center}
@@ -381,7 +397,8 @@ textarea::placeholder{color:#b8b0a0}
 }
 .nt .em{font-size:16px;font-weight:800;color:#1d1d22;flex:0 0 auto;width:15px;text-align:center}
 .nt .em.prio{color:var(--orange)}
-.nt .ti{flex:1;font-size:14.5px;font-weight:600;color:#1d1d22;line-height:1.25}
+.nt .ti{flex:1;min-width:0;font-size:14.5px;font-weight:600;color:#1d1d22;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-word} /* v58: lange titler klippes til 2 linjer — foldet ud vises alt */
+.note.aaben .nt .ti{display:block;-webkit-line-clamp:unset;overflow:visible}
 .nt .fjern,.nt .evfjern{
   flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1.5px solid #00000022;
   background:#ffffff80;color:#8d8679;font-size:13px;line-height:23px;text-align:center;cursor:pointer
@@ -895,7 +912,7 @@ body.pr-patina .patina{display:block}
         <div id="l-opgaver" class="hent">Henter…</div>
         <div class="skrivlinje" id="opgSkriv" style="display:none">
           <span class="firk"></span>
-          <input id="opgInput" placeholder="nyt punkt — tryk retur (#nu = rød · #engang = grøn)" enterkeyhint="done" autocomplete="off">
+          <input id="opgInput" placeholder="nyt punkt — #nu rød · #engang grøn" enterkeyhint="done" autocomplete="off">
         </div>
       </div>
 
@@ -907,7 +924,7 @@ body.pr-patina .patina{display:block}
         <div id="l-holdmeat" class="hent">Henter…</div>
         <div class="skrivlinje" id="hmSkriv" style="display:none">
           <span class="firk"></span>
-          <input id="hmInput" placeholder="nyt punkt til mødet — tryk retur" enterkeyhint="done" autocomplete="off">
+          <input id="hmInput" placeholder="nyt punkt til mødet" enterkeyhint="done" autocomplete="off">
         </div>
       </div>
 
@@ -935,7 +952,7 @@ body.pr-patina .patina{display:block}
       <div class="sektion" id="s-register">
         <h1 class="rubrik">Register</h1>
         <div class="dato">alt i bogen fra A til Å — titler, ting, idéer, firmaer, personer og links · <span id="regAntal"></span></div>
-        <div class="regsoeg"><input id="regSoeg" placeholder="søg i hele bogen — titler og al tekst" autocomplete="off"></div>
+        <div class="regsoeg"><input id="regSoeg" placeholder="søg i hele bogen" autocomplete="off"></div>
         <div class="noegle">tryk på et navn for at slå op · søgningen leder i al tekst i noter og egne faner, ikke kun i titlerne · ↗ åbner et link direkte · adressebogen er ikke med</div>
         <div id="l-register" class="hent">Henter…</div>
       </div>
@@ -948,7 +965,7 @@ body.pr-patina .patina{display:block}
         <div id="l-gaver" class="hent">Henter…</div>
         <div class="skrivlinje">
           <span class="firk"></span>
-          <input id="gaveInput" placeholder="ønske, evt. med 'til Maya' — tryk retur" enterkeyhint="done" autocomplete="off">
+          <input id="gaveInput" placeholder="ønske — evt. 'til Maya'" enterkeyhint="done" autocomplete="off">
         </div>
       </div>
 
@@ -960,13 +977,13 @@ body.pr-patina .patina{display:block}
         <div id="l-boeger" class="hent">Henter…</div>
         <div class="skrivlinje">
           <span class="firk"></span>
-          <input id="bogInput" placeholder="bog, gerne med forfatter — tryk retur" enterkeyhint="done" autocomplete="off">
+          <input id="bogInput" placeholder="bog og forfatter" enterkeyhint="done" autocomplete="off">
         </div>
         <h2 class="bfgrp">Film &amp; serier</h2>
         <div id="l-film" class="hent">Henter…</div>
         <div class="skrivlinje">
           <span class="firk"></span>
-          <input id="filmInput" placeholder="film eller serie — tryk retur" enterkeyhint="done" autocomplete="off">
+          <input id="filmInput" placeholder="film eller serie" enterkeyhint="done" autocomplete="off">
         </div>
         <div class="noegle">skriv »bog«, »roman«, »læs«, »film« eller »serie« på Skriv, så lander den her selv · tving med #bog eller #film forrest · ✓ én gang = læst/set (streget ud), ✓ igen = væk fra listen</div>
       </div>
@@ -985,7 +1002,7 @@ body.pr-patina .patina{display:block}
         <div class="skrivlinje">
           <span class="firk"></span>
           <input id="mcKm" class="mckm" placeholder="km" inputmode="numeric" autocomplete="off">
-          <input id="mcLogInput" placeholder="hvad blev lavet — tryk retur" enterkeyhint="done" autocomplete="off">
+          <input id="mcLogInput" placeholder="hvad blev lavet" enterkeyhint="done" autocomplete="off">
         </div>
       </div>
       <div class="sektion" id="s-mcnyt">
@@ -1013,7 +1030,7 @@ body.pr-patina .patina{display:block}
         <div class="typevalg" id="trkTyper"></div>
         <div class="skrivlinje">
           <span class="firk"></span>
-          <input id="trkNyInput" placeholder="navn på vanen — tryk retur" enterkeyhint="done" autocomplete="off">
+          <input id="trkNyInput" placeholder="navn på vanen" enterkeyhint="done" autocomplete="off">
         </div>
       </div>
 
@@ -1031,14 +1048,14 @@ body.pr-patina .patina{display:block}
         <div class="noegle">fx "rens afløb hver 3 md" · "test røgalarmer hver måned" · "rens tagrender hvert år 15/11" · "olieskift T700 10.000 km eller 12 md" · tilføj "sidst 12/9" hvis du ved hvornår den sidst blev gjort</div>
         <div class="skrivlinje">
           <span class="firk"></span>
-          <input id="vdNyInput" placeholder="opgave + interval — tryk retur" enterkeyhint="done" autocomplete="off">
+          <input id="vdNyInput" placeholder="opgave + interval" enterkeyhint="done" autocomplete="off">
         </div>
         <div class="tom besked" id="vdFejl" style="display:none"></div>
       </div>
 
       <!-- ✏️ KLADDE: blank side til kradserier -->
       <div class="sektion" id="s-kladde">
-        <textarea id="kladde" class="kladde" placeholder="en blank side — kradsérier bliver stående (kun på denne enhed)"></textarea>
+        <textarea id="kladde" class="kladde" placeholder="kladde — bliver kun på denne enhed"></textarea>
       </div>
 
       <div class="sektion" id="s-system">
@@ -1121,6 +1138,12 @@ body.pr-patina .patina{display:block}
 
   <div id="dropOverlay" aria-hidden="true"><div class="dz"><svg class="ik"><use href="#ik-foto"/></svg>Slip fotoet her</div></div>
 
+  <!-- v58: én papir-lap i stedet for prompt/confirm/alert — spoerg() / bekraeft() / besked() -->
+  <div id="lapdialog" role="dialog" aria-modal="true"><div class="lap">
+    <div class="ltekst"></div>
+    <input class="lfelt" type="text" autocomplete="off" autocapitalize="sentences" aria-label="Svar">
+    <div class="lknapper"><button type="button" class="lfortryd">Fortryd</button><button type="button" class="lok">OK</button></div>
+  </div></div>
   <div id="laasSkaerm"><div class="lkort">
     <h2>Paperhead er privat</h2>
     <p><svg class="ik"><use href="#ik-laas"/></svg> Skriv adgangsnøglen — den gemmes kun på denne enhed.</p>
@@ -1157,7 +1180,36 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v57';
+const BOGVERSION='v58';
+/* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
+   spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
+   bekraeft(tekst,{ok,farlig})        → Promise<boolean>
+   besked(tekst)                      → Promise<void>
+   Retur = OK, Esc eller tryk uden for lappen = Fortryd. Kaldes med await; kaldestedet er derfor async. */
+const lapDialog=(()=>{
+  const el=document.getElementById('lapdialog'), tekst=el.querySelector('.ltekst'), felt=el.querySelector('.lfelt'),
+        ok=el.querySelector('.lok'), fortryd=el.querySelector('.lfortryd');
+  let luk=null;
+  function aabn(type,t,o){
+    return new Promise(res=>{
+      if(luk) luk(type==='spoerg'?null:false);
+      el.className='vis '+type; tekst.textContent=t; ok.textContent=o.ok||'OK'; ok.classList.toggle('farlig',!!o.farlig); fortryd.textContent=o.fortryd||'Fortryd';
+      felt.value=type==='spoerg'?(o.std==null?'':String(o.std)):''; felt.placeholder=o.placeholder||'';
+      const foer=document.activeElement;
+      luk=v=>{ luk=null; el.className=''; res(v); if(foer&&foer.focus&&document.contains(foer)&&foer!==document.body) try{foer.focus()}catch(e){} };
+      setTimeout(()=>{ if(type==='spoerg'){ felt.focus(); felt.select(); } else ok.focus(); },30);
+    });
+  }
+  const svar=()=>{ if(luk) luk(el.classList.contains('spoerg')?felt.value:true); };
+  const afbryd=()=>{ if(luk) luk(el.classList.contains('spoerg')?null:false); };
+  ok.addEventListener('click',svar); fortryd.addEventListener('click',afbryd);
+  el.addEventListener('click',e=>{ if(e.target===el) afbryd(); });
+  el.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); svar(); } else if(e.key==='Escape'){ e.preventDefault(); afbryd(); } });
+  return {aabn};
+})();
+function spoerg(t,std,o){ return lapDialog.aabn('spoerg',t,Object.assign({std},o||{})); }
+function bekraeft(t,o){ return lapDialog.aabn('bekraeft',t,o||{}); }
+function besked(t,o){ return lapDialog.aabn('besked',t,o||{}).then(()=>{}); }
 /* hvilken udgave kører bogen i? Swift-apperne melder sig i user-agenten
    (applicationNameForUserAgent i hovedet-ios/hovedet-mac); hjemmeskærms-udgaven
    kendes på standalone display-mode; ellers almindelig browser */
@@ -1276,7 +1328,7 @@ function sendOpsaet(navn,obj){
       const r=await fetch(API+'/api/hoved/opsaet/'+navn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
       const j=await r.json().catch(()=>({}));
       if(r.ok&&j.ok){ opsaetTid[navn]=j.opdateret; delete opsaetVent[navn]; gemOpsaetTid(); }
-      else if(r.status===413){ delete opsaetVent[navn]; gemOpsaetTid(); alert(j.error||'Opsætningen er for stor til at synke'); }
+      else if(r.status===413){ delete opsaetVent[navn]; gemOpsaetTid(); besked(j.error||'Opsætningen er for stor til at synke'); }
     }catch(e){}
   },500);
 }
@@ -1593,10 +1645,10 @@ function tilfoejFotoFiler(filer,maal){
       liste.push({d:c.toDataURL('image/jpeg',.82),
         x:34+Math.round(Math.random()*32),y:20+Math.round(Math.random()*18),
         r:Math.round(Math.random()*10-5),s:maal==='side'?38:undefined});
-      if(!gemIndstil()){ liste.pop(); alert('Billedet fylder for meget — prøv et mindre'); return; }
+      if(!gemIndstil()){ liste.pop(); besked('Billedet fylder for meget — prøv et mindre'); return; }
       maal==='side'?visSideFotos():visForsidePynt();
     };
-    img.onerror=()=>alert('Kunne ikke læse billedet — prøv et andet format');
+    img.onerror=()=>besked('Kunne ikke læse billedet — prøv et andet format');
     img.src=URL.createObjectURL(f);
   });
 }
@@ -1780,9 +1832,9 @@ function visTags(){
   }).join('')||'<div class="tom">Ingen tags endnu</div>';
 }
 function tagSynlig(t,vis){ tagOpsaet.skjult=tagOpsaet.skjult.filter(x=>x!==t); if(!vis) tagOpsaet.skjult.push(t); gemTags(); visTags(); visChips(); }
-document.getElementById('tagListe').addEventListener('click',e=>{
+document.getElementById('tagListe').addEventListener('click',async e=>{
   const sl=e.target.closest('.tagslet');
-  if(sl){ const t=sl.dataset.slet; if(!confirm('Slet '+t+'?')) return;
+  if(sl){ const t=sl.dataset.slet; if(!await bekraeft('Slet '+t+'?',{ok:'Slet',farlig:true})) return;
     tagOpsaet.egne=tagOpsaet.egne.filter(x=>x!==t); tagOpsaet.skjult=tagOpsaet.skjult.filter(x=>x!==t); gemTags(); visTags(); visChips(); return; }
   const rk=e.target.closest('.tagrk'); if(!rk) return;
   tagSynlig(rk.dataset.t, rk.classList.contains('skjult'));
@@ -1853,7 +1905,7 @@ async function fjernNote(id){
     await fetch(API+'/api/hoved/'+id,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({status:nyStatus,behandlet:1})});
     r.status=nyStatus; visLister();
-  }catch(e){ alert('Kunne ikke fjerne — prøv igen'); }
+  }catch(e){ besked('Kunne ikke fjerne — prøv igen'); }
 }
 
 function esc(t){const d=document.createElement('div');d.textContent=t||'';return d.innerHTML}
@@ -2110,7 +2162,7 @@ function systemFanerHtml(aktId){
 async function nyListe(type){
   const idag=new Date().toLocaleDateString('da-DK',{day:'numeric',month:'numeric'});
   const forslag=type==='opgaver'?'Week end '+idag:'Husmøde '+idag;
-  const navn=(prompt('Navn på den nye liste:',forslag)||'').trim(); if(!navn) return;
+  const navn=((await spoerg('Navn på den nye liste:',forslag))||'').trim(); if(!navn) return;
   // husmøde: lås løse punkter fast på den hidtil nyeste liste, så de ikke flytter med over
   if(type==='husmoede'&&hmLister.length){
     const gl=String(hmLister[0].id);
@@ -2125,7 +2177,7 @@ async function nyListe(type){
     await hentLister();
     if(type==='opgaver') aktivOpgListe=d.id; else aktivHmListe=d.id;
     gfanerSynlighed(); if(alleNoter) visLister();
-  }catch(e){ alert('Kunne ikke oprette listen'); }
+  }catch(e){ besked('Kunne ikke oprette listen'); }
 }
 function gfanerSynlighed(){
   const g=document.getElementById('gfaner');
@@ -2268,14 +2320,14 @@ function visIndstillinger(){
   +'<div class="indst"><div><div class="lbl">Version</div><div class="sub">nævn den når noget driller</div></div>'
   +'<div style="font-family:\'Caveat\',cursive;font-size:27px;color:var(--orange)">'+BOGVERSION+' · '+PLATFORM+'</div></div>';
 }
-document.getElementById('indstillinger').addEventListener('click',e=>{
+document.getElementById('indstillinger').addEventListener('click',async e=>{
   if(e.target.closest('.redigerknap')){ redigerForside(); return; }
   const c=e.target.closest('.ichip');
   if(c){ indstil[c.dataset.n]=c.dataset.v; gemIndstil(); visIndstillinger(); anvendPraeg(); anvendDesign(); return; }
   if(e.target.closest('.fanerk.ny')){ nyEgenFane(); return; }
   const fn=e.target.closest('.fnavn');
   if(fn){ const id=fn.dataset.fane, orig=fn.dataset.orig;
-    const svar=prompt('Navn på fanen (tomt = tilbage til »'+orig+'«):',faneNavn(id)); if(svar===null) return;
+    const svar=await spoerg('Navn på fanen (tomt = tilbage til »'+orig+'«):',faneNavn(id)); if(svar===null) return;
     const n=svar.trim().slice(0,24);
     if(id.startsWith('egen-')){ const g=egenFane(id.slice(5)); if(g&&n){ g.navn=n; gemEgneFaner(); visEgneFaner(); } }
     else { indstil.fanenavne=indstil.fanenavne||{}; if(n&&n!==orig) indstil.fanenavne[id]=n; else delete indstil.fanenavne[id]; gemIndstil(); }
@@ -2340,7 +2392,7 @@ document.getElementById('l-adresser').addEventListener('click',async e=>{
   const k=(kontaktListe||[]).find(x=>x.navn===navn); if(!k) return;
   let g=chip.dataset.g;
   if(chip.classList.contains('ny')){
-    g=(prompt('Navn på den nye fane:')||'').trim().toLowerCase();
+    g=((await spoerg('Navn på den nye gruppe:',''))||'').trim().toLowerCase();
     if(!g) return;
   }
   const sg=new Set((k.gruppe||'').split('|').filter(Boolean));
@@ -2441,7 +2493,7 @@ document.getElementById('hmInput').addEventListener('keydown',async e=>{
     await fetch(API+'/api/hoved/'+d.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ret)});
     if(d.entry){ d.entry.bogliste=String(aktivHmListe); d.entry.behandlet=1; (alleNoter||(alleNoter=[])).unshift(d.entry); }
     if(alleNoter) visLister(); else visHoldMeatListe([]);
-  }catch(err){ alert('Kunne ikke gemme punktet — prøv igen'); }
+  }catch(err){ besked('Kunne ikke gemme punktet — prøv igen'); }
   inp.disabled=false; inp.focus();
 });
 /* 📋 Opgaver: den valgte liste som håndskreven seddel */
@@ -2520,7 +2572,7 @@ async function flytOpgave(id,til){
   r.bogliste=String(til); visOpgaver();
   try{ await fetch(API+'/api/hoved/'+id,{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({bogliste:String(til)})}); }
-  catch(err){ alert('Kunne ikke flytte — prøv igen'); }
+  catch(err){ besked('Kunne ikke flytte — prøv igen'); }
 }
 /* nyt punkt på skrivelinjen nederst */
 /* ---------- 🎁 Gaver Jul 2026 + 🏍 Motorcykel ---------- */
@@ -2593,7 +2645,7 @@ async function nyLinje(inp,tag,note,efter){
       body:JSON.stringify({behandlet:1,titel:t.slice(0,60),resultat:note})});
     if(d.entry){ d.entry.behandlet=1; (alleNoter||(alleNoter=[])).unshift(d.entry); }
     efter();
-  }catch(err){ alert('Kunne ikke gemme — prøv igen'); }
+  }catch(err){ besked('Kunne ikke gemme — prøv igen'); }
   inp.disabled=false; inp.focus();
 }
 document.getElementById('gaveInput').addEventListener('keydown',e=>{
@@ -2623,7 +2675,7 @@ async function soegKoeb(knap){
     bogSoeg[id]=d.id||(d.entry&&d.entry.id);
     try{localStorage.setItem('bogSoeg',JSON.stringify(bogSoeg))}catch(e2){}
     if(d.entry)(alleNoter||(alleNoter=[])).unshift(d.entry);
-  }catch(err){ alert('Kunne ikke sende søgningen — prøv igen'); }
+  }catch(err){ besked('Kunne ikke sende søgningen — prøv igen'); }
   erGave(r)?visGaver():visMcNyt();
 }
 /* 🏍 stamdata: redigerbar nøgle/værdi-liste (localStorage, pr. enhed) */
@@ -2669,7 +2721,7 @@ document.getElementById('opgInput').addEventListener('keydown',async e=>{
     await fetch(API+'/api/hoved/'+d.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ret)});
     if(d.entry){ d.entry.bogliste=String(aktivOpgListe); d.entry.behandlet=1; if(pr) d.entry.prioritet=pr; (alleNoter||(alleNoter=[])).unshift(d.entry); }
     visOpgaver();
-  }catch(err){ alert('Kunne ikke gemme punktet — prøv igen'); }
+  }catch(err){ besked('Kunne ikke gemme punktet — prøv igen'); }
   inp.disabled=false; inp.focus();
 });
 function fyld(id,rows,tomtekst){
@@ -2774,7 +2826,7 @@ document.getElementById('l-foelger').addEventListener('click',async e=>{
   try{
     await fetch(API+'/api/foelger/'+id,{method:'DELETE'});
     evFoelger=evFoelger.filter(f=>String(f.id)!==String(id)); visEvents();
-  }catch(err){ alert('Kunne ikke fjerne — prøv igen'); }
+  }catch(err){ besked('Kunne ikke fjerne — prøv igen'); }
 });
 document.getElementById('evInput').addEventListener('keydown',async e=>{
   if(e.key!=='Enter') return;
@@ -2784,7 +2836,7 @@ document.getElementById('evInput').addEventListener('keydown',async e=>{
     await fetch(API+'/api/foelger',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({navn,type:evType})});
     await hentEvents();
-  }catch(err){ alert('Kunne ikke gemme — prøv igen'); }
+  }catch(err){ besked('Kunne ikke gemme — prøv igen'); }
   inp.disabled=false; inp.focus();
 });
 
@@ -3117,9 +3169,9 @@ function trkSynk(dag,id){
   },1500);
 }
 const trkEl=document.getElementById('s-tracking');
-trkEl.addEventListener('click',e=>{
+trkEl.addEventListener('click',async e=>{
   const sl=e.target.closest('.tagslet[data-slet]');
-  if(sl){ const v=trkVane(sl.dataset.slet); if(!v||!confirm('Fjern '+v.navn+' fra tracking?')) return;
+  if(sl){ const v=trkVane(sl.dataset.slet); if(!v||!await bekraeft('Fjern '+v.navn+' fra tracking?',{ok:'Fjern',farlig:true})) return;
     trk.vaner=trk.vaner.filter(x=>x.id!==v.id); if(!trk.slettet.includes(v.id)) trk.slettet.push(v.id); gemTrk(); visTracking(); return; }
   const f=e.target.closest('.firk[data-t]');
   if(f){ const p=trkPost(isoDag(),f.dataset.t); p.d=!p.d; if(!p.d) p.v=0; gemTrk(); trkSynk(isoDag(),f.dataset.t); visTracking(); return; }
@@ -3388,13 +3440,13 @@ async function vdLukNote(id){
 }
 const vdNum=s=>{const v=parseInt(String(s||'').replace(/[^\d]/g,''),10);return isNaN(v)?null:v};
 const vdEl=document.getElementById('s-vedligehold');
-vdEl.addEventListener('click',e=>{
+vdEl.addEventListener('click',async e=>{
   const idag=isoDag();
   const g=e.target.closest('.firk[data-gjort]');
   if(g){
     const o=vedl.opg.find(x=>x.id===g.dataset.gjort); if(!o) return;
     if(o.sidst===idag){   /* fortryd dagens */
-      if(!confirm('Fortryd at "'+o.navn+'" er gjort i dag?')) return;
+      if(!await bekraeft('Fortryd at "'+o.navn+'" er gjort i dag?',{ok:'Fortryd gjort'})) return;
       o.hist=(o.hist||[]).filter(h=>h.d!==idag);
       const f=o.hist[o.hist.length-1]; o.sidst=f?f.d:''; o.sidstKm=f?f.km:null;
       gemVedl(); visVedl(); return;
@@ -3402,7 +3454,7 @@ vdEl.addEventListener('click',e=>{
     let km=null;
     if(o.type==='km'){
       const k=vdKt(o.kt);
-      const svar=prompt('Kilometertal på '+(k?k.navn:'køretøjet')+' nu?',k&&k.km!=null?String(k.km):'');
+      const svar=await spoerg('Kilometertal på '+(k?k.navn:'køretøjet')+' nu?',k&&k.km!=null?String(k.km):'');
       if(svar===null) return;
       km=vdNum(svar);
     }
@@ -3411,11 +3463,11 @@ vdEl.addEventListener('click',e=>{
   const si=e.target.closest('.vdi[data-sidst]');
   if(si){
     const o=vedl.opg.find(x=>x.id===si.dataset.sidst); if(!o) return;
-    const svar=prompt('Hvornår blev "'+o.navn+'" sidst gjort? (fx 12/9, 12/9-2026 eller 2026-09-12)',o.sidst?vdDM(o.sidst).replace(' ','-'):'');
+    const svar=await spoerg('Hvornår blev "'+o.navn+'" sidst gjort?',o.sidst?vdDM(o.sidst).replace(' ','-'):'',{placeholder:'fx 12/9, 12/9-2026 eller 2026-09-12'});
     if(svar===null||!svar.trim()) return;
-    const d=vdIso(vdDato(svar)); if(!d||d>idag){ alert('Kunne ikke læse datoen — skriv fx 12/9'); return; }
+    const d=vdIso(vdDato(svar)); if(!d||d>idag){ besked('Kunne ikke læse datoen — skriv fx 12/9'); return; }
     let km=null;
-    if(o.type==='km'){ const s2=prompt('Kilometertal dengang? (tomt = ved ikke)',o.sidstKm!=null?String(o.sidstKm):''); if(s2===null) return; km=vdNum(s2); }
+    if(o.type==='km'){ const s2=await spoerg('Kilometertal dengang?',o.sidstKm!=null?String(o.sidstKm):'',{placeholder:'tomt = ved ikke'}); if(s2===null) return; km=vdNum(s2); }
     o.hist=(o.hist||[]).filter(h=>h.d!==d);
     if(!o.sidst||d>=o.sidst){ vdGjort(o,d,null); if(o.type==='km'){ o.sidstKm=km; o.hist[o.hist.length-1].km=km; } }
     else{ o.hist.push({d,km}); o.hist.sort((a,b)=>a.d<b.d?-1:1); }
@@ -3424,9 +3476,9 @@ vdEl.addEventListener('click',e=>{
   const r=e.target.closest('.tn[data-ret]');
   if(r){
     const o=vedl.opg.find(x=>x.id===r.dataset.ret); if(!o) return;
-    const svar=prompt('Ret opgaven — navn og interval (fx "rens afløb hver 3 md", "tagrender hvert år 15/11", "olieskift 10.000 km eller 12 md")',vdTilTekst(o));
+    const svar=await spoerg('Ret opgaven — navn og interval\nfx "rens afløb hver 3 md", "tagrender hvert år 15/11", "olieskift 10.000 km eller 12 md"',vdTilTekst(o));
     if(svar===null||!svar.trim()) return;
-    const p=vdParse(svar); if(!p){ alert('Mangler et interval — fx "hver 3 md", "hvert år 15/11" eller "800 km"'); return; }
+    const p=vdParse(svar); if(!p){ besked('Mangler et interval — fx "hver 3 md", "hvert år 15/11" eller "800 km"'); return; }
     ['hver','enhed','dato','km','mdr'].forEach(k=>delete o[k]);
     const kt=o.kt;
     Object.assign(o,{navn:p.navn,type:p.type},p.hver?{hver:p.hver,enhed:p.enhed}:{},p.dato?{dato:p.dato}:{},p.km?{km:p.km}:{},p.mdr?{mdr:p.mdr}:{});
@@ -3436,14 +3488,14 @@ vdEl.addEventListener('click',e=>{
   }
   const sl=e.target.closest('.tagslet[data-vslet]');
   if(sl){
-    const o=vedl.opg.find(x=>x.id===sl.dataset.vslet); if(!o||!confirm('Fjern "'+o.navn+'" fra vedligehold?')) return;
+    const o=vedl.opg.find(x=>x.id===sl.dataset.vslet); if(!o||!await bekraeft('Fjern "'+o.navn+'" fra vedligehold?',{ok:'Fjern',farlig:true})) return;
     vedl.opg=vedl.opg.filter(x=>x!==o); gemVedl(); visVedl(); vdLukNote(o.id); return;
   }
   const ks=e.target.closest('.tagslet[data-ktslet]');
   if(ks){
     const k=vdKt(ks.dataset.ktslet); if(!k) return;
     const brug=vedl.opg.filter(o=>o.kt===k.id).length;
-    if(!confirm('Fjern '+k.navn+'?'+(brug?' ('+brug+' km-opgave'+(brug>1?'r':'')+' mister deres køretøj)':''))) return;
+    if(!await bekraeft('Fjern '+k.navn+'?'+(brug?'\n'+brug+' km-opgave'+(brug>1?'r':'')+' mister deres køretøj':''),{ok:'Fjern',farlig:true})) return;
     vedl.kt=vedl.kt.filter(x=>x!==k); gemVedl(); visVedl();
   }
 });
@@ -3454,8 +3506,8 @@ vdEl.addEventListener('change',e=>{
   gemVedl(); visVedl();
 });
 vdEl.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches('input.vdkm')) e.target.blur(); });
-document.getElementById('vdNytKt').addEventListener('click',()=>{
-  const n=(prompt('Nyt køretøj — hvad hedder det? (fx "Bil", "Trailer")','')||'').trim(); if(!n) return;
+document.getElementById('vdNytKt').addEventListener('click',async ()=>{
+  const n=((await spoerg('Nyt køretøj — hvad hedder det?','',{placeholder:'fx Bil eller Trailer'}))||'').trim(); if(!n) return;
   let id=trkSlug(n)||'koeretoej', b=id, i=2; while(vdKt(id)) id=b+'-'+(i++);
   vedl.kt.push({id,navn:n.slice(0,30),km:null,d:''}); gemVedl(); visVedl();
 });
@@ -3607,7 +3659,7 @@ function visEgneFaner(){
         +'<div class="egenbar"><label class="egentnd"><span class="tnd"></span>Træk data ud</label>'
         +'<button class="egenknap" data-g="nu">'+ikon('naal')+' Træk ud nu</button>'
         +'<button class="egenknap" data-g="omdoeb">Omdøb</button><button class="egenknap" data-g="slet">Slet fane</button></div>'
-        +'<textarea class="kladde egentekst" placeholder="skriv løs — én ting pr. linje, hvis den skal kunne trækkes ud"></textarea>'
+        +'<textarea class="kladde egentekst" placeholder="skriv løs — én ting pr. linje"></textarea>'
         +'<div class="egensider"></div><div class="udtraek"></div>';
       sys.parentNode.insertBefore(s,sys);
       const ta=s.querySelector('textarea');
@@ -3621,13 +3673,13 @@ function visEgneFaner(){
         else akt=+k.dataset.s;
         egenAktSide[fid]=akt; egenVisSide(fid,sider[akt].length);
       });
-      s.querySelector('.egenbar').addEventListener('click',e=>{
+      s.querySelector('.egenbar').addEventListener('click',async e=>{
         const g=egenFane(fid); if(!g) return;
         if(e.target.closest('.egentnd')){ g.udtraek=!g.udtraek; gemEgneFaner(); visEgneFaner(); if(g.udtraek) traekUd(fid,true); return; }
         const k=e.target.closest('.egenknap'); if(!k) return;
         if(k.dataset.g==='nu') traekUd(fid,true);
-        else if(k.dataset.g==='omdoeb'){ const n=(prompt('Nyt navn på fanen:',g.navn)||'').trim(); if(n){ g.navn=n.slice(0,24); gemEgneFaner(); visEgneFaner(); visIndstillinger(); } }
-        else if(k.dataset.g==='slet'&&confirm('Slet fanen »'+g.navn+'« og dens tekst? Det der allerede er trukket ud, bliver i bogen.')){ egneFaner.liste=egneFaner.liste.filter(x=>x.id!==fid); gemEgneFaner(); visEgneFaner(); visIndstillinger(); }
+        else if(k.dataset.g==='omdoeb'){ const n=((await spoerg('Nyt navn på fanen:',g.navn))||'').trim(); if(n){ g.navn=n.slice(0,24); gemEgneFaner(); visEgneFaner(); visIndstillinger(); } }
+        else if(k.dataset.g==='slet'&&await bekraeft('Slet fanen »'+g.navn+'« og dens tekst?\nDet der allerede er trukket ud, bliver i bogen.',{ok:'Slet',farlig:true})){ egneFaner.liste=egneFaner.liste.filter(x=>x.id!==fid); gemEgneFaner(); visEgneFaner(); visIndstillinger(); }
       });
     }
     s.querySelector('.rubrik').textContent=f.navn;
@@ -3650,17 +3702,17 @@ let lapHjaelpAaben=false;
 function aktivSektion(){ return document.querySelector('.sektion.aktiv'); }
 function aktivFaneId(){ const f=document.querySelector('.fane.aktiv'); if(f) return f.dataset.s; const a=aktivSektion(); return a?a.id.slice(2):'skriv'; }
 /* omdøb + skjul for den aktive fane — samme regler som System → Faner */
-function omdoebFane(id){
-  if(id.startsWith('egen-')){ const g=egenFane(id.slice(5)); if(!g) return; const n=(prompt('Nyt navn på fanen:',g.navn)||'').trim(); if(n){ g.navn=n.slice(0,24); gemEgneFaner(); visEgneFaner(); visIndstillinger(); anvendFaner(); } return; }
+async function omdoebFane(id){
+  if(id.startsWith('egen-')){ const g=egenFane(id.slice(5)); if(!g) return; const n=((await spoerg('Nyt navn på fanen:',g.navn))||'').trim(); if(n){ g.navn=n.slice(0,24); gemEgneFaner(); visEgneFaner(); visIndstillinger(); anvendFaner(); } return; }
   const b=document.querySelector('.fane[data-s="'+id+'"]'); if(!b) return; const orig=faneOrig(b);
-  const svar=prompt('Navn på fanen (tomt = tilbage til »'+orig+'«):',faneNavn(id)); if(svar===null) return;
+  const svar=await spoerg('Navn på fanen (tomt = tilbage til »'+orig+'«):',faneNavn(id)); if(svar===null) return;
   const n=svar.trim().slice(0,24); indstil.fanenavne=indstil.fanenavne||{};
   if(n&&n!==orig) indstil.fanenavne[id]=n; else delete indstil.fanenavne[id];
   gemIndstil(); anvendFaner(); visIndstillinger();
 }
-function skjulFane(id){
+async function skjulFane(id){
   if(id==='system') return;
-  if(!confirm('Skjul fanen »'+faneNavn(id)+'« på kanten? Den kan slås til igen under System → Faner, og siden kan stadig slås op i Register.')) return;
+  if(!await bekraeft('Skjul fanen »'+faneNavn(id)+'« på kanten?\nDen kan slås til igen under System → Faner, og siden kan stadig slås op i Register.',{ok:'Skjul'})) return;
   let sk=Array.isArray(indstil.fanerskjult)?indstil.fanerskjult.slice():[]; if(!sk.includes(id)) sk.push(id);
   indstil.fanerskjult=sk; gemIndstil(); anvendFaner(); visIndstillinger(); skiftSide('skriv');
 }
@@ -3773,9 +3825,9 @@ async function traekUd(fid,alt){
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>fs.addEventListener(ev,()=>{ clearTimeout(timer); timer=null; }));
   fs.addEventListener('contextmenu',e=>{ if(!fs.classList.contains('aaben')) e.preventDefault(); });
 })();
-function nyEgenFane(){
+async function nyEgenFane(){
   try{ if(navigator.vibrate) navigator.vibrate(20); }catch(e){}
-  const n=(prompt('Ny fane — hvad skal den hedde?','')||'').trim(); if(!n) return;
+  const n=((await spoerg('Ny fane — hvad skal den hedde?',''))||'').trim(); if(!n) return;
   const f={id:Date.now().toString(36),navn:n.slice(0,24),tekst:'',sider:[''],udtraek:false,trukket:{}};
   egneFaner.liste.push(f); gemEgneFaner(); visEgneFaner(); visIndstillinger();
   if(document.querySelector('.sektion.aktiv')&&document.querySelector('.sektion.aktiv').id==='s-system'){ anvendFaner(); return; } /* lavet fra System → bliv der og træk den på plads */
