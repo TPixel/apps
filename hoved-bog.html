@@ -862,7 +862,7 @@ body.pr-patina .patina{display:block}
         <div class="dato" id="dagDato"></div>
         <div id="dagGrid" class="hent">Henter…</div>
         <div id="dagBro" class="dagbro" style="display:none"></div>
-        <div class="noegle">hver måler svarer på ét spørgsmål · tryk på den for at slå op på siden bag tallet · vejret er for Tisvilde (Open-Meteo) og hentes hver halve time · strøm er spotprisen for Østdanmark (DK2) fra Energi Data Service, uden afgifter og transport · brændstof er pumpepriser fra de nærmeste Uno-X-stationer · kalender og påmindelser kommer, når bogen får sin native bro i Mac- og iPhone-appen</div>
+        <div class="noegle">hver måler svarer på ét spørgsmål · tryk på den for at slå op på siden bag tallet · vejret er for Tisvilde (Open-Meteo) og hentes hver halve time · strøm er spotprisen for Østdanmark (DK2) time for time fra Elprisen lige nu, uden afgifter og transport · brændstof er pumpepriser fra de nærmeste Uno-X-stationer · kalender og påmindelser kommer, når bogen får sin native bro i Mac- og iPhone-appen</div>
       </div>
 
       <div class="sektion" id="s-seneste">
@@ -1193,7 +1193,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v60';
+const BOGVERSION='v61';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -3929,13 +3929,23 @@ function vejrKort(){
     +(regn!==null?'<br>regn næste timer <b>'+regn+' %</b>':'')+(imorgen?'<br>i morgen '+imorgen:'')+'</div></div>'
     +(d.sunrise?dagslysSvg(d.sunrise[0],d.sunset[0]):'')+'</div>';
 }
-/* ---------- v59 I dag: strømpris (Energi Data Service, DK2, kvarter for kvarter) + brændstof (nærmeste Uno-X via /api/priser) ---------- */
+/* ---------- v59–61 I dag: strømpris (Elprisen lige nu, DK2, time for time) + brændstof (nærmeste Uno-X via /api/priser) ---------- */
 let dagStroem=null, dagBraendstof=null;
 try{ dagStroem=JSON.parse(localStorage.getItem('bogStroem')||'null'); dagBraendstof=JSON.parse(localStorage.getItem('bogBraendstof')||'null'); }catch(e){}
 const kr=v=>(v===null||v===undefined||isNaN(v))?'–':(+v).toFixed(2).replace('.',',');
-/* Energi Data Service svarer tomt på kald fra en browser (Origin-header), så worker'en henter og gemmer sidste gode svar */
+/* Kilde: Elprisen lige nu (elprisenligenu.dk) — spotpris DK2 pr. time, i dag + i morgen (i morgen findes først ca. kl. 13).
+   Energi Data Service kan ikke bruges: den svarer tomt på kald med Origin-header og afviser Cloudflare. Reserve: worker'ens /api/stroem. */
+async function hentElpris(d){
+  const u='https://www.elprisenligenu.dk/api/v1/prices/'+d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'_DK2.json';
+  const r=await fetch(u); if(!r.ok) return [];
+  const j=await r.json(); return Array.isArray(j)?j.map(x=>[String(x.time_start).slice(0,19),Math.round(x.DKK_per_kWh*1000)/1000]):[];
+}
 async function hentStroem(tving){
   if(!tving&&dagStroem&&dagStroem.p&&dagStroem.p.length&&Date.now()-(dagStroem.hentet||0)<15*60000) return dagStroem;
+  try{
+    const idag=await hentElpris(new Date()); let morgen=[]; try{ morgen=await hentElpris(new Date(Date.now()+864e5)); }catch(e){}
+    if(idag.length){ dagStroem={hentet:Date.now(),p:idag.concat(morgen)}; try{localStorage.setItem('bogStroem',JSON.stringify(dagStroem))}catch(e){} return dagStroem; }
+  }catch(e){}
   try{
     const r=await fetch(API+'/api/stroem'), j=await r.json().catch(()=>null);
     if(j&&Array.isArray(j.p)&&j.p.length){ dagStroem={hentet:Date.now(),p:j.p,fejl:j.fejl||null}; try{localStorage.setItem('bogStroem',JSON.stringify(dagStroem))}catch(e){} }
