@@ -1193,7 +1193,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v59';
+const BOGVERSION='v60';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -3933,27 +3933,21 @@ function vejrKort(){
 let dagStroem=null, dagBraendstof=null;
 try{ dagStroem=JSON.parse(localStorage.getItem('bogStroem')||'null'); dagBraendstof=JSON.parse(localStorage.getItem('bogBraendstof')||'null'); }catch(e){}
 const kr=v=>(v===null||v===undefined||isNaN(v))?'–':(+v).toFixed(2).replace('.',',');
+/* Energi Data Service svarer tomt på kald fra en browser (Origin-header), så worker'en henter og gemmer sidste gode svar */
 async function hentStroem(tving){
-  if(!tving&&dagStroem&&dagStroem.p&&Date.now()-(dagStroem.hentet||0)<15*60000) return dagStroem;
+  if(!tving&&dagStroem&&dagStroem.p&&dagStroem.p.length&&Date.now()-(dagStroem.hentet||0)<15*60000) return dagStroem;
   try{
-    const u='https://api.energidataservice.dk/dataset/DayAheadPrices?start='+isoDag()+'&end='+isoDag(new Date(Date.now()+2*864e5))
-      +'&filter=%7B%22PriceArea%22%3A%5B%22DK2%22%5D%7D&sort=TimeDK%20asc&limit=400';
-    const j=await fetch(u).then(r=>r.json());
-    if(j&&Array.isArray(j.records)&&j.records.length){ dagStroem={hentet:Date.now(),p:j.records.map(x=>[x.TimeDK,Math.round(x.DayAheadPriceDKK)/1000])}; try{localStorage.setItem('bogStroem',JSON.stringify(dagStroem))}catch(e){} return dagStroem; }
-  }catch(e){}
-  /* reserve: worker'en henter det samme (og brændstof) — bruges når browseren ikke må kalde Energi Data Service direkte */
-  try{
-    const b=await hentBraendstof(tving);
-    if(b&&Array.isArray(b.stroem)&&b.stroem.length){ dagStroem={hentet:Date.now(),p:b.stroem}; try{localStorage.setItem('bogStroem',JSON.stringify(dagStroem))}catch(e){} }
-  }catch(e){}
-  if(!dagStroem) dagStroem={hentet:0,p:[]};
+    const r=await fetch(API+'/api/stroem'), j=await r.json().catch(()=>null);
+    if(j&&Array.isArray(j.p)&&j.p.length){ dagStroem={hentet:Date.now(),p:j.p,fejl:j.fejl||null}; try{localStorage.setItem('bogStroem',JSON.stringify(dagStroem))}catch(e){} }
+    else dagStroem=Object.assign({hentet:0,p:[]},dagStroem||{},{fejl:(j&&j.fejl)||('kunne ikke hente prisen ('+r.status+')')});
+  }catch(e){ dagStroem=Object.assign({hentet:0,p:[]},dagStroem||{},{fejl:'kunne ikke hente prisen'}); }
   return dagStroem;
 }
 async function hentBraendstof(tving){
   if(!tving&&dagBraendstof&&dagBraendstof.stationer&&Date.now()-(dagBraendstof.hentet||0)<30*60000) return dagBraendstof;
   try{
     const r=await fetch(API+'/api/priser?lat='+DAG_STED.lat+'&lon='+DAG_STED.lon+'&n=4'), j=await r.json().catch(()=>null);
-    if(r.ok&&j&&Array.isArray(j.stationer)&&j.stationer.length){ dagBraendstof={hentet:Date.now(),stationer:j.stationer,stroem:j.stroem||null}; try{localStorage.setItem('bogBraendstof',JSON.stringify(dagBraendstof))}catch(e){} }
+    if(r.ok&&j&&Array.isArray(j.stationer)&&j.stationer.length){ dagBraendstof={hentet:Date.now(),stationer:j.stationer}; try{localStorage.setItem('bogBraendstof',JSON.stringify(dagBraendstof))}catch(e){} }
     else dagBraendstof=Object.assign({},dagBraendstof||{},{fejl:(j&&j.error)||('kunne ikke hente priser ('+r.status+')')});
   }catch(e){ dagBraendstof=Object.assign({},dagBraendstof||{},{fejl:'kunne ikke hente priser'}); }
   return dagBraendstof;
@@ -3981,7 +3975,7 @@ function stroemKort(){
   const idag=isoDag(), imorgen=isoDag(new Date(Date.now()+864e5)), nu=new Date();
   const stempel=idag+'T'+String(nu.getHours()).padStart(2,'0')+':'+String(Math.floor(nu.getMinutes()/15)*15).padStart(2,'0');
   const dag=s.p.filter(x=>x[0].startsWith(idag)), morgen=s.p.filter(x=>x[0].startsWith(imorgen));
-  if(!dag.length) return hoved+'</div><div class="ms">ingen pris for i dag endnu</div></div>';
+  if(!dag.length) return hoved+'</div><div class="ms">'+(s.fejl?esc(s.fejl):'ingen pris for i dag endnu')+'</div></div>';
   let ni=-1; dag.forEach((x,i)=>{ if(x[0].slice(0,16)<=stempel) ni=i; }); if(ni<0) ni=0;
   const nuP=dag[ni][1], lo=dag.reduce((a,x)=>x[1]<a[1]?x:a), hi=dag.reduce((a,x)=>x[1]>a[1]?x:a);
   const f=(nuP-lo[1])/((hi[1]-lo[1])||1), niveau=f<.34?'lav':f<.67?'mellem':'høj';
