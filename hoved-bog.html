@@ -601,6 +601,19 @@ a.bfsoeg .ik{width:14px;height:14px}
 .dagslys .lys{fill:none;stroke:#E8820A;stroke-width:2.2;stroke-linecap:round}
 .dagslys .sol{fill:#E8820A}
 .dagslys text{font-family:'Caveat',cursive;font-size:11px;fill:var(--svag)}
+/* v59 I dag: strøm (halvrund måler + dagens kurve) og brændstof (to priser) */
+.dial{width:64px;height:44px;flex:0 0 64px;overflow:visible}
+.dial .bag{fill:none;stroke:#00000012;stroke-width:6}
+.dial .zone{fill:none;stroke-width:6;opacity:.5}
+.dial .naal{stroke:var(--blaek);stroke-width:2;stroke-linecap:round;transform-box:view-box;transform-origin:32px 36px;transform:rotate(var(--v,-90deg));transition:transform 1s .15s ease-out}
+.dial .nav{fill:var(--blaek)}
+.kurve{width:100%;height:32px;display:block;margin-top:4px}
+.kurve .lin{fill:none;stroke:#a8690f;stroke-width:1.4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.kurve .fyld{fill:#E8820A22}
+.kurve .nu{stroke:var(--blaek);stroke-width:1;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+.kurve .pkt{fill:var(--blaek)}
+.prisrk{display:flex;gap:18px;align-items:baseline;margin-top:6px}
+.prisrk .tal{font-size:31px}
 .vaneprik{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--svag);margin-right:8px}
 .vaneprik .firk{flex:0 0 11px;width:11px;height:11px;border-width:1.5px}
 .vaneprik .firk.fuld{background:#2a2a30}
@@ -849,7 +862,7 @@ body.pr-patina .patina{display:block}
         <div class="dato" id="dagDato"></div>
         <div id="dagGrid" class="hent">Henter…</div>
         <div id="dagBro" class="dagbro" style="display:none"></div>
-        <div class="noegle">hver måler svarer på ét spørgsmål · tryk på den for at slå op på siden bag tallet · vejret er for Tisvilde (Open-Meteo) og hentes hver halve time · kalender og påmindelser kommer, når bogen får sin native bro i Mac- og iPhone-appen</div>
+        <div class="noegle">hver måler svarer på ét spørgsmål · tryk på den for at slå op på siden bag tallet · vejret er for Tisvilde (Open-Meteo) og hentes hver halve time · strøm er spotprisen for Østdanmark (DK2) fra Energi Data Service, uden afgifter og transport · brændstof er pumpepriser fra de nærmeste Uno-X-stationer · kalender og påmindelser kommer, når bogen får sin native bro i Mac- og iPhone-appen</div>
       </div>
 
       <div class="sektion" id="s-seneste">
@@ -1180,7 +1193,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v58';
+const BOGVERSION='v59';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -3916,6 +3929,83 @@ function vejrKort(){
     +(regn!==null?'<br>regn næste timer <b>'+regn+' %</b>':'')+(imorgen?'<br>i morgen '+imorgen:'')+'</div></div>'
     +(d.sunrise?dagslysSvg(d.sunrise[0],d.sunset[0]):'')+'</div>';
 }
+/* ---------- v59 I dag: strømpris (Energi Data Service, DK2, kvarter for kvarter) + brændstof (nærmeste Uno-X via /api/priser) ---------- */
+let dagStroem=null, dagBraendstof=null;
+try{ dagStroem=JSON.parse(localStorage.getItem('bogStroem')||'null'); dagBraendstof=JSON.parse(localStorage.getItem('bogBraendstof')||'null'); }catch(e){}
+const kr=v=>(v===null||v===undefined||isNaN(v))?'–':(+v).toFixed(2).replace('.',',');
+async function hentStroem(tving){
+  if(!tving&&dagStroem&&dagStroem.p&&Date.now()-(dagStroem.hentet||0)<15*60000) return dagStroem;
+  try{
+    const u='https://api.energidataservice.dk/dataset/DayAheadPrices?start='+isoDag()+'&end='+isoDag(new Date(Date.now()+2*864e5))
+      +'&filter=%7B%22PriceArea%22%3A%5B%22DK2%22%5D%7D&sort=TimeDK%20asc&limit=400';
+    const j=await fetch(u).then(r=>r.json());
+    if(j&&Array.isArray(j.records)&&j.records.length){ dagStroem={hentet:Date.now(),p:j.records.map(x=>[x.TimeDK,Math.round(x.DayAheadPriceDKK)/1000])}; try{localStorage.setItem('bogStroem',JSON.stringify(dagStroem))}catch(e){} return dagStroem; }
+  }catch(e){}
+  /* reserve: worker'en henter det samme (og brændstof) — bruges når browseren ikke må kalde Energi Data Service direkte */
+  try{
+    const b=await hentBraendstof(tving);
+    if(b&&Array.isArray(b.stroem)&&b.stroem.length){ dagStroem={hentet:Date.now(),p:b.stroem}; try{localStorage.setItem('bogStroem',JSON.stringify(dagStroem))}catch(e){} }
+  }catch(e){}
+  if(!dagStroem) dagStroem={hentet:0,p:[]};
+  return dagStroem;
+}
+async function hentBraendstof(tving){
+  if(!tving&&dagBraendstof&&dagBraendstof.stationer&&Date.now()-(dagBraendstof.hentet||0)<30*60000) return dagBraendstof;
+  try{
+    const r=await fetch(API+'/api/priser?lat='+DAG_STED.lat+'&lon='+DAG_STED.lon+'&n=4'), j=await r.json().catch(()=>null);
+    if(r.ok&&j&&Array.isArray(j.stationer)&&j.stationer.length){ dagBraendstof={hentet:Date.now(),stationer:j.stationer,stroem:j.stroem||null}; try{localStorage.setItem('bogBraendstof',JSON.stringify(dagBraendstof))}catch(e){} }
+    else dagBraendstof=Object.assign({},dagBraendstof||{},{fejl:(j&&j.error)||('kunne ikke hente priser ('+r.status+')')});
+  }catch(e){ dagBraendstof=Object.assign({},dagBraendstof||{},{fejl:'kunne ikke hente priser'}); }
+  return dagBraendstof;
+}
+/* halvrund måler: grøn → orange → rød, nålen står hvor prisen ligger mellem dagens laveste og højeste */
+function dialSvg(f){
+  const p=Math.max(0,Math.min(1,+f||0)), cx=32,cy=36,r=26;
+  const pt=a=>{const v=Math.PI*(1-a);return (cx+r*Math.cos(v)).toFixed(1)+' '+(cy-r*Math.sin(v)).toFixed(1)};
+  const arc=(a,b,farve)=>'<path class="zone" style="stroke:'+farve+'" d="M'+pt(a)+' A'+r+' '+r+' 0 0 1 '+pt(b)+'"/>';
+  return '<svg class="dial" viewBox="0 0 64 44" aria-hidden="true"><path class="bag" d="M'+pt(0)+' A'+r+' '+r+' 0 0 1 '+pt(1)+'"/>'
+    +arc(0,.34,'#3cb371')+arc(.34,.67,'#E8820A')+arc(.67,1,'#c0392b')
+    +'<line class="naal" x1="32" y1="36" x2="32" y2="13" style="--v:'+Math.round(p*180-90)+'deg"/><circle class="nav" cx="32" cy="36" r="2.6"/></svg>';
+}
+/* dagens kurve (kvarter for kvarter) med en prik ved nu */
+function kurveSvg(pts,ni){
+  const W=120,top=3,bund=28, v=pts.map(x=>x[1]), lo=Math.min(...v), hi=Math.max(...v), sp=(hi-lo)||1;
+  const X=i=>(i/Math.max(1,pts.length-1)*W).toFixed(1), Y=k=>(bund-(k-lo)/sp*(bund-top)).toFixed(1);
+  const d=pts.map((x,i)=>(i?'L':'M')+X(i)+' '+Y(x[1])).join('');
+  const nu=ni>=0?'<line class="nu" x1="'+X(ni)+'" y1="'+top+'" x2="'+X(ni)+'" y2="'+bund+'"/><circle class="pkt" cx="'+X(ni)+'" cy="'+Y(pts[ni][1])+'" r="2.4"/>':'';
+  return '<svg class="kurve" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"><path class="fyld" d="'+d+'L'+W+' '+bund+'L0 '+bund+'Z"/><path class="lin" d="'+d+'"/>'+nu+'</svg>';
+}
+function stroemKort(){
+  const s=dagStroem, hoved='<div class="maaler" id="dagStroemKort" data-go="dag"><div class="mt">'+ikon('gnist')+' Strøm nu';
+  if(!s||!s.p) return hoved+'</div><div class="ms">henter prisen…</div></div>';
+  const idag=isoDag(), imorgen=isoDag(new Date(Date.now()+864e5)), nu=new Date();
+  const stempel=idag+'T'+String(nu.getHours()).padStart(2,'0')+':'+String(Math.floor(nu.getMinutes()/15)*15).padStart(2,'0');
+  const dag=s.p.filter(x=>x[0].startsWith(idag)), morgen=s.p.filter(x=>x[0].startsWith(imorgen));
+  if(!dag.length) return hoved+'</div><div class="ms">ingen pris for i dag endnu</div></div>';
+  let ni=-1; dag.forEach((x,i)=>{ if(x[0].slice(0,16)<=stempel) ni=i; }); if(ni<0) ni=0;
+  const nuP=dag[ni][1], lo=dag.reduce((a,x)=>x[1]<a[1]?x:a), hi=dag.reduce((a,x)=>x[1]>a[1]?x:a);
+  const f=(nuP-lo[1])/((hi[1]-lo[1])||1), niveau=f<.34?'lav':f<.67?'mellem':'høj';
+  const rest=dag.slice(ni+1).concat(morgen), billigst=rest.length?rest.reduce((a,x)=>x[1]<a[1]?x:a):null;
+  const snitM=morgen.length?morgen.reduce((a,x)=>a+x[1],0)/morgen.length:null;
+  return hoved+' <span style="font-size:13px;color:var(--svag)">· '+niveau+'</span></div>'
+    +'<div class="mk">'+dialSvg(f)+'<div><div class="tal">'+kr(nuP)+'</div><div class="ms">kr/kWh · spot</div></div></div>'
+    +kurveSvg(dag,ni)
+    +'<div class="ms">lavest <b>'+kr(lo[1])+'</b> kl. '+klok(lo[0])+' · højest <b>'+kr(hi[1])+'</b> kl. '+klok(hi[0])
+    +(billigst&&billigst[1]<nuP?'<br>billigst herfra <b>'+kr(billigst[1])+'</b> '+(billigst[0].startsWith(imorgen)?'i morgen ':'')+'kl. '+klok(billigst[0]):'')
+    +(snitM!==null?'<br>i morgen i snit <b>'+kr(snitM)+'</b>':'')+'</div></div>';
+}
+function braendstofKort(){
+  const b=dagBraendstof, hoved='<div class="maaler" id="dagBraendstofKort" data-go="dag"><div class="mt">'+ikon('mc')+' Brændstof</div>';
+  if(!b||!b.stationer||!b.stationer.length) return hoved+'<div class="ms">'+(b&&b.fejl?esc(b.fejl):'henter priser…')+'</div></div>';
+  const pris=(st,t)=>{ const x=(st.priser||[]).find(x=>t==='95'?x.oktan==='95':x.type==='Diesel'); return x?x.pris:null; };
+  const st=b.stationer[0], b95=pris(st,'95'), di=pris(st,'diesel');
+  const bil=b.stationer.map(x=>({st:x,p:pris(x,'95')})).filter(x=>x.p!==null).sort((a,c)=>a.p-c.p)[0];
+  const opd=((st.priser||[]).find(x=>x.opdateret)||{}).opdateret||'';
+  const opdT=opd?(opd.slice(0,10)===isoDag()?'kl. '+opd.slice(11,16):'d. '+(+opd.slice(8,10))+'/'+(+opd.slice(5,7))):'';
+  return hoved+'<div class="prisrk"><div><div class="tal">'+kr(b95)+'</div><div class="ms">blyfri 95</div></div><div><div class="tal">'+kr(di)+'</div><div class="ms">diesel</div></div></div>'
+    +'<div class="ms">Uno-X '+esc(st.navn)+' · '+String(st.km).replace('.',',')+' km'+(opdT?' · '+opdT:'')
+    +(bil&&bil.st!==st&&b95!==null&&bil.p<b95?'<br>billigere: <b>'+esc(bil.st.navn)+'</b> '+kr(bil.p):'')+'</div></div>';
+}
 function visDag(tving){
   const sek=document.getElementById('s-dag'); if(!sek) return;
   const nu=new Date(), idag=isoDag(), DOGN=864e5;
@@ -3923,6 +4013,7 @@ function visDag(tving){
   const alle=(alleNoter||[]).filter(r=>r.status!=='arkiv'), ikkeK=alle.filter(r=>!erKontakt(r));
   const kort=[];
   kort.push(vejrKort());
+  kort.push(stroemKort()); kort.push(braendstofKort());   /* v59 */
   /* åbne + forfald */
   const aabne=ikkeK.filter(r=>r.status==='aaben'&&!erLink(r)&&!erHoldMeat(r)&&!erOpgave(r)&&!erSaer(r));
   const forf=ikkeK.filter(r=>r.status==='aaben'&&r.deadline&&!erLink(r)&&!erOpgave(r)).map(r=>({r,t:new Date(r.deadline+'T23:59:59').getTime()})).filter(x=>!isNaN(x.t)&&x.t<Date.now()+DOGN);
@@ -3968,6 +4059,8 @@ function visDag(tving){
   const g=document.getElementById('dagGrid'); g.classList.remove('hent');
   g.innerHTML=kort.map((h,i)=>h.replace('<div class="maaler','<div style="--i:'+i+'" class="maaler')).join('');
   hentVejr(tving).then(v=>{ if(v&&aktSide()==='dag'){ const e=document.getElementById('dagVejrKort'); if(e) e.outerHTML=vejrKort().replace('<div class="maaler','<div style="--i:0" class="maaler'); } });
+  hentStroem(tving).then(()=>{ if(aktSide()==='dag'){ const e=document.getElementById('dagStroemKort'); if(e) e.outerHTML=stroemKort().replace('<div class="maaler','<div style="--i:1" class="maaler'); } });
+  hentBraendstof(tving).then(()=>{ if(aktSide()==='dag'){ const e=document.getElementById('dagBraendstofKort'); if(e) e.outerHTML=braendstofKort().replace('<div class="maaler','<div style="--i:2" class="maaler'); } });
   dagBro();
   clearInterval(dagTimer); dagTimer=setInterval(()=>{ if(aktSide()==='dag') visDag(); else clearInterval(dagTimer); },5*60000);
 }
