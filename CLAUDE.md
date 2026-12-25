@@ -1,0 +1,94 @@
+# Paperhead — projektets CLAUDE.md
+
+Thomas Ditzel taler dansk: svar, commit-beskeder, kommentarer og UI-tekster er på dansk.
+Dette repo (TPixel/apps, **offentligt**) er GitHub Pages: alt der pushes til `main` ligger
+på https://tpixel.github.io/apps/ efter ca. 60–80 sekunder. **Push = produktion.**
+
+## Hvad Paperhead er
+
+En personlig notesbog, "alt ud af hovedet": Thomas skriver tanker, opgaver, idéer og lister ind
+ét sted, og bogen sorterer dem på faner, viser dem som håndskrevne sider og kobler sig på resten
+af hans elektroniske verden (kalender, påmindelser, kontakter, events, vejr, priser, egne
+sensorer). Retningen (besluttet 20/12-2026): en **levende "tryllebog"** — sjov og indbydende,
+men først og fremmest overskuelig, enkel og pålidelig. Hver side og måler skal svare på ét
+spørgsmål ved ét blik. Stilen er papir, håndskrift (Caveat), blæk og orange (`--orange:#E8820A`).
+
+Paperhead er tre lag:
+
+| Lag | Hvor | Rolle |
+|---|---|---|
+| **Bogen** | `hoved-bog.html` (én fil, HTML+CSS+JS, ~3.700 linjer) | Hele brugerfladen. Kører i Safari/PWA, Mac-appen og iOS-appen |
+| **Skallerne** | `paperhead-mac/`, `paperhead-ios/`, `paperhead-bro/`, `hovedet-watch/` | Tynde native apps om bogen: Siri/App Intents, widget, native bro til EventKit |
+| **API'et** | `~/lightcrew-api` (Cloudflare Worker + D1, host `https://lightcrew-api.thomas-5c5.workers.dev`) | Gemmer alt; regel- og AI-sortering; opsætning synkes mellem enheder |
+
+Udenfor dette repo, men en del af systemet:
+
+- `~/time-app/hoved-auto/` — Mac mini-automatik via launchd: `hoved-auto.sh` ("kør hoved", hver 2. time, kører Claude CLI), `soeg-events.sh` (06:30, events til Plakaten), `synk-kontakter.sh`. De sender livstegn til API'ets `puls`, som bogen viser under System → Forbindelse og på I dag.
+- `~/.config/hoved/noegle` — adgangsnøglen til API'et (se Sikkerhed).
+- Genvejen "Paperhead" i Apple Genveje (`~/Documents/Genveje/byg-paperhead-genvej.py`) — deling fra andre apps og Siri uden appen.
+- `paperhead-worker/` — lille Cloudflare Worker der proxyer paperhead.app → tpixel.github.io/apps (forside `paperhead-forside.html`, `/bog` = bogen).
+
+Andet i repoet, som ikke er Paperhead: `fryser*.html` (fryseren), `plader.html`/`vinyl.html`,
+`duesseldorf.html`, `hoved.html`/`hoved-dash.html` (gamle Hoved-flader, kører stadig), `rapporter/`
+(HTML-rapporter som "undersøg"-funktionen laver), `wiim-bro/`.
+
+## Sikkerhed — læs før du rører noget
+
+- **Nøglen må aldrig stå i chatten, i output, i en commit eller i en fil der ikke er gitignoreret.** Repoet er offentligt. `Noegle.swift` genereres af byg-scripts og er gitignoreret (`paperhead-mac/.gitignore`, rod-`.gitignore`). Skriv aldrig nøglen ud med `cat`/`echo`; send den med curl sådan:
+  `curl --variable noegle@$HOME/.config/hoved/noegle --expand-header 'Authorization: Bearer {{noegle:trim}}' <url>`
+- Bogen gemmer nøglen i localStorage (`kontaktNoegle`) og viser låseskærm ved 401. Tast den aldrig ind i en side på Thomas' vegne; test i stedet i Mac-appen, hvor den allerede er låst op.
+- Alle `/api/hoved*`, `/api/boglister`, `/api/foelger`, `/api/events`, `/api/kontakter`, `/api/priser`, `/api/stroem` kræver Bearer. `/api/fryser` er bevidst åben.
+
+## Sådan arbejder du i bogen (`hoved-bog.html`)
+
+1. Ret i filen. Tæl `const BOGVERSION='vNN'` én op pr. deploy (vises under System).
+2. Syntakstjek sidste `<script>` med node:
+   `node -e 'const h=require("fs").readFileSync("hoved-bog.html","utf8");const m=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)];new Function(m[m.length-1][1].replace(/^/,"return;"));console.log("ok")'`
+   Test rene funktioner (routing, formatering) i node ved at klippe blokken ud, før du deployer.
+3. Commit **kun de filer du har rørt**: `git commit -o hoved-bog.html -m "Bogen vNN: …"`. Afslut commit-beskeder med `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
+4. `git push origin HEAD`, og vent til Pages har den: løkke med `curl -s https://tpixel.github.io/apps/hoved-bog.html | grep -q "BOGVERSION='vNN'"`.
+5. Se det i Mac-appen: menuen **Vis → Genindlæs bogen** (bundle `dk.ditzel.paperhead`, computer-use `app_menu`). Efter genindlæsning står bogen på det lukkede omslag; fanerne på kanten åbner den. Browser-panelet viser kun låseskærmen (ingen nøgle), men siden kører og kan inspiceres med JS.
+6. iPhone og iPad henter den nye udgave næste gang bogen åbnes (Pages og telefonen cacher ~10 min).
+
+**To sessioner må aldrig redigere `hoved-bog.html` samtidig.** Aftal hvem der har filen; den anden holder sig til Swift, worker eller rapporter.
+
+### Bogens indre (navne du får brug for)
+
+- Sider er `.sektion#s-<id>`; faner på kanten `.fane[data-s=<id>]`; sidetal i `SIDETAL`; `skiftSide(id)`; `aktSide()`; `FANE_FOR` mapper undersider til hovedfane.
+- Noter ligger i `alleNoter` (hentet med `?status=alle&limit=1000`). Filtre `erKontakt/erLink/erHoldMeat/erOpgave/erGave/erBogFilm/erMcLog/erMcNyt/erEvent/erTrack/erVedl/erIde/erRapport/erProjekt`; `erSaer` = egne sider der holdes ude af de almindelige lister; `noteFane(r)` og `FANE_NAVN` afgør hvor en note hører hjemme (bruges også af Register).
+- `visLister()` tegner alle lister efter hver hentning; `fyld(id,rows,tom)`; `noteHtml(r)`; ✓ på en linje = `fjernNote` (aaben→udfoert→arkiv, aldrig delete).
+- Skriv-sidens auto-routing: `RUTE_REGLER` (første træffer vinder), `RUTE_ALIAS` (#tag tvinger), `RUTE_TAG`, `RUTE_UNDERTAG`, `ruteTekst()`, `gemRutet()`; egne sider gemmes `sorter:false` + PATCH `behandlet:1`. Skrivelinjer på siderne bruger `nyLinje(input,tag,note,efter)`.
+- Lister: `opgLister`/`hmLister` fra `/api/boglister` (type `opgaver`/`husmoede`), `aktivOpgListe`/`aktivHmListe`, lister slettes aldrig.
+- Egne faner (fritekst, fanetræ med træk-og-slip): `egneFaner.liste`, `egenSider`, `egenVisSide`, udtræk `traekUd` (springer markørlinjen over, kører ved blur), `indstil.fanetrae/fanenavne/fanerskjult`, `anvendFaner()`.
+- Tandhjul øverst til venstre på alle sider: `visTandlap()`, sidens punkter i `lapSidensPunkter(akt)`, hjælp = sidens `.noegle`/`.hjaelp`. Dialoger: `spoerg/bekraeft/besked` (papirlap) — **aldrig** `alert/prompt/confirm`.
+- Indstillinger: `INDSTILLINGER`, `indstilVal(n)`, `gemIndstil()`; "hjaelp" fra skjuler `.dato:not(#dato):not(#dagDato)`, `.noegle`, `.tom`. Opsætning (forside, indstillinger, egne faner, fotos) synkes via `/api/hoved/opsaet`.
+- Forbindelse/puls: `forbStatus()`, `PULS_KRAV`, System-fanen pulserer rødt ved udeblivelse.
+- I dag (side 2): `visDag()` med målere (`ring()`, `vejrKort()`, `dagslysSvg()`), vejr fra Open-Meteo (Tisvilde 56.05/12.07, cache 30 min i `bogVejr`), strøm fra elprisenligenu.dk (DK2), brændstof via `/api/priser`; `dagBro()` fylder kalender/påmindelser når broen findes.
+- Native bro: `window.paperhead.native(kald, arg)` → Promise, findes **kun** i apperne (feature-detektér). Kald og svar står i `paperhead-ios/LÆSMIG.md` → "Native bro": `bro.info`, `kalender.naeste {dage}`, `paamindelser.aabne {liste?}`, `paamindelser.fuldfoer {id}`, `paamindelser.ny {titel,…}`. Datoer er ISO-8601 UTC. Fejl afvises med dansk `.message` og `.kode` (`adgang` = mangler tilladelse → én stille linje, aldrig en fejlboks).
+
+## Skallerne
+
+- **Mac:** `paperhead-mac/byg.sh` (ren `swiftc`, ingen Xcode), `./byg.sh installer` lægger den i /Programmer. Gennemsigtigt vindue, bogen svæver. Test mod en lokal bog: `open -n Paperhead.app --args -bog http://localhost:8765/hoved-bog.html`; selvtest af broen: `-brotest <kald> [-broarg '{…}']`. Ad hoc-signeret → macOS kan spørge om kalender/påmindelser igen efter hver ombygning; TCC-dialogen kan kun Thomas klikke.
+- **iOS/iPad:** `paperhead-ios/byg.sh` (simulator "iPhone 17 Pro"), `./byg.sh iphone`, `./byg.sh ur`. Xcode-projekt `paperhead-ios/xcode/Paperhead.xcodeproj`, bundle `dk.ditzel.paperhead`, gratis team FVABDQ8JK6 → **profiler udløber efter 7 dage**. Siri/App Intents i `PaperheadIntents.swift`, widget i `PaperheadWidget.swift`. Læs `paperhead-ios/LÆSMIG.md` først.
+- **Broen:** `paperhead-bro/PaperheadBro.swift` deles af begge skaller (EventKit). Nye native kilder lægges her som nye kald, ikke som særkode i én skal.
+- **Ur:** `hovedet-watch/` kører kun i simulator; det fysiske ur er parkeret (se hukommelsen).
+
+## API'et (`~/lightcrew-api/src/index.js`)
+
+Ruter: `/api/hoved` (GET/POST), `/api/hoved/<id>` (POST = patch, fx `{status:'arkiv'}`), `/api/hoved/opsaet`, `/api/hoved/morgen`, `/api/hoved/config`, `/api/hoved/sorter`, `/api/hoved/vedligehold/koer`, `/api/boglister`, `/api/foelger`, `/api/events`, `/api/kontakter`, `/api/priser`, `/api/stroem`, `/api/fryser*`, plus Time App-ruter (`/api/ugeseddel`, `/api/bilag`, …).
+Deploy: `npx wrangler deploy` kræver Node 22 (`export PATH="$HOME/.nvm/versions/node/v22.22.3/bin:$PATH"`) og **køres af Thomas selv** (auto-mode blokerer den). Lokal test: launch-konfigurationen "Lightcrew API (wrangler dev, lokal)", port 8799.
+Brug aldrig Energi Data Service fra bogen eller workeren (svarer tomt/fejler fra begge). Elprisen lige nu virker med CORS.
+
+## Værktøj og faldgruber på Mac'en
+
+- `python3` i PATH er en tom binær: brug `/usr/bin/python3 -I`.
+- Headless "kør hoved" (launchd) kan ikke skrive filer eller køre git/gh; levér via API'et.
+- GitHub Pages' fil-visning i editorens browserpanel kører ingen JS; brug den rigtige URL eller Mac-appen.
+- Sensorerne på hjemmenettet (ESP32, `http://192.168.1.40/status`) kan ikke hentes fra en https-side; de skal ind via et puls-kald fra Mac'en til API'et.
+
+## Dokumenter og status
+
+- `PAPERHEAD-LAYOUT.md` — layout- og UX-gennemgang (20/12-2026). Fund 1–3, 5–8 er rettet i v55–v58; åbent: fund 4 (trykflader og klippede faner på iPhone-bredde), Caveat fra Google Fonts, hårdkodede skriftstørrelser.
+- `PAPERHEAD-APP-STORE.md` — funktionskort og hvad App Store kræver: bogen bundtet i appen (ikke hentet fra Pages), multi-bruger og login, AI i workeren, betalt udviklerkonto. Mac-automatikken kan ikke sælges med.
+- Idé-kataloget er GitHub-issues i TPixel/apps og den egne fane "Noter til Paperhead" i bogen (læs den via `/api/hoved/opsaet` → `faner.liste`).
+- Arbejdet er delt i spor der kan køre parallelt, fordi de rører hver deres filer: **bogen** (`hoved-bog.html`), **skallerne** (Swift/Xcode), **API'et** (`~/lightcrew-api`), **design** (rapporter). Én session pr. spor, aldrig to på samme fil.
