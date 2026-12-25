@@ -109,6 +109,7 @@ body{
 .fane[data-s="events"]{--rot:-1.2deg;font-size:10px;  background:#f5a97f}
 .fane[data-s="gaver"]{--rot:1.3deg; font-size:10px;   background:#e07a7a}
 .fane[data-s="boeger"]{--rot:-1.5deg;font-size:9.5px; background:#e6b8a2}
+.fane[data-s="print3d"]{--rot:1.6deg;font-size:9.5px; background:#b9c7e0}
 .fane[data-s="mc"]{--rot:-1.7deg;   font-size:9.5px;  background:#9fb4c7}
 .fane[data-s="tracking"]{--rot:1.3deg;font-size:9.5px;background:#a8d8a0}
 .fane[data-s="vedligehold"]{--rot:-1.4deg;font-size:9px;background:#b7c98a}
@@ -617,6 +618,33 @@ a.bfsoeg .ik{width:14px;height:14px}
 .vaneprik{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--svag);margin-right:8px}
 .vaneprik .firk{flex:0 0 11px;width:11px;height:11px;border-width:1.5px}
 .vaneprik .firk.fuld{background:#2a2a30}
+/* v62 3D Print: firkantede sedler i fire tilstande (ny → undersøger → vælg → klar) */
+.sd3grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px 14px;margin:6px 0 14px}
+.sd3{background:#fdf6e3;border:1px solid #00000018;border-radius:3px;padding:11px 13px 10px;min-height:150px;display:flex;flex-direction:column;gap:6px;
+  box-shadow:1px 2px 6px #0000000f;transform:rotate(-.5deg);font-size:13px;color:#43433f;position:relative}
+.sd3:nth-child(2n){transform:rotate(.45deg)} .sd3:nth-child(3n){transform:rotate(-.25deg)}
+.sd3 .st{font-size:11px;color:var(--orange);letter-spacing:.03em;display:flex;align-items:center;gap:6px}
+.sd3 .st .fjern{margin-left:auto;cursor:pointer;color:var(--svag);font-size:14px}
+.sd3 .t{font-family:'Caveat',cursive;font-size:21px;line-height:1.12;color:var(--blaek)}
+.sd3 .p{font-size:12px;line-height:1.4;color:#5a5648}
+.sd3 .fund{display:flex;gap:8px;align-items:center;border:1px solid #00000014;border-radius:4px;padding:5px 7px;background:#fffdf7;cursor:pointer;text-align:left}
+.sd3 .fund img{width:46px;height:46px;object-fit:cover;border-radius:3px;background:#eee;flex:0 0 46px}
+.sd3 .fund .ft{font-size:12.5px;line-height:1.25;min-width:0}
+.sd3 .fund .fk{font-size:10.5px;color:var(--svag)}
+.sd3 .fund .v{margin-left:auto;color:var(--orange);font-size:11px;white-space:nowrap}
+.sd3 .fund.valgt{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.sd3 .fund a{color:#2563c4;font-size:11px;margin-left:6px}
+.sd3 .prev{width:100%;max-height:200px;object-fit:cover;border-radius:4px;border:1px solid #00000014;background:#fff;display:block}
+.sd3 .filer{font-size:12px} .sd3 .filer a{color:#2563c4;margin-right:10px;white-space:nowrap}
+.sd3 .m{font-size:11.5px;color:var(--svag);margin-top:auto;line-height:1.4}
+.sd3 .aendr{display:flex;gap:6px;align-items:center;margin-top:4px}
+.sd3 .aendr input{flex:1;min-width:0;font:inherit;font-size:12.5px;background:transparent;border:0;border-bottom:1px dashed #0003;padding:3px 0;color:var(--blaek)}
+.sd3 .knap{font-size:11.5px;border:1px solid var(--orange);color:var(--orange);border-radius:4px;padding:2px 9px;background:transparent;cursor:pointer;font-family:inherit}
+.sd3 .knap:disabled{opacity:.4}
+.sd3 .blaek{display:inline-flex;gap:4px;margin-left:4px} .sd3 .blaek i{width:6px;height:6px;border-radius:50%;background:var(--orange);animation:pulsslag 1.2s ease-in-out infinite}
+.sd3 .blaek i:nth-child(2){animation-delay:.2s} .sd3 .blaek i:nth-child(3){animation-delay:.4s}
+.sd3.printet{opacity:.6} .sd3.printet .t{text-decoration:line-through}
+.sd3 .fejl{color:#a32d2d;font-size:12px}
 .pulsrk{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--svag);flex-wrap:wrap}
 .pulsrk .prik{width:11px;height:11px;border-radius:50%;background:#bbb;display:inline-block;margin-right:4px;vertical-align:-1px}
 .pulsrk .ok .prik{background:#2aa35a;animation:pulsslag 2.4s ease-in-out infinite}
@@ -729,6 +757,7 @@ body.pr-patina .patina{display:block}
 <symbol id="ik-gnist" viewBox="0 0 24 24"><path d="M12 3.6c.6 3.7 2.7 5.8 6.4 6.4-3.7.6-5.8 2.7-6.4 6.4-.6-3.7-2.7-5.8-6.4-6.4 3.7-.6 5.8-2.7 6.4-6.4z"/><path d="M18.6 16.4v3.4 M16.9 18.1h3.4"/></symbol>
 <symbol id="ik-bog" viewBox="0 0 24 24"><path d="M12 6.4c-1.8-1.3-4.3-2-7.4-2v13.2c3.1 0 5.6.7 7.4 2 1.8-1.3 4.3-2 7.4-2V4.4c-3.1 0-5.6.7-7.4 2z"/><path d="M12 6.4v13.2"/></symbol>
 <symbol id="ik-familie" viewBox="0 0 24 24"><circle cx="8.8" cy="7.2" r="3"/><path d="M3.6 19.6c.4-3.7 2.5-5.9 5.2-5.9 2.1 0 3.8 1.3 4.6 3.4"/><circle cx="16.8" cy="10.6" r="2.3"/><path d="M14.1 19.4c.4-2.7 1.5-4.3 2.9-4.3 1.5 0 2.7 1.6 3.1 4.3"/></symbol>
+<symbol id="ik-kube" viewBox="0 0 24 24"><path d="M12 3.2l7.6 4.3v9L12 20.8l-7.6-4.3v-9z"/><path d="M4.6 7.6L12 11.9l7.4-4.3 M12 11.9v8.6"/></symbol>
 <symbol id="ik-film" viewBox="0 0 24 24"><rect x="4.4" y="9.6" width="15.2" height="9.6" rx="1"/><path d="M4.6 9.4L6 5.2l14 1-1.2 3.4"/><path d="M9.5 5.5L8.3 9.2 M14 5.8l-1.2 3.6 M18.4 6.1l-1.2 3.3"/></symbol>
 <symbol id="ik-mc" viewBox="0 0 24 24"><circle cx="6.1" cy="16.4" r="3.2"/><circle cx="17.9" cy="16.4" r="3.2"/><path d="M6.1 16.4l2.9-5.9h4.4l2.8 5.9"/><path d="M9 10.5L7.4 7.9h-2 M13.4 10.5l2.4-2.6 2.1 1"/></symbol>
 <symbol id="ik-gave" viewBox="0 0 24 24"><path d="M5 11.4h14v8.1H5z"/><path d="M3.9 7.8h16.2v3.6H3.9z"/><path d="M12 7.8v11.7"/><path d="M12 7.5c-2 .2-4.3-.4-4.1-2.1C8.1 3.8 11 4.1 12 7.5zm0 0c2 .2 4.3-.4 4.1-2.1-.2-1.6-3.1-1.3-4.1 2.1z"/></symbol>
@@ -826,7 +855,7 @@ body.pr-patina .patina{display:block}
         <div class="idag" id="idag"></div>
         <textarea id="tekst" placeholder="Skriv eller indtal en tanke…" rows="4"></textarea>
         <div class="chips" id="chips"></div>
-        <div class="noegle" style="margin:-6px 0 12px">noten lander selv på den rigtige fane · tving med fx #mc, #idé, #gave, #bog, #film, #opgave, #kontakt, #link eller #track forrest</div>
+        <div class="noegle" style="margin:-6px 0 12px">noten lander selv på den rigtige fane · tving med fx #mc, #idé, #gave, #bog, #film, #3dprint, #opgave, #kontakt, #link eller #track forrest</div>
         <div class="knapper">
           <button class="gem" id="gem">Gem i hovedet</button>
           <button class="mik" id="mik" title="Indtal"><svg class="ik"><use href="#ik-mik"/></svg></button>
@@ -999,6 +1028,18 @@ body.pr-patina .patina{display:block}
           <input id="filmInput" placeholder="film eller serie" enterkeyhint="done" autocomplete="off">
         </div>
         <div class="noegle">skriv »bog«, »roman«, »læs«, »film« eller »serie« på Skriv, så lander den her selv · tving med #bog eller #film forrest · ✓ én gang = læst/set (streget ud), ✓ igen = væk fra listen</div>
+      </div>
+
+      <!-- 🧊 3D PRINT -->
+      <div class="sektion" id="s-print3d">
+        <h1 class="rubrik">3D Print</h1>
+        <div class="dato">skriv hvad du vil have printet · sedlen undersøger, finder modeller og bygger filen</div>
+        <div id="l-print3d" class="sd3grid hent">Henter…</div>
+        <div class="skrivlinje">
+          <span class="firk"></span>
+          <input id="print3dInput" placeholder="fx bordholder til RP2040 macropad" enterkeyhint="done" autocomplete="off">
+        </div>
+        <div class="noegle">skriv »3D«, »STL«, »3MF« eller »print« på Skriv, så lander den her selv · tving med #3dprint forrest · agenten på Mac mini'en kigger hvert 10. minut: den undersøger præmissen, finder modeller på MakerWorld og Printables og lægger dem på sedlen · tryk på et fund (eller »Min egen«), skriv evt. ændringer, og tryk Byg · filen (3MF/STL) og printnoter til Bambu Studio lander på sedlen · ✓ = printet, ✓ igen = væk</div>
       </div>
 
       <!-- 🏍 MOTORCYKEL -->
@@ -1180,6 +1221,7 @@ body.pr-patina .patina{display:block}
     <button class="fane" data-s="events"><span class="em"><svg class="ik"><use href="#ik-maske"/></svg></span>Events</button>
     <button class="fane" data-s="gaver"><span class="em"><svg class="ik"><use href="#ik-gave"/></svg></span>Gaver</button>
     <button class="fane" data-s="boeger"><span class="em"><svg class="ik"><use href="#ik-film"/></svg></span>Bøger &amp; film</button>
+    <button class="fane" data-s="print3d"><span class="em"><svg class="ik"><use href="#ik-kube"/></svg></span>3D Print</button>
     <button class="fane" data-s="mc"><span class="em"><svg class="ik"><use href="#ik-mc"/></svg></span>MC</button>
     <button class="fane" data-s="tracking"><span class="em"><svg class="ik"><use href="#ik-track"/></svg></span>Tracking</button>
     <button class="fane" data-s="vedligehold"><span class="em"><svg class="ik"><use href="#ik-noegle"/></svg></span>Vedligehold</button>
@@ -1193,7 +1235,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v61';
+const BOGVERSION='v62';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -1298,7 +1340,7 @@ setInterval(()=>{ opsaetSidstHentet=0; hentOpsaet(); },300000);
 const ikon=n=>'<svg class="ik" aria-hidden="true"><use href="#ik-'+n+'"/></svg>';
 const FUNK={send:'send',slaaop:'lup',koeb:'kurv',undersoeg:'kolbe',projekt:'hammer'};
 const TAGS=['#nu','#morgen','#indkøb','#slåop','#idé','#kontakt','#projekt','#kalender','#husmøde','#tvl','#master','#engang'];
-const SIDETAL={skriv:1,tags:1,datoer:1,dag:2,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19,vedligehold:20,register:21,boeger:22};
+const SIDETAL={skriv:1,tags:1,datoer:1,dag:2,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19,vedligehold:20,register:21,boeger:22,print3d:23};
 
 /* ---------- personligt præg: gemmes pr. bruger/enhed i bogIndstil ---------- */
 const INDSTILLINGER=[
@@ -1386,12 +1428,13 @@ const erGave=r=>/#gave2026\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erBog=r=>/#bog\b/i.test((r.tags||'')+' '+(r.tekst||''));                 /* v52 */
 const erFilm=r=>/#(film|serie)\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erBogFilm=r=>erBog(r)||erFilm(r);
+const erPrint3d=r=>/#3dprint(?![\p{L}\p{N}])/iu.test((r.tags||'')+' '+(r.tekst||''));   /* v62 */
 const erMcLog=r=>/#mclog\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erMcNyt=r=>/#mcnyt\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erEvent=r=>/#event\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erTrack=r=>/#track\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erVedl=r=>/(?:^|\s)vedl:[\w-]+/.test(r.tekst||'')||/#vedligehold\b/i.test((r.tags||'')+' '+(r.tekst||''));
-const erSaer=r=>erGave(r)||erBogFilm(r)||erMcLog(r)||erMcNyt(r)||erEvent(r)||erTrack(r)||erVedl(r); /* egne sider — holdes ude af de alm. lister */
+const erSaer=r=>erGave(r)||erBogFilm(r)||erPrint3d(r)||erMcLog(r)||erMcNyt(r)||erEvent(r)||erTrack(r)||erVedl(r); /* egne sider — holdes ude af de alm. lister */
 /* Projekt/Rapport: pipelinens felter + routing-tags (#projekt / #slåop) så noten lander på fanen med det samme */
 const erProjekt=r=>r.funktion==='projekt'||r.kode===1||/#projekt\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erRapport=r=>!!r.rapport||(r.status!=='udfoert'&&/#sl[åa]a?op(?![\p{L}\p{N}])/iu.test((r.tags||'')+' '+(r.tekst||'')));
@@ -1986,7 +2029,7 @@ function visLister(){
   fyld('l-links', ikkeK.filter(r=>erLink(r)&&!erHoldMeat(r)&&!erOpgave(r)), 'Ingen links endnu — del fra Safari med Hoved-genvejen');
   visHoldMeatListe(ikkeK);
   visOpgaver();
-  visGaver(); visBoeger(); visMcNyt(); visMcVaerk();
+  visGaver(); visBoeger(); visPrint3d(); visMcNyt(); visMcVaerk();
   const nu=Date.now(), DOGN=24*3600*1000;
   const opr=r=>{const d=new Date(String(r.oprettet||'').replace(' ','T')+'Z');return isNaN(d)?0:d.getTime()};
   fyld('l-nye', ikkeK.filter(r=>nu-opr(r)<DOGN&&!erOpgave(r)&&!erSaer(r)), 'Intet nyt siden i går');
@@ -2015,7 +2058,7 @@ function visLister(){
   else if(bh) bh.remove();
 }
 /* ---------- 📖 REGISTER: alt i bogen fra A til Å (uden adressebogen og tracking) ---------- */
-const FANE_NAVN={aabne:'Åbne',ideer:'Idé',rapporter:'Rapport',projekter:'Projekt',links:'Link',holdmeat:'Hold Meat',opgaver:'Opgaver',events:'Events',gaver:'Gaver',boeger:'Bøger & film',mcvaerk:'MC',mcnyt:'MC',faerdige:'Færdig',tracking:'Tracking',vedligehold:'Vedligehold',adresser:'Adresse'};
+const FANE_NAVN={aabne:'Åbne',ideer:'Idé',rapporter:'Rapport',projekter:'Projekt',links:'Link',holdmeat:'Hold Meat',opgaver:'Opgaver',events:'Events',gaver:'Gaver',boeger:'Bøger & film',print3d:'3D Print',mcvaerk:'MC',mcnyt:'MC',faerdige:'Færdig',tracking:'Tracking',vedligehold:'Vedligehold',adresser:'Adresse'};
 /* hvilken side en note hører hjemme på — samme rækkefølge som visLister fordeler dem */
 function noteFane(r){
   if(erKontakt(r)) return 'adresser';
@@ -2023,6 +2066,7 @@ function noteFane(r){
   if(erOpgave(r)) return 'opgaver';
   if(erGave(r)) return 'gaver';
   if(erBogFilm(r)) return 'boeger';
+  if(erPrint3d(r)) return 'print3d';
   if(erMcLog(r)) return 'mcvaerk';
   if(erMcNyt(r)) return 'mcnyt';
   if(erEvent(r)) return 'events';
@@ -2637,6 +2681,109 @@ document.getElementById('bogInput').addEventListener('keydown',e=>{
 document.getElementById('filmInput').addEventListener('keydown',e=>{
   if(e.key==='Enter') nyLinje(e.target,'#film','Film & serier',visBoeger);
 });
+/* v62 3D Print: én firkantet seddel pr. #3dprint-note. Tilstanden står i r.handling ('3d:ny' → '3d:soeger' → '3d:vaelg' → '3d:byg' → '3d:bygger' → '3d:klar' | '3d:fejl'),
+   agentens fund og filer som JSON i r.resultat. Agenten er ~/time-app/hoved-auto/print3d.sh på Mac mini'en. */
+const P3_TRIN={'3d:ny':'ny','3d:soeger':'undersøger','3d:vaelg':'vælg','3d:byg':'bygger','3d:bygger':'bygger','3d:klar':'klar','3d:fejl':'stoppet'};
+function p3Data(r){ try{ const d=JSON.parse(r.resultat||''); return d&&typeof d==='object'?d:{}; }catch(e){ return {}; } }
+function p3Trin(r){ return /^3d:/.test(r.handling||'')?r.handling:'3d:ny'; }
+function p3Titel(r){ return (r.titel||r.tekst||'').replace(/#\S+/g,'').replace(/\s{2,}/g,' ').trim(); }
+function p3FundHtml(f,i,valgt){
+  const img=f.billede?'<img src="'+esc(f.billede)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<span class="em">'+ikon(i==='egen'?'blyant':'kube')+'</span>';
+  return '<div class="fund'+(valgt?' valgt':'')+'" data-n="'+i+'">'+img+'<div class="ft">'+esc(f.titel||'')+(f.url?'<a href="'+esc(f.url)+'" target="_blank" rel="noopener">↗</a>':'')
+    +'<div class="fk">'+esc(f.kilde||(i==='egen'?'Claude tegner den':''))+(f.note?' · '+esc(f.note):'')+'</div></div><span class="v">'+(valgt?'valgt':'vælg')+'</span></div>';
+}
+function p3Html(r){
+  const d=p3Data(r), trin=p3Trin(r), titel=p3Titel(r);
+  let krop='';
+  const fund=Array.isArray(d.fund)?d.fund:[];
+  const harValg=d.valg!==undefined&&d.valg!==null;
+  const valgtFund=harValg?(d.valg==='egen'?d.egen:fund[d.valg]):null;
+  const aendr=(knap)=>'<div class="aendr"><input placeholder="ændringer (valgfrit)" value="" enterkeyhint="done"><button class="knap" data-g="byg">'+knap+'</button></div>';
+  if(trin==='3d:ny') krop='<div class="m">venter på agenten · den kigger inden 10 min</div>';
+  else if(trin==='3d:soeger') krop='<div class="p">undersøger præmissen og leder efter modeller<span class="blaek"><i></i><i></i><i></i></span></div><div class="m">MakerWorld · Printables · Thingiverse</div>';
+  else if(trin==='3d:vaelg'){
+    if(d.praemis) krop+='<div class="p">'+esc(d.praemis)+'</div>';
+    krop+=fund.map((f,i)=>p3FundHtml(f,i,harValg&&d.valg===i)).join('');
+    if(d.egen) krop+=p3FundHtml(Object.assign({titel:'Min egen'},d.egen),'egen',harValg&&d.valg==='egen');
+    if(!fund.length&&!d.egen) krop+='<div class="p">fandt ingen modeller — skriv ændringer og tryk Byg, så tegner Claude den</div>';
+    krop+=harValg?aendr('Byg'):'<div class="m">tryk på et fund — eller skriv hvad der skal ændres og tryk Byg</div>'+aendr('Byg');
+  }
+  else if(trin==='3d:byg'||trin==='3d:bygger'){
+    if(valgtFund) krop+=p3FundHtml(Object.assign({titel:'Min egen'},valgtFund),d.valg,true);
+    if(d.aendringer) krop+='<div class="p">ændringer: '+esc(d.aendringer)+'</div>';
+    krop+='<div class="p">'+(trin==='3d:byg'?'sendt til agenten':'tegner og renderer')+'<span class="blaek"><i></i><i></i><i></i></span></div>';
+  }
+  else if(trin==='3d:klar'){
+    const fl=d.filer||{};
+    if(fl.png) krop+='<a href="'+esc(fl['3mf']||fl.stl||fl.png)+'" target="_blank"><img class="prev" src="'+esc(fl.png)+'" alt=""></a>';
+    else if(valgtFund) krop+=p3FundHtml(Object.assign({titel:'Min egen'},valgtFund),d.valg,true);
+    const links=[['3mf','3MF'],['stl','STL'],['scad','SCAD'],['step','STEP']].filter(x=>fl[x[0]]).map(x=>'<a href="'+esc(fl[x[0]])+'" target="_blank" rel="noopener" download>'+x[1]+'</a>').join('');
+    if(links) krop+='<div class="filer">'+ikon('dok')+' '+links+'</div>';
+    if(d.beskrivelse) krop+='<div class="p">'+esc(d.beskrivelse)+'</div>';
+    const pr=d.print||{};
+    const pt=[pr.materiale,pr.lag?pr.lag+' lag':'',pr.support?'support: '+pr.support:'',pr.orientering?'læg: '+pr.orientering:'',pr.tid?'ca. '+pr.tid:'',pr.note].filter(Boolean).join(' · ');
+    if(pt) krop+='<div class="m">'+esc(pt)+'</div>';
+    krop+=aendr('Byg igen');
+  }
+  else if(trin==='3d:fejl') krop+='<div class="fejl">'+esc(d.fejl||'agenten stoppede')+'</div><div class="aendr"><input placeholder="ændringer (valgfrit)" value=""><button class="knap" data-g="igen">Prøv igen</button></div>';
+  return '<div class="sd3'+(r.status==='udfoert'?' printet':'')+'" data-id="'+r.id+'"><div class="st">'+ikon('kube')+(r.status==='udfoert'?'printet':P3_TRIN[trin]||'')+(d.version>1?' · v'+d.version:'')
+    +'<span class="fjern" title="'+(r.status==='udfoert'?'Væk fra siden':'Printet')+'">✓</span></div><div class="t">'+esc(titel)+'</div>'+krop+'</div>';
+}
+function visPrint3d(){
+  const el=document.getElementById('l-print3d'); if(!el) return; el.classList.remove('hent');
+  const rows=(alleNoter||[]).filter(r=>erPrint3d(r)&&r.status!=='arkiv');
+  rows.sort((a,b)=>(a.status==='udfoert')-(b.status==='udfoert')||b.id-a.id);
+  el.innerHTML=rows.map(p3Html).join('')||'<div class="tom" style="grid-column:1/-1">Ingen sedler endnu — skriv nedenunder hvad du vil have printet</div>';
+}
+async function p3Patch(id,felter){
+  const r=(alleNoter||[]).find(x=>String(x.id)===String(id)); if(!r) return;
+  try{
+    const rs=await fetch(API+'/api/hoved/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(felter)});
+    if(!rs.ok) throw new Error(rs.status);
+    Object.assign(r,felter);
+  }catch(e){ besked('Kunne ikke gemme på sedlen — prøv igen'); }
+  visPrint3d();
+}
+document.getElementById('l-print3d').addEventListener('click',e=>{
+  const sd=e.target.closest('.sd3'); if(!sd) return; const id=sd.dataset.id;
+  const r=(alleNoter||[]).find(x=>String(x.id)===String(id)); if(!r) return;
+  if(e.target.closest('a')||e.target.closest('input')) return;
+  if(e.target.closest('.fjern')){ e.stopPropagation(); p3Patch(id,{status:r.status==='udfoert'?'arkiv':'udfoert'}); return; }
+  const d=p3Data(r), trin=p3Trin(r);
+  const f=e.target.closest('.fund');
+  if(f&&trin==='3d:vaelg'){ const n=f.dataset.n==='egen'?'egen':parseInt(f.dataset.n,10); d.valg=(d.valg===n)?null:n; p3Patch(id,{resultat:JSON.stringify(d)}); return; }
+  const k=e.target.closest('.knap'); if(!k) return;
+  const inp=sd.querySelector('.aendr input'), txt=inp?inp.value.trim():'';
+  if(k.dataset.g==='byg'){
+    if(d.valg===undefined||d.valg===null){ if(!txt&&!d.egen){ besked('Vælg et fund eller skriv hvad Claude skal tegne'); return; } if(d.valg==null) d.valg='egen'; }
+    if(txt) d.aendringer=(d.aendringer?d.aendringer+'\n':'')+txt;
+    d.version=(d.version||0)+1;
+    k.disabled=true; p3Patch(id,{handling:'3d:byg',resultat:JSON.stringify(d)});
+  }
+  else if(k.dataset.g==='igen'){
+    if(txt) d.aendringer=(d.aendringer?d.aendringer+'\n':'')+txt;
+    const har=d.valg!==undefined&&d.valg!==null;
+    k.disabled=true; p3Patch(id,{handling:har?'3d:byg':'3d:ny',resultat:JSON.stringify(d)});
+  }
+});
+document.getElementById('l-print3d').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!e.target.matches('.aendr input')) return;
+  const k=e.target.parentElement.querySelector('.knap'); if(k) k.click();
+});
+async function nyPrint3d(inp){
+  const t=inp.value.trim(); if(!t) return;
+  inp.value=''; inp.disabled=true;
+  try{
+    const rs=await fetch(API+'/api/hoved',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tekst:t+' #3dprint',kilde:'bog',sorter:false})});
+    const d=await rs.json(); const id=d.id||(d.entry&&d.entry.id);
+    const ret={behandlet:1,titel:t.slice(0,60),handling:'3d:ny',resultat:''};
+    await fetch(API+'/api/hoved/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ret)});
+    if(d.entry){ Object.assign(d.entry,ret); (alleNoter||(alleNoter=[])).unshift(d.entry); }
+    visPrint3d();
+  }catch(err){ besked('Kunne ikke gemme — prøv igen'); }
+  inp.disabled=false; inp.focus();
+}
+document.getElementById('print3dInput').addEventListener('keydown',e=>{ if(e.key==='Enter') nyPrint3d(e.target); });
 function visMcNyt(){
   const el=document.getElementById('l-mcnyt'); el.classList.remove('hent');
   const rows=(alleNoter||[]).filter(r=>erMcNyt(r)&&r.status!=='arkiv'); rows.sort((a,b)=>a.id-b.id);
@@ -2863,10 +3010,10 @@ kladdeEl.addEventListener('input',()=>{ try{localStorage.setItem('bogKladde',kla
    routeInput(text) er ren (ingen DOM) og returnerer fanens id (data-s på kanten).
    Rækkefølgen af RUTE_REGLER er prioriteten: første træffer vinder, ellers 'aabne' (indbakken).
    Et #tag forrest (eller hvor som helst i teksten) der står i RUTE_ALIAS tvinger fanen: "#mc vinterdæk". */
-const RUTE_FANER={mc:'MC',opgaver:'Opgaver',rapporter:'Rapport',ideer:'Idé',gaver:'Gaver',boeger:'Bøger & film',events:'Events',
+const RUTE_FANER={mc:'MC',opgaver:'Opgaver',rapporter:'Rapport',ideer:'Idé',gaver:'Gaver',boeger:'Bøger & film',print3d:'3D Print',events:'Events',
   adresser:'Adresse',links:'Link',projekter:'Projekt',aabne:'Åbne',holdmeat:'Hold Meat',tracking:'Tracking'};
 /* tagget der får fanens filter til at fange noten */
-const RUTE_TAG={mc:'#mcnyt',opgaver:'#opgave',rapporter:'#slåop',ideer:'#idé',gaver:'#gave2026',boeger:'#bog',events:'#event',
+const RUTE_TAG={mc:'#mcnyt',opgaver:'#opgave',rapporter:'#slåop',ideer:'#idé',gaver:'#gave2026',boeger:'#bog',print3d:'#3dprint',events:'#event',
   adresser:'#kontakt',links:'#link',projekter:'#projekt',aabne:'',holdmeat:'#husmøde',tracking:'#track'};
 const RUTE_ALIAS={
   track:'tracking',tracking:'tracking',vane:'tracking',
@@ -2876,6 +3023,7 @@ const RUTE_ALIAS={
   ideer:'ideer',idéer:'ideer',ide:'ideer',idé:'ideer',
   gaver:'gaver',gave:'gaver',gave2026:'gaver',
   bog:'boeger',bøger:'boeger',boeger:'boeger',film:'boeger',serie:'boeger',serier:'boeger',
+  '3dprint':'print3d','3d':'print3d',print3d:'print3d',stl:'print3d','3mf':'print3d',
   events:'events',event:'events',
   adresser:'adresser',adresse:'adresser',kontakt:'adresser',
   links:'links',link:'links',
@@ -2897,7 +3045,12 @@ const RE_NAVN=/(?<![\p{L}\p{N}#@])\p{Lu}\p{Ll}{2,}/gu;   /* et stort begyndelses
 /* v52: bog- og film-ord. Bog-ord vinder over film-ord når begge står der ("bogen bag filmen") */
 const RE_BOGORD=ord('bog(?:en)?','bøger(?:ne)?','lydbog(?:en)?','e-?bog(?:en)?','roman(?:en|er|erne)?','novelle(?:n|r|rne)?','læs(?:e|er)?','forfatter(?:en|e)?','digtsamling(?:en)?');
 const RE_FILMORD=ord('film(?:en|s|ene)?','serie(?:n|r|rne)?','dokumentar(?:en|er)?','netflix','hbo','viaplay','disney\\+?','prime video','biograf(?:en)?','bio','sæson(?:en|er)?','afsnit(?:tet|tene)?','streame?(?:r)?');
+/* v62: 3D-print-ord. »print« alene er også labels — kræver 3d/stl/3mf/filament eller et print-ord + »holder«/»model« */
+const RE_3DORD=ord('3 ?d(?:-?print(?:et|er|e|es)?|-?model(?:len|ler)?|-?fil(?:en|er)?)?','stl','3mf','openscad','makerworld','printables','thingiverse','filament(?:et)?','bambu','3d-?printer(?:en)?');
+const RE_PRINTORD=ord('print(?:e|es|et|er)?','printer(?:en)?');
+const RE_PRINTEMNE=ord('holder(?:en|e)?','beslag(?:et)?','stand(?:en)?','kasse(?:n)?','æske(?:n)?','knop(?:pen|per)?','knap(?:pen|per)?','adapter(?:en)?','låg(?:et)?','bakke(?:n)?','model(?:len)?','klips(?:en)?','krog(?:en)?');
 const RUTE_REGLER=[
+  ['print3d',t=>RE_3DORD.test(t)||(RE_PRINTORD.test(t)&&RE_PRINTEMNE.test(t))],
   ['mc',t=>ord('t ?700','motorcykel(?:en|er|erne)?','mc','(?:vinter|sommer|regn)?dæk(?:ket|kene|s)?','kæde(?:n|r)?',
       'olie(?:n|skift)?','hjelm(?:en|e)?','tur(?:en|e)?','rute(?:n|r)?').test(t)],
   ['boeger',t=>RE_BOGORD.test(t)||RE_FILMORD.test(t)],   /* "læs Lykke-Per", "filmen Drive", "serie på Netflix" — før opgaver, så "køb bogen" også lander her */
@@ -2942,6 +3095,7 @@ function ruteTekst(raa){
   }
   else if(fane==='mc') note=tag==='#mclog'?'Værksted':'NYT til cyklen';
   else if(fane==='boeger'){ if(!o) tag=RE_BOGORD.test(tekst)?'#bog':'#film'; note=tag==='#film'?'Film & serier':'Bøger'; }
+  else if(fane==='print3d') note='3D Print';
   else if(fane==='tracking'){
     const p=parseTrack(tekst+' #track');
     if(p) note=p.vane.navn+(p.ny?' (ny vane)':'')+(p.v!==null?' '+trkFmt(p.v)+(p.vane.type==='km'?' km':p.vane.enhed?' '+p.vane.enhed:''):'')+(p.note?' · '+p.note:'')+(p.dato?' · '+p.dato:' · i dag');
@@ -2953,7 +3107,7 @@ const harTag=(tekst,tag)=>tag&&new RegExp('(^|\\s)'+tag.replace(/[.*+?^${}()|[\]
    præcis som skrivelinjerne på de sider gør — resten går gennem hoved-pipelinen som før. */
 async function gemRutet(r){
   let tekst=r.tekst; if(r.tag&&!harTag(tekst,r.tag)) tekst+=' '+r.tag;
-  const direkte=r.fane==='mc'||r.fane==='gaver'||r.fane==='boeger'||r.fane==='opgaver'||r.fane==='tracking';
+  const direkte=r.fane==='mc'||r.fane==='gaver'||r.fane==='boeger'||r.fane==='opgaver'||r.fane==='tracking'||r.fane==='print3d';
   const body={tekst:tekst.trim(),kilde:'bog'}; if(direkte) body.sorter=false;
   const rs=await fetch(API+'/api/hoved',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await rs.json(); const e=d.entry||{}; const id=d.id||e.id;
@@ -2961,6 +3115,7 @@ async function gemRutet(r){
     const ret={behandlet:1,titel:r.tekst.slice(0,60),resultat:r.fane==='opgaver'?'punkt på listen':r.fane==='tracking'?'tracking':r.fane==='boeger'?r.note:''};
     if(r.fane==='opgaver'){ ret.bogliste=String(r.liste); const pr=opgPrio(r.tekst); if(pr) ret.prioritet=pr; }
     if(r.fane==='tracking') ret.status='udfoert';   /* et faktum, ikke en åben opgave */
+    if(r.fane==='print3d'){ ret.resultat=''; ret.handling='3d:ny'; }   /* v62: sedlen starter som »ny« og agenten tager den */
     await fetch(API+'/api/hoved/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ret)});
   }
   return Object.assign({id},e);
