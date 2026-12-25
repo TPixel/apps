@@ -66,6 +66,18 @@ Andet i repoet, som ikke er Paperhead: `fryser*.html` (fryseren), `plader.html`/
 - I dag (side 2): `visDag()` med målere (`ring()`, `vejrKort()`, `dagslysSvg()`), vejr fra Open-Meteo (Tisvilde 56.05/12.07, cache 30 min i `bogVejr`), strøm fra elprisenligenu.dk (DK2), brændstof via `/api/priser`; `dagBro()` fylder kalender/påmindelser når broen findes.
 - Native bro: `window.paperhead.native(kald, arg)` → Promise, findes **kun** i apperne (feature-detektér). Kald og svar står i `paperhead-ios/LÆSMIG.md` → "Native bro": `bro.info`, `kalender.naeste {dage}`, `paamindelser.aabne {liste?}`, `paamindelser.fuldfoer {id}`, `paamindelser.ny {titel,…}`. Datoer er ISO-8601 UTC. Fejl afvises med dansk `.message` og `.kode` (`adgang` = mangler tilladelse → én stille linje, aldrig en fejlboks).
 
+### 3D Print (v62, 25/12-2026)
+
+Fanen "3D Print" er sedler (`.sd3`) i stedet for linjer: én pr. `#3dprint`-note. Tilstanden står i notens `handling`
+(`3d:ny` → `3d:soeger` → `3d:vaelg` → `3d:byg` → `3d:bygger` → `3d:klar`, eller `3d:fejl`), og alt agentens arbejde som JSON i `resultat`:
+`{praemis, fund:[{titel,kilde,url,billede,note}], egen:{beskrivelse}, valg: <index|'egen'>, aendringer, version, filer:{3mf,stl,scad,png}, print:{materiale,lag,support,orientering,tid,note}, beskrivelse, fejl}`.
+Bogen skriver kun `valg`, `aendringer`, `version`, `status` og sætter `handling` til `3d:byg`/`3d:ny`; agenten
+`~/time-app/hoved-auto/print3d.sh` (launchd `com.ditzel.hoved.print3d`, hvert 10. minut, `install-print3d.sh`) gør resten:
+claude CLI med websøgning finder modeller (MakerWorld, Printables, Thingiverse), claude (opus) skriver OpenSCAD, `/Applications/OpenSCAD.app` renderer
+STL/3MF/PNG til `3d/<slug>/v<N>/` her i repoet (pushes → Pages-URL'er på sedlen) og en kopi til `~/Documents/3D-Print-og-CAD/Paperhead/`.
+Thomas printer på Bambu Lab → 3MF er hovedfilen, printnoter efter Bambu Studio. `./print3d.sh <id>` gentager trinnet for én seddel.
+Modelsiderne svarer 403 til scripts, så billeder er tit kun sitets favicon. Agenten committer kun stien `3d/<slug>/v<N>` — rør aldrig `3d/` fra en anden session samtidig.
+
 ## Skallerne
 
 - **Mac:** `paperhead-mac/byg.sh` (ren `swiftc`, ingen Xcode), `./byg.sh installer` lægger den i /Programmer. Gennemsigtigt vindue, bogen svæver. Test mod en lokal bog: `open -n Paperhead.app --args -bog http://localhost:8765/hoved-bog.html`; selvtest af broen: `-brotest <kald> [-broarg '{…}']`. Ad hoc-signeret → macOS kan spørge om kalender/påmindelser igen efter hver ombygning; TCC-dialogen kan kun Thomas klikke.
