@@ -1235,7 +1235,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v62';
+const BOGVERSION='v63';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -1307,7 +1307,7 @@ window.fetch=(url,o)=>{
 if(!kontaktNoegle()) visLaas(false);
 /* ---------- forbindelse: API-svar + livstegn fra scripts (puls) → System → Forbindelse, og System-fanen pulserer rødt ---------- */
 const forb={api:'ukendt',apiBesked:'',puls:{}};
-const PULS_KRAV={koerhoved:{navn:'kør hoved (hver 2. time)',maksTimer:5},events:{navn:'event-søgning (hver morgen)',maksTimer:30}};
+const PULS_KRAV={koerhoved:{navn:'kør hoved (hver 2. time)',maksTimer:5},events:{navn:'event-søgning (hver morgen)',maksTimer:30},print3d:{navn:'3D Print-agent (hvert 10. minut)',maksTimer:1}};
 function forbStatus(){
   const rows=[], a=forb.api;
   rows.push({navn:'Forbindelse til API\'et',tilstand:a==='ok'?'ok':a==='ukendt'?'ukendt':'fejl',
