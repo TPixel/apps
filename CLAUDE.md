@@ -76,7 +76,7 @@ Bogen skriver kun `valg`, `aendringer`, `version`, `status` og sætter `handling
 claude CLI med websøgning finder modeller (MakerWorld, Printables, Thingiverse), claude (opus) skriver OpenSCAD, `/Applications/OpenSCAD.app` renderer
 STL/3MF/PNG til `3d/<slug>/v<N>/` her i repoet (pushes → Pages-URL'er på sedlen) og en kopi til `~/Documents/3D-Print-og-CAD/Paperhead/`.
 Thomas printer på Bambu Lab → 3MF er hovedfilen, printnoter efter Bambu Studio. `./print3d.sh <id>` gentager trinnet for én seddel.
-Modelsiderne svarer 403 til scripts, så billeder er tit kun sitets favicon. Agenten committer kun stien `3d/<slug>/v<N>` — rør aldrig `3d/` fra en anden session samtidig.
+Billeder på fundene: `hoved-auto/print3d-billeder.py` henter dem fra Printables' GraphQL-API og MakerWorlds design-API (begge åbne, ingen nøgle); Thingiverse og Cults3D svarer 403, så dér vises sitets favicon. `print3d.sh billeder` opdaterer billederne på eksisterende sedler. Agenten committer kun stien `3d/<slug>/v<N>` — rør aldrig `3d/` fra en anden session samtidig.
 
 ## Skallerne
 
