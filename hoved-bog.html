@@ -4044,26 +4044,27 @@ const BLAD_FAST='.rubrik,.skrivlinje,.sorter,.regsoeg';
 const BLAD_UDEN=['s-kladde'];
 const bladAkt={}; let bladInfo={n:1,akt:0,id:''};
 function bladEnheder(sek){
-  const faste=[], enh=[];
+  const faste=[], enh=[]; let ramme=0;
   for(const c of sek.children){
     if(c.nodeType!==1||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
     const cs=getComputedStyle(c); if(cs.display==='none'||cs.position==='absolute'||cs.position==='fixed') continue;
     if(c.matches(BLAD_FAST)){ faste.push(c); continue; }
     if((c.id.startsWith('l-')||c.dataset.blad!==undefined||c.classList.contains('sd3grid'))&&c.children.length>1){
+      ramme+=['marginTop','marginBottom','paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((t,k)=>t+(parseFloat(cs[k])||0),0);   /* listens egne margener/padding tæller med på hver side (børnene måles alene) */
       for(const u of c.children){ if(u.nodeType===1&&getComputedStyle(u).display!=='none') enh.push(u); }
     } else enh.push(c);
   }
-  return {faste,enh};
+  return {faste,enh,ramme};
 }
 function bladre(anker){
   const sek=document.querySelector('.sektion.aktiv'), side=document.getElementById('side'); if(!sek) return;
   sek.querySelectorAll('.blad-skjult').forEach(e=>e.classList.remove('blad-skjult'));
   bladInfo={n:1,akt:0,id:sek.id};
   if(BLAD_UDEN.includes(sek.id)||sek.classList.contains('egen')||sek.id.startsWith('s-egen-')||!side.clientHeight){ bladVis(); return; }
-  const {faste,enh}=bladEnheder(sek); if(!enh.length){ bladVis(); return; }
+  const {faste,enh,ramme}=bladEnheder(sek); if(!enh.length){ bladVis(); return; }
   const cs=getComputedStyle(side); const H=side.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   const fastH=faste.reduce((sum,f)=>{const r=f.getBoundingClientRect(),m=getComputedStyle(f);return sum+r.height+parseFloat(m.marginTop)+parseFloat(m.marginBottom)},0);
-  const K=Math.max(80,H-fastH);
+  const K=Math.max(80,H-fastH-ramme-4);   /* 4 px luft, så sidste linje aldrig skærer sidefoden */
   const top0=sek.getBoundingClientRect().top;
   const r=enh.map(u=>{const b=u.getBoundingClientRect();return {t:b.top-top0,b:b.bottom-top0}});
   for(let i=0;i<r.length;i++){ let j=i; while(j+1<r.length&&Math.abs(r[j+1].t-r[i].t)<1) j++; let mb=0; for(let k=i;k<=j;k++) mb=Math.max(mb,r[k].b); for(let k=i;k<=j;k++) r[k].rb=mb; i=j; }   /* gitterrækker deler nederste kant */
