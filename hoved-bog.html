@@ -658,13 +658,13 @@ a.bfsoeg .ik{width:14px;height:14px}
 .sd3 .fund .v{margin-left:auto;color:var(--orange);font-size:11px;white-space:nowrap}
 .sd3 .fund.valgt{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
 .sd3 .fund a{color:#2563c4;font-size:11px;margin-left:6px}
-@media (max-width:520px){   /* v65: smal skærm (iPhone) — kompakte fund, så en seddel med fem fund kan være på én side uden at rulle */
-  .sd3 .fund{padding:4px 6px;gap:6px}
-  .sd3 .fund img{width:36px;height:36px;flex:0 0 36px}
-  .sd3 .fund .ft{font-size:12px;line-height:1.2}
-  .sd3 .fund .fk{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
-  .sd3 .p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-}
+/* v65: kompakte fund — en seddel med fem fund skal kunne stå på én side (siden er 682 px høj uanset vindue) uden at rulle */
+.sd3 .fund{padding:4px 6px;gap:6px}
+.sd3 .fund img{width:38px;height:38px;flex:0 0 38px}
+.sd3 .fund .ft{font-size:12px;line-height:1.2}
+.sd3 .fund .fk{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+.sd3 .fund:hover .fk,.sd3 .fund.valgt .fk{-webkit-line-clamp:3}   /* hele bemærkningen når man peger på eller har valgt fundet */
+.sd3 .p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .sd3 .prev{width:100%;max-height:200px;object-fit:cover;border-radius:4px;border:1px solid #00000014;background:#fff;display:block}
 .sd3 .filer{font-size:12px} .sd3 .filer a{color:#2563c4;margin-right:10px;white-space:nowrap}
 .sd3 .m{font-size:11.5px;color:var(--svag);margin-top:auto;line-height:1.4}
@@ -4070,15 +4070,16 @@ function bladre(anker){
   if(BLAD_UDEN.includes(sek.id)||sek.classList.contains('egen')||sek.id.startsWith('s-egen-')||!side.clientHeight){ bladVis(); return; }
   const {faste,enh,ramme}=bladEnheder(sek); if(!enh.length){ bladVis(); return; }
   const cs=getComputedStyle(side); const H=side.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  const fastH=faste.reduce((sum,f)=>{const r=f.getBoundingClientRect(),m=getComputedStyle(f);return sum+r.height+parseFloat(m.marginTop)+parseFloat(m.marginBottom)},0);
+  const fastH=faste.reduce((sum,f)=>{const m=getComputedStyle(f);return sum+f.offsetHeight+parseFloat(m.marginTop)+parseFloat(m.marginBottom)},0);
   const K=Math.max(80,H-fastH-ramme-4);   /* 4 px luft, så sidste linje aldrig skærer sidefoden */
+  const sk=(sek.getBoundingClientRect().height/(sek.offsetHeight||1))||1;   /* bogen kan være skaleret (transform) → rect/sk = layout-px som clientHeight */
   const top0=sek.getBoundingClientRect().top;
-  const r=enh.map(u=>{const b=u.getBoundingClientRect();return {t:b.top-top0,b:b.bottom-top0}});
+  const r=enh.map(u=>{const b=u.getBoundingClientRect();return {t:(b.top-top0)/sk,b:(b.bottom-top0)/sk}});
   for(let i=0;i<r.length;i++){ let j=i; while(j+1<r.length&&Math.abs(r[j+1].t-r[i].t)<1) j++; let mb=0; for(let k=i;k<=j;k++) mb=Math.max(mb,r[k].b); for(let k=i;k<=j;k++) r[k].rb=mb; i=j; }   /* gitterrækker deler nederste kant */
   /* faste elementer EFTER enhederne (skrivelinjen): er én enhed alene for høj til siden, men kan være der uden dem, får den siden for sig selv,
      og skrivelinjen flytter til en ny, tom side bagefter — som den næste blanke side i en notesbog */
   const efter=faste.filter(f=>enh[0]&&(f.compareDocumentPosition(enh[0])&Node.DOCUMENT_POSITION_PRECEDING));
-  const efterH=efter.reduce((sum,f)=>{const b=f.getBoundingClientRect(),m=getComputedStyle(f);return sum+b.height+parseFloat(m.marginTop)+parseFloat(m.marginBottom)},0);
+  const efterH=efter.reduce((sum,f)=>{const m=getComputedStyle(f);return sum+f.offsetHeight+parseFloat(m.marginTop)+parseFloat(m.marginBottom)},0);
   /* små enheder (underoverskrift, grupperubrik, hjælpetekst) hæfter ved det der følger: de må ikke stå nederst på en side eller alene på en — er der
      ikke plads til dem sammen med den første rigtige enhed, springes de over på den side (skjules), så siden ikke står næsten tom */
   const smaa=enh.map(u=>u.matches('.dato,.grupperubrik,.noegle,.hjaelp')); const skjul=new Set();

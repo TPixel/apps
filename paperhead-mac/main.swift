@@ -188,7 +188,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         completionHandler(boks.runModal() == .alertFirstButtonReturn ? felt.stringValue : nil)
     }
 
-    @objc func genindlaes(_ sender: Any?) { webView.reload() }
+    @objc func genindlaes(_ sender: Any?) { webView.reloadFromOrigin() }   /* v65: udenom cachen — Pages siger max-age=600, så reload() viste op til 10 min gammel bog */
 }
 
 // Menulinje — nødvendig for Cmd+Q, Cmd+C/V/X, Cmd+W og Cmd+R
