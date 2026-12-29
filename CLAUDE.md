@@ -69,6 +69,8 @@ Andet i repoet, som ikke er Paperhead: `fryser*.html` (fryseren), `plader.html`/
 ### Bladring — ingen rulning (v65, 29/12-2026)
 Thomas: "jeg vil ikke scrolle, men have nye sider — gælder hele Paperhead". `bladre()` deler den aktive sektion i sider efter papirets højde: børnene er enheder (lister `#l-*`, `.sd3grid` og `[data-blad]` deles i deres børn), de der ikke er på den viste side får `.blad-skjult`. `BLAD_FAST` (`.rubrik,.skrivlinje,.sorter,.regsoeg`) står på hver side. Sidefod »— 23 · 2/3 —«, æselører (`.oere`) i hjørnerne, piletaster og swipe bladrer; MutationObserver på `#side` + klik måler igen. Egne faner og kladden deler selv. **Ny fane/liste: læg listen i et `#l-*`-element eller sæt `data-blad`, og lad være med at lave noget der skal rulles.**
 
+Bogens side er altid 682 px høj i layout-px (skallerne skalerer bogen), så det er dét mål en side skal passe i. Mac-skallens »Vis → Genindlæs bogen« bruger `reloadFromOrigin()` — Pages sender `max-age=600`, så en almindelig reload viste op til 10 min gammel bog.
+
 ### 3D Print (v62, 25/12-2026)
 
 Fanen "3D Print" er sedler (`.sd3`) i stedet for linjer: én pr. `#3dprint`-note. Tilstanden står i notens `handling`
