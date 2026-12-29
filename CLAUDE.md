@@ -66,6 +66,9 @@ Andet i repoet, som ikke er Paperhead: `fryser*.html` (fryseren), `plader.html`/
 - I dag (side 2): `visDag()` med målere (`ring()`, `vejrKort()`, `dagslysSvg()`), vejr fra Open-Meteo (Tisvilde 56.05/12.07, cache 30 min i `bogVejr`), strøm fra elprisenligenu.dk (DK2), brændstof via `/api/priser`; `dagBro()` fylder kalender/påmindelser når broen findes.
 - Native bro: `window.paperhead.native(kald, arg)` → Promise, findes **kun** i apperne (feature-detektér). Kald og svar står i `paperhead-ios/LÆSMIG.md` → "Native bro": `bro.info`, `kalender.naeste {dage}`, `paamindelser.aabne {liste?}`, `paamindelser.fuldfoer {id}`, `paamindelser.ny {titel,…}`. Datoer er ISO-8601 UTC. Fejl afvises med dansk `.message` og `.kode` (`adgang` = mangler tilladelse → én stille linje, aldrig en fejlboks).
 
+### Bladring — ingen rulning (v65, 29/12-2026)
+Thomas: "jeg vil ikke scrolle, men have nye sider — gælder hele Paperhead". `bladre()` deler den aktive sektion i sider efter papirets højde: børnene er enheder (lister `#l-*`, `.sd3grid` og `[data-blad]` deles i deres børn), de der ikke er på den viste side får `.blad-skjult`. `BLAD_FAST` (`.rubrik,.skrivlinje,.sorter,.regsoeg`) står på hver side. Sidefod »— 23 · 2/3 —«, æselører (`.oere`) i hjørnerne, piletaster og swipe bladrer; MutationObserver på `#side` + klik måler igen. Egne faner og kladden deler selv. **Ny fane/liste: læg listen i et `#l-*`-element eller sæt `data-blad`, og lad være med at lave noget der skal rulles.**
+
 ### 3D Print (v62, 25/12-2026)
 
 Fanen "3D Print" er sedler (`.sd3`) i stedet for linjer: én pr. `#3dprint`-note. Tilstanden står i notens `handling`
