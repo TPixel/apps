@@ -1280,7 +1280,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v68';
+const BOGVERSION='v69';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -2654,7 +2654,7 @@ function visGaver(){
    (handling 'kat:<id>'). Tryk på varen = købt (status udfoert): den står overstreget under »Købt i dag« resten af dagen og
    forsvinder så — den ligger stadig under Færdig/Register. Kategoriernes rækkefølge i filen = butikkens rækkefølge. */
 try{ INK_ORD=JSON.parse(localStorage.getItem('bogInkOrd')||'null'); }catch(e){}
-(async()=>{ try{ const rs=await _fetch('indkoeb-kategorier.json?v='+BOGVERSION,{cache:'no-cache'}); if(rs.ok){ INK_ORD=await rs.json(); try{localStorage.setItem('bogInkOrd',JSON.stringify(INK_ORD))}catch(e){} if(alleNoter) visIndkoeb(); } }catch(e){} })();
+(async()=>{ try{ const rs=await _fetch('indkoeb-kategorier.json?t='+Math.floor(Date.now()/600000),{cache:'no-cache'});   /* ny adresse hvert 10. minut, så Pages' CDN-cache ikke holder en gammel ordbog fast */ if(rs.ok){ INK_ORD=await rs.json(); try{localStorage.setItem('bogInkOrd',JSON.stringify(INK_ORD))}catch(e){} if(alleNoter) visIndkoeb(); } }catch(e){} })();
 const INK_DOGN=24*3600*1000;
 function inkTid(r){ const d=new Date(String(r.opdateret||r.oprettet||'').replace(' ','T')+'Z'); return isNaN(d)?0:d.getTime(); }
 let inkVaelger=null;   /* id på den vare hvis kategori-vælger er foldet ud */
