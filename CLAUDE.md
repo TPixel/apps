@@ -84,12 +84,21 @@ Nye varer gemmes `sorter:false` + PATCH `behandlet:1, resultat:'indkøbsliste', 
 ikke leverer dem til Påmindelser (skill'en har en undtagelse for #indkøb).
 
 **Noter-spejlet (Maya):** `indkoeb-synk.py` (launchd `com.ditzel.hoved.indkoeb`, hvert 3. minut, `install-indkoeb.sh`,
-log `~/Library/Logs/hoved-indkoeb.log`, tilstand `~/.config/hoved/indkoeb-synk.json`) læser den delte note **»#Indkøb«**
-i Apple Noter via osascript og skriver den igen med kategori-overskrifter: nye linjer i noten → nye #indkøb-noter
-(kilde `noter`); linjer der er slettet/streget i noten → `udfoert`; købt i Paperhead → linjen forsvinder; en linje
-flyttet under en anden overskrift → `kat:`-overstyring. API-kaldene skal have en User-Agent (Cloudflare giver 403 til
-Python-urllib). `--toer` = tør kørsel, `--test-kat <varer>` = vis kategori. Puls `indkoeb` (krav < 1 t) på System.
-Første gang på en ny enhed sættes fanen ind i det gemte fanetræ under gruppen med Gaver (`placerIndkoebFane`).
+log `~/Library/Logs/hoved-indkoeb.log`, tilstand `~/.config/hoved/indkoeb-synk.json`) holder den delte note **»#Indkøb«**
+i Apple Noter som en **ægte tjekliste** (afkrydsningscirkler) med kategori-overskrifter, begge veje (2/1-2027, Thomas' krav:
+"det skal virke ligesom Noters afkrydsningscirkel — et hak slår igennem alle steder"). Apples scripting kan hverken lave eller
+læse tjeklister (`body` giver `<ul><li>`), så scriptet går to omveje: det **læser** noten direkte i Noters database
+(`~/Library/Group Containers/group.com.apple.notes/NoteStore.sqlite`, `ZICNOTEDATA.ZDATA` = gzip+protobuf; afsnitsstil 103 =
+tjekliste, `done`-flag pr. linje) og **skriver** gennem Noter selv (System Events: ⌘F finder linjen, Format → Tjekliste /
+Sæt hak ved / Fjern hak, indsæt/slet linjer med tastetryk). Noter kommer derfor kort i forgrunden, kun når der er noget at
+ændre. Regler: ny linje i noten → ny #indkøb-note (kilde `noter`, kategori fra ordbogen, flyttes under den rigtige
+overskrift); hak i noten ↔ `udfoert`; linje slettet i noten → `udfoert` og kommer ikke igen; købt > 24 timer eller arkiveret
+→ linjen fjernes; en linje VI skrev, som Maya flytter under en anden overskrift → `kat:<id>`. Efter hver skrivning læses
+databasen igen og hak der sidder forkert rettes (Noter lader en indsat linje arve nabolinjens hak); tilstanden gemmes som
+det der FAKTISK står i noten. Hvis strukturen er i stykker (manglende/tomme/ukendte overskrifter) skrives noten forfra
+(`set body` + tjekliste pr. afsnit); `--skriv-forfra` tvinger det, `--vis` viser noten som databasen ser den, `--toer` er
+tørkørsel. Kræver på Mac'en: Fuld diskadgang til `/usr/bin/python3`, Tilgængelighed + Automatisering (Noter, System Events)
+til `/usr/bin/osascript`. API-kald skal have en `User-Agent` (Cloudflare giver 403 til Python-urllib). Puls `indkoeb`.
 
 ### 3D Print (v62, 25/12-2026)
 

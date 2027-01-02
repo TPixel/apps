@@ -1045,7 +1045,7 @@ body.pr-patina .patina{display:block}
       <div class="sektion" id="s-indkoeb">
         <h1 class="rubrik">Indkøb</h1>
         <div class="dato">delt med Maya gennem Noter · sorteret som i butikken · tryk = købt</div>
-        <div class="noegle">skriv nederst (flere varer adskilt med komma) eller på Skriv — rene dagligvarer finder selv herhen, ellers med #indkøb · tryk på varen = købt (tryk igen = fortryd); købte varer står overstreget resten af dagen · tryk på den lille kategori for at flytte varen · Mac mini'en spejler listen i noten »#Indkøb« i Noter hvert 3. minut, så Maya kan skrive nye varer og slette købte dér · kategorierne og butikkens rækkefølge står i indkoeb-kategorier.json</div>
+        <div class="noegle">skriv nederst (flere varer adskilt med komma) eller på Skriv — rene dagligvarer finder selv herhen, ellers med #indkøb · tryk på varen = købt (tryk igen = fortryd); købte varer står overstreget resten af dagen · tryk på den lille kategori for at flytte varen · Mac mini'en spejler listen i noten »#Indkøb« i Noter hvert 3. minut som en rigtig tjekliste — sæt hak dér og varen er købt her, og omvendt; Maya kan også skrive nye varer i noten · kategorierne og butikkens rækkefølge står i indkoeb-kategorier.json</div>
         <div id="l-indkoeb" class="hent">Henter…</div>
         <div class="skrivlinje">
           <span class="firk"></span>
@@ -1280,7 +1280,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v69';
+const BOGVERSION='v70';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -2672,7 +2672,7 @@ function visIndkoeb(){
   let h='';
   for(const k of kats){ const rows=aabne.filter(r=>inkKategori(r)===k.id); if(!rows.length) continue; h+='<div class="grupperubrik inkrubrik">'+esc(k.navn)+'</div>'+rows.map(row).join(''); }
   if(koebt.length) h+='<div class="grupperubrik inkrubrik">Købt i dag</div>'+koebt.map(row).join('');
-  el.innerHTML=h||'<div class="tom">Listen er tom — skriv nederst, eller lad Maya skrive i noten »#Indkøb« i Noter</div>';
+  el.innerHTML=h||'<div class="tom">Listen er tom — skriv nederst, eller skriv i noten »#Indkøb« i Noter</div>';
 }
 document.getElementById('l-indkoeb').addEventListener('click',async e=>{
   const vb=e.target.closest('.inkvalg button');
