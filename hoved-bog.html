@@ -1268,7 +1268,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v65';
+const BOGVERSION='v66';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -2598,7 +2598,8 @@ function visOpgaver(){
   if(!liste){ el.innerHTML='<div class="tom">Ingen lister endnu — tryk '+ikon('plus')+' Ny på kanten</div>'; sl.style.display='none'; return; }
   sl.style.display='flex';
   const rows=(alleNoter||[]).filter(r=>erOpgave(r)&&r.bogliste===String(liste.id)&&r.status!=='arkiv');
-  rows.sort((a,b)=>a.id-b.id);
+  /* v66: rød (#nu) øverst, blå i midten, grøn (#engang) nederst — og udførte punkter helt i bunden; ellers ældst først */
+  rows.sort((a,b)=>(a.status==='udfoert')-(b.status==='udfoert')||opgNiveau(a)-opgNiveau(b)||a.id-b.id);
   el.innerHTML=rows.map(r=>{
     const st=r.status==='udfoert'?'fuld':r.status==='igang'?'halv':'hul', p=opgNiveau(r);
     return '<div class="opg '+st+' p'+p+'" data-id="'+r.id+'"><span class="firk '+st+'"></span><span class="vigt" title="'+VIGT_NAVN[p]+' — tryk for at skifte"></span><span class="t"><span class="hl">'+esc((r.tekst||'').replace(/#\S+/g,'').trim())+'</span></span><span class="greb" title="Træk til en anden liste">⠿</span></div>';
