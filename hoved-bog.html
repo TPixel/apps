@@ -122,6 +122,7 @@ body{
 .fane[data-s="events"]{--rot:-1.2deg;font-size:10px;  background:#f5a97f}
 .fane[data-s="gaver"]{--rot:1.3deg; font-size:10px;   background:#e07a7a}
 .fane[data-s="boeger"]{--rot:-1.5deg;font-size:9.5px; background:#e6b8a2}
+.fane[data-s="indkoeb"]{--rot:1.1deg; font-size:10px;  background:#f2c46b}
 .fane[data-s="print3d"]{--rot:1.6deg;font-size:9.5px; background:#b9c7e0}
 .fane[data-s="mc"]{--rot:-1.7deg;   font-size:9.5px;  background:#9fb4c7}
 .fane[data-s="tracking"]{--rot:1.3deg;font-size:9.5px;background:#a8d8a0}
@@ -308,6 +309,17 @@ body.pr-fanepaa{padding-right:8px}
 .skrivlinje .firk{opacity:.35}
 .skrivlinje input{flex:1;border:none;background:transparent;outline:none;font-family:'Caveat',cursive;font-size:24px;text-transform:uppercase;color:var(--blaek);caret-color:var(--orange)}
 .skrivlinje input::placeholder{color:#c6bda8;text-transform:none;letter-spacing:0}
+/* v68 Indkøb: varer grupperet som i butikken — tryk på varen = købt, på den lille kategori = flyt */
+.ink{display:flex;align-items:center;gap:11px;padding:2px 0;min-height:29px;cursor:pointer}
+.ink .t{font-family:'Caveat',cursive;font-size:23px;line-height:1.05;color:#1d1d22;flex:1;letter-spacing:.3px;min-width:0}
+.ink .t .kilde{font-family:-apple-system,system-ui,sans-serif;font-size:10px;color:#b4ab99;margin-left:7px;letter-spacing:.3px;text-transform:uppercase}
+.ink .kat{flex:0 0 auto;font:10.5px -apple-system,system-ui,sans-serif;color:#b4ab99;letter-spacing:.2px;padding:1px 7px;border:1px dashed #d9d1bd;border-radius:9px;cursor:pointer}
+.ink .kat:hover{color:var(--orange);border-color:var(--orange)}
+.ink.koebt .t{text-decoration:line-through;text-decoration-thickness:2px;color:#8a8370}
+.inkrubrik{font-size:19px;color:#a8690f;margin:11px 0 0;letter-spacing:.4px;border-bottom:1px solid #e7dfc9}
+.inkvalg{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0 6px 25px}
+.inkvalg button{font:12px -apple-system,system-ui,sans-serif;padding:3px 9px;border:1px solid #d9d1bd;border-radius:11px;background:#fff8;color:#3a3630;cursor:pointer}
+.inkvalg button.valgt{background:var(--orange);color:#fff;border-color:var(--orange)}
 .gfane.ny{background:#efe9d8 !important;border:1.5px dashed #00000033}
 .hmdato{border:1px solid #00000022;border-radius:11px;padding:2px 8px;font-size:11px;background:#ffffff80;color:#55503f;font-family:inherit;outline:none}
 .hminfo{font-size:11px;font-weight:600;color:#a8690f;margin-left:6px;white-space:nowrap}
@@ -873,7 +885,7 @@ body.pr-patina .patina{display:block}
         <div class="dato" id="dato"></div>
         <textarea id="tekst" placeholder="Skriv eller indtal en tanke…" rows="4"></textarea>
         <div class="chips" id="chips"></div>
-        <div class="noegle" style="margin:-6px 0 12px">noten lander selv på den rigtige fane · tving med fx #mc, #idé, #gave, #bog, #film, #3dprint, #opgave, #kontakt, #link eller #track forrest</div>
+        <div class="noegle" style="margin:-6px 0 12px">noten lander selv på den rigtige fane · tving med fx #indkøb, #mc, #idé, #gave, #bog, #film, #3dprint, #opgave, #kontakt, #link eller #track forrest</div>
         <div class="knapper">
           <button class="gem" id="gem">Gem i hovedet</button>
           <button class="mik" id="mik" title="Indtal"><svg class="ik"><use href="#ik-mik"/></svg></button>
@@ -1026,6 +1038,18 @@ body.pr-patina .patina{display:block}
         <div class="skrivlinje">
           <span class="firk"></span>
           <input id="gaveInput" placeholder="ønske — evt. 'til Maya'" enterkeyhint="done" autocomplete="off">
+        </div>
+      </div>
+
+      <!-- 🛒 INDKØB (v68): én fælles indkøbsliste, sorteret som i butikken, spejlet i noten »#Indkøb« i Noter (Maya) -->
+      <div class="sektion" id="s-indkoeb">
+        <h1 class="rubrik">Indkøb</h1>
+        <div class="dato">delt med Maya gennem Noter · sorteret som i butikken · tryk = købt</div>
+        <div class="noegle">skriv nederst (flere varer adskilt med komma) eller på Skriv — rene dagligvarer finder selv herhen, ellers med #indkøb · tryk på varen = købt (tryk igen = fortryd); købte varer står overstreget resten af dagen · tryk på den lille kategori for at flytte varen · Mac mini'en spejler listen i noten »#Indkøb« i Noter hvert 3. minut, så Maya kan skrive nye varer og slette købte dér · kategorierne og butikkens rækkefølge står i indkoeb-kategorier.json</div>
+        <div id="l-indkoeb" class="hent">Henter…</div>
+        <div class="skrivlinje">
+          <span class="firk"></span>
+          <input id="inkInput" placeholder="mælk, rugbrød, 2 agurker…" enterkeyhint="done" autocomplete="off">
         </div>
       </div>
 
@@ -1240,6 +1264,7 @@ body.pr-patina .patina{display:block}
     <button class="fane" data-s="opgaver"><span class="em"><svg class="ik"><use href="#ik-liste"/></svg></span>Opgaver</button>
     <button class="fane" data-s="events"><span class="em"><svg class="ik"><use href="#ik-maske"/></svg></span>Events</button>
     <button class="fane" data-s="gaver"><span class="em"><svg class="ik"><use href="#ik-gave"/></svg></span>Gaver</button>
+    <button class="fane" data-s="indkoeb"><span class="em"><svg class="ik"><use href="#ik-kurv"/></svg></span>Indkøb</button>
     <button class="fane" data-s="boeger"><span class="em"><svg class="ik"><use href="#ik-film"/></svg></span>Bøger &amp; film</button>
     <button class="fane" data-s="print3d"><span class="em"><svg class="ik"><use href="#ik-kube"/></svg></span>3D Print</button>
     <button class="fane" data-s="mc"><span class="em"><svg class="ik"><use href="#ik-mc"/></svg></span>MC</button>
@@ -1255,7 +1280,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v67';
+const BOGVERSION='v68';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -1327,7 +1352,7 @@ window.fetch=(url,o)=>{
 if(!kontaktNoegle()) visLaas(false);
 /* ---------- forbindelse: API-svar + livstegn fra scripts (puls) → System → Forbindelse, og System-fanen pulserer rødt ---------- */
 const forb={api:'ukendt',apiBesked:'',puls:{}};
-const PULS_KRAV={koerhoved:{navn:'kør hoved (hver 2. time)',maksTimer:5},events:{navn:'event-søgning (hver morgen)',maksTimer:30},print3d:{navn:'3D Print-agent (hvert 10. minut)',maksTimer:1}};
+const PULS_KRAV={koerhoved:{navn:'kør hoved (hver 2. time)',maksTimer:5},events:{navn:'event-søgning (hver morgen)',maksTimer:30},print3d:{navn:'3D Print-agent (hvert 10. minut)',maksTimer:1},indkoeb:{navn:'indkøbsliste ↔ Noter (hvert 3. minut)',maksTimer:1}};
 function forbStatus(){
   const rows=[], a=forb.api;
   rows.push({navn:'Forbindelse til API\'et',tilstand:a==='ok'?'ok':a==='ukendt'?'ukendt':'fejl',
@@ -1360,7 +1385,8 @@ setInterval(()=>{ opsaetSidstHentet=0; hentOpsaet(); },300000);
 const ikon=n=>'<svg class="ik" aria-hidden="true"><use href="#ik-'+n+'"/></svg>';
 const FUNK={send:'send',slaaop:'lup',koeb:'kurv',undersoeg:'kolbe',projekt:'hammer'};
 const TAGS=['#nu','#morgen','#indkøb','#slåop','#idé','#kontakt','#projekt','#kalender','#husmøde','#tvl','#master','#engang'];
-const SIDETAL={skriv:1,tags:1,datoer:1,dag:2,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19,vedligehold:20,register:21,boeger:22,print3d:23};
+const SIDETAL={skriv:1,tags:1,datoer:1,dag:2,seneste:2,aabne:3,ideer:4,rapporter:5,projekter:6,faerdige:7,adresser:8,links:9,holdmeat:10,opgaver:11,system:12,events:13,eventops:13,gaver:14,mc:15,mcvaerk:16,mcnyt:17,kladde:18,tracking:19,vedligehold:20,register:21,boeger:22,print3d:23,indkoeb:24};
+let INK_ORD=null;   /* v68: indkøbs-ordbogen (indkoeb-kategorier.json), hentes nedenfor */
 
 /* ---------- personligt præg: gemmes pr. bruger/enhed i bogIndstil ---------- */
 const INDSTILLINGER=[
@@ -1426,6 +1452,7 @@ async function hentOpsaet(){
     }
   }
   vdSynket=true;
+  if(typeof placerIndkoebFane==='function') placerIndkoebFane();   /* v68: Indkøb-fanen ind i et fanetræ fra en anden enhed */
   if(aendret){ gemOpsaetTid(); if(design.titel==='Hovedet') design.titel='Paperhead'; if(!Array.isArray(egneFaner.liste)) egneFaner.liste=[]; anvendPraeg(); anvendDesign(); visForsidePynt(); visSideFotos(); visEgneFaner(); visIndstillinger(); /* egne faner først, så Faner-listen kender dem */
     if(!Array.isArray(vedl.opg)) vedl.opg=[]; if(!Array.isArray(vedl.kt)) vedl.kt=[]; if(aktSide()==='vedligehold') visVedl(); else vdBadge(); }
 }
@@ -1447,6 +1474,7 @@ const erOpgave=r=>/#opgave\b/i.test((r.tags||'')+' '+(r.tekst||''))||(!!r.boglis
 
 const erIde=r=>r.kategori==='Idé'||/idé/i.test(r.handling||'')||/#id[eé](?![\p{L}\p{N}])/iu.test((r.tags||'')+' '+(r.tekst||''));
 const erGave=r=>/#gave2026\b/i.test((r.tags||'')+' '+(r.tekst||''));
+const erIndkoeb=r=>/#indk[øo]b(?:sliste|sseddel)?(?![\p{L}\p{N}])/iu.test((r.tags||'')+' '+(r.tekst||''));   /* v68 */
 const erBog=r=>/#bog\b/i.test((r.tags||'')+' '+(r.tekst||''));                 /* v52 */
 const erFilm=r=>/#(film|serie)\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erBogFilm=r=>erBog(r)||erFilm(r);
@@ -1456,7 +1484,7 @@ const erMcNyt=r=>/#mcnyt\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erEvent=r=>/#event\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erTrack=r=>/#track\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erVedl=r=>/(?:^|\s)vedl:[\w-]+/.test(r.tekst||'')||/#vedligehold\b/i.test((r.tags||'')+' '+(r.tekst||''));
-const erSaer=r=>erGave(r)||erBogFilm(r)||erPrint3d(r)||erMcLog(r)||erMcNyt(r)||erEvent(r)||erTrack(r)||erVedl(r); /* egne sider — holdes ude af de alm. lister */
+const erSaer=r=>erIndkoeb(r)||erGave(r)||erBogFilm(r)||erPrint3d(r)||erMcLog(r)||erMcNyt(r)||erEvent(r)||erTrack(r)||erVedl(r); /* egne sider — holdes ude af de alm. lister */
 /* Projekt/Rapport: pipelinens felter + routing-tags (#projekt / #slåop) så noten lander på fanen med det samme */
 const erProjekt=r=>r.funktion==='projekt'||r.kode===1||/#projekt\b/i.test((r.tags||'')+' '+(r.tekst||''));
 const erRapport=r=>!!r.rapport||(r.status!=='udfoert'&&/#sl[åa]a?op(?![\p{L}\p{N}])/iu.test((r.tags||'')+' '+(r.tekst||'')));
@@ -1980,7 +2008,7 @@ async function hentNoter(){
     const rs=await fetch(API+'/api/hoved?status=alle&limit=1000');
     const d=await rs.json(); alleNoter=Array.isArray(d)?d:(d.rows||[]);
     visLister();
-  }catch(e){ ['l-aabne','l-rapporter','l-projekter','l-faerdige','l-links','l-holdmeat','l-opgaver','l-gaver','l-boeger','l-film','l-mcvaerk','l-mcnyt','l-datoer'].forEach(id=>document.getElementById(id).textContent='Kunne ikke hente (offline?)'); }
+  }catch(e){ ['l-aabne','l-rapporter','l-projekter','l-faerdige','l-links','l-holdmeat','l-opgaver','l-gaver','l-indkoeb','l-boeger','l-film','l-mcvaerk','l-mcnyt','l-datoer'].forEach(id=>document.getElementById(id).textContent='Kunne ikke hente (offline?)'); }
 }
 function visLister(){
   const alle=alleNoter.filter(r=>r.status!=='arkiv');
@@ -1992,7 +2020,7 @@ function visLister(){
   fyld('l-links', ikkeK.filter(r=>erLink(r)&&!erHoldMeat(r)&&!erOpgave(r)), 'Ingen links endnu — del fra Safari med Hoved-genvejen');
   visHoldMeatListe(ikkeK);
   visOpgaver();
-  visGaver(); visBoeger(); visPrint3d(); visMcNyt(); visMcVaerk();
+  visGaver(); visIndkoeb(); visBoeger(); visPrint3d(); visMcNyt(); visMcVaerk();
   const nu=Date.now(), DOGN=24*3600*1000;
   const opr=r=>{const d=new Date(String(r.oprettet||'').replace(' ','T')+'Z');return isNaN(d)?0:d.getTime()};
   fyld('l-nye', ikkeK.filter(r=>nu-opr(r)<DOGN&&!erOpgave(r)&&!erSaer(r)), 'Intet nyt siden i går');
@@ -2021,11 +2049,12 @@ function visLister(){
   else if(bh) bh.remove();
 }
 /* ---------- 📖 REGISTER: alt i bogen fra A til Å (uden adressebogen og tracking) ---------- */
-const FANE_NAVN={aabne:'Åbne',ideer:'Idé',rapporter:'Rapport',projekter:'Projekt',links:'Link',holdmeat:'Hold Meat',opgaver:'Opgaver',events:'Events',gaver:'Gaver',boeger:'Bøger & film',print3d:'3D Print',mcvaerk:'MC',mcnyt:'MC',faerdige:'Færdig',tracking:'Tracking',vedligehold:'Vedligehold',adresser:'Adresse'};
+const FANE_NAVN={aabne:'Åbne',ideer:'Idé',rapporter:'Rapport',projekter:'Projekt',links:'Link',holdmeat:'Hold Meat',opgaver:'Opgaver',events:'Events',gaver:'Gaver',indkoeb:'Indkøb',boeger:'Bøger & film',print3d:'3D Print',mcvaerk:'MC',mcnyt:'MC',faerdige:'Færdig',tracking:'Tracking',vedligehold:'Vedligehold',adresser:'Adresse'};
 /* hvilken side en note hører hjemme på — samme rækkefølge som visLister fordeler dem */
 function noteFane(r){
   if(erKontakt(r)) return 'adresser';
   if(erHoldMeat(r)) return 'holdmeat';
+  if(erIndkoeb(r)) return 'indkoeb';
   if(erOpgave(r)) return 'opgaver';
   if(erGave(r)) return 'gaver';
   if(erBogFilm(r)) return 'boeger';
@@ -2618,6 +2647,74 @@ function visGaver(){
   const rows=(alleNoter||[]).filter(r=>erGave(r)&&r.status!=='arkiv'); rows.sort((a,b)=>a.id-b.id);
   el.innerHTML=rows.map(r=>oenskeHtml(r,'gave')).join('')||'<div class="tom">Ingen ønsker endnu — skriv nederst</div>';
 }
+/* ---------- 🛒 INDKØB (v68): én fælles indkøbsliste, sorteret som i butikken ----------
+   Varer = noter med #indkøb: fra skrivelinjen her, fra Skriv (rene dagligvarer finder selv herhen, ellers #indkøb) eller fra
+   Maya via noten »#Indkøb« i Noter — Mac mini'en spejler begge veje hvert 3. minut (hoved-auto/indkoeb-synk.py, launchd
+   com.ditzel.hoved.indkoeb). Kategorien gættes fra indkoeb-kategorier.json (samme fil som scriptet) og kan overstyres pr. vare
+   (handling 'kat:<id>'). Tryk på varen = købt (status udfoert): den står overstreget under »Købt i dag« resten af dagen og
+   forsvinder så — den ligger stadig under Færdig/Register. Kategoriernes rækkefølge i filen = butikkens rækkefølge. */
+try{ INK_ORD=JSON.parse(localStorage.getItem('bogInkOrd')||'null'); }catch(e){}
+(async()=>{ try{ const rs=await _fetch('indkoeb-kategorier.json?v='+BOGVERSION,{cache:'no-cache'}); if(rs.ok){ INK_ORD=await rs.json(); try{localStorage.setItem('bogInkOrd',JSON.stringify(INK_ORD))}catch(e){} if(alleNoter) visIndkoeb(); } }catch(e){} })();
+const INK_DOGN=24*3600*1000;
+function inkTid(r){ const d=new Date(String(r.opdateret||r.oprettet||'').replace(' ','T')+'Z'); return isNaN(d)?0:d.getTime(); }
+let inkVaelger=null;   /* id på den vare hvis kategori-vælger er foldet ud */
+function visIndkoeb(){
+  const el=document.getElementById('l-indkoeb'); if(!el) return; el.classList.remove('hent');
+  const alle=(alleNoter||[]).filter(r=>erIndkoeb(r)&&r.status!=='arkiv');
+  const aabne=alle.filter(r=>r.status!=='udfoert').sort((a,b)=>a.id-b.id);
+  const koebt=alle.filter(r=>r.status==='udfoert'&&Date.now()-inkTid(r)<INK_DOGN).sort((a,b)=>inkTid(b)-inkTid(a)).slice(0,12);
+  const kats=INK_ORD?INK_ORD.kategorier:[{id:'andet',navn:'Varer',ord:[]}];
+  const row=r=>{ const kid=inkKategori(r), k=kats.find(x=>x.id===kid);
+    const vaelg=inkVaelger===r.id?'<div class="inkvalg">'+kats.map(x=>'<button data-k="'+x.id+'"'+(x.id===kid?' class="valgt"':'')+'>'+esc(x.navn)+'</button>').join('')+'</div>':'';
+    return '<div class="ink'+(r.status==='udfoert'?' koebt':'')+'" data-id="'+r.id+'"><span class="firk'+(r.status==='udfoert'?' fuld':'')+'"></span>'
+      +'<span class="t">'+esc(inkVaretekst(r.tekst))+(r.kilde==='noter'?'<span class="kilde" title="skrevet i Noter">Noter</span>':'')+'</span>'
+      +(r.status==='udfoert'?'':'<span class="kat" title="Flyt til en anden kategori">'+esc(k?k.navn:'Andet')+'</span>')+'</div>'+vaelg; };
+  let h='';
+  for(const k of kats){ const rows=aabne.filter(r=>inkKategori(r)===k.id); if(!rows.length) continue; h+='<div class="grupperubrik inkrubrik">'+esc(k.navn)+'</div>'+rows.map(row).join(''); }
+  if(koebt.length) h+='<div class="grupperubrik inkrubrik">Købt i dag</div>'+koebt.map(row).join('');
+  el.innerHTML=h||'<div class="tom">Listen er tom — skriv nederst, eller lad Maya skrive i noten »#Indkøb« i Noter</div>';
+}
+document.getElementById('l-indkoeb').addEventListener('click',async e=>{
+  const vb=e.target.closest('.inkvalg button');
+  if(vb){ const r=(alleNoter||[]).find(x=>x.id===inkVaelger); inkVaelger=null; if(!r){ visIndkoeb(); return; }
+    r.handling='kat:'+vb.dataset.k; visIndkoeb();
+    try{ await fetch(API+'/api/hoved/'+r.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({handling:r.handling})}); }catch(err){}
+    return; }
+  const o=e.target.closest('.ink'); if(!o){ if(inkVaelger!==null){ inkVaelger=null; visIndkoeb(); } return; }
+  const r=(alleNoter||[]).find(x=>String(x.id)===o.dataset.id); if(!r) return;
+  if(e.target.closest('.kat')){ inkVaelger=inkVaelger===r.id?null:r.id; visIndkoeb(); return; }
+  inkVaelger=null;
+  r.status=r.status==='udfoert'?'aaben':'udfoert'; r.opdateret=new Date().toISOString().slice(0,19).replace('T',' ');
+  visIndkoeb();
+  try{ await fetch(API+'/api/hoved/'+r.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:r.status,behandlet:1})}); }catch(err){}
+});
+/* skrivelinjen: flere varer adskilt med komma/semikolon → én note pr. vare */
+async function nyIndkoeb(inp){
+  const dele=inp.value.split(/[,;]/).map(s=>s.trim()).filter(Boolean); if(!dele.length) return;
+  inp.value=''; inp.disabled=true;
+  try{
+    for(const t of dele){
+      const rs=await fetch(API+'/api/hoved',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tekst:t+' #indkøb',kilde:'bog',sorter:false})});
+      const d=await rs.json(); const id=d.id||(d.entry||{}).id;
+      if(id) await fetch(API+'/api/hoved/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({behandlet:1,titel:t.slice(0,60),resultat:'indkøbsliste',kategori:'Indkøb'})});
+      if(d.entry){ d.entry.behandlet=1; d.entry.kategori='Indkøb'; (alleNoter||(alleNoter=[])).unshift(d.entry); }
+    }
+    visIndkoeb(); fanerBlink('indkoeb');
+  }catch(err){ besked('Kunne ikke gemme — prøv igen'); }
+  inp.disabled=false; inp.focus();
+}
+document.getElementById('inkInput').addEventListener('keydown',e=>{ if(e.key==='Enter') nyIndkoeb(e.target); });
+/* første gang bogen møder fanen: sæt den ind i det gemte fanetræ under gruppen med Gaver (Thomas' »HUSKE LISTER«), ellers efter Opgaver */
+function placerIndkoebFane(){
+  if(!indstil||indstil.inkPlaceret||!Array.isArray(indstil.fanetrae)) return;
+  const trae=indstil.fanetrae;
+  if(!trae.some(e=>e&&(e.id==='indkoeb'||(Array.isArray(e.born)&&e.born.includes('indkoeb'))))){
+    const hjem=trae.find(e=>e&&Array.isArray(e.born)&&e.born.includes('gaver'));
+    if(hjem) hjem.born.unshift('indkoeb'); else trae.splice(Math.max(0,trae.findIndex(e=>e&&e.id==='opgaver')+1),0,{id:'indkoeb',born:[]});
+  }
+  indstil.inkPlaceret=1; gemIndstil(); anvendFaner();
+}
+placerIndkoebFane();
 /* v52 Bøger & film: to lister på én side. ✓ = læst/set (status udfoert, streget ud), ✓ igen = arkiv. Luppen slår titlen op. */
 function bfHtml(r,film){
   const titel=(r.tekst||'').replace(/#\S+/g,'').replace(/\s{2,}/g,' ').trim();
@@ -2974,10 +3071,10 @@ kladdeEl.addEventListener('input',()=>{ try{localStorage.setItem('bogKladde',kla
    routeInput(text) er ren (ingen DOM) og returnerer fanens id (data-s på kanten).
    Rækkefølgen af RUTE_REGLER er prioriteten: første træffer vinder, ellers 'aabne' (indbakken).
    Et #tag forrest (eller hvor som helst i teksten) der står i RUTE_ALIAS tvinger fanen: "#mc vinterdæk". */
-const RUTE_FANER={mc:'MC',opgaver:'Opgaver',rapporter:'Rapport',ideer:'Idé',gaver:'Gaver',boeger:'Bøger & film',print3d:'3D Print',events:'Events',
+const RUTE_FANER={mc:'MC',opgaver:'Opgaver',rapporter:'Rapport',ideer:'Idé',gaver:'Gaver',indkoeb:'Indkøb',boeger:'Bøger & film',print3d:'3D Print',events:'Events',
   adresser:'Adresse',links:'Link',projekter:'Projekt',aabne:'Åbne',holdmeat:'Hold Meat',tracking:'Tracking'};
 /* tagget der får fanens filter til at fange noten */
-const RUTE_TAG={mc:'#mcnyt',opgaver:'#opgave',rapporter:'#slåop',ideer:'#idé',gaver:'#gave2026',boeger:'#bog',print3d:'#3dprint',events:'#event',
+const RUTE_TAG={mc:'#mcnyt',opgaver:'#opgave',rapporter:'#slåop',ideer:'#idé',gaver:'#gave2026',indkoeb:'#indkøb',boeger:'#bog',print3d:'#3dprint',events:'#event',
   adresser:'#kontakt',links:'#link',projekter:'#projekt',aabne:'',holdmeat:'#husmøde',tracking:'#track'};
 const RUTE_ALIAS={
   track:'tracking',tracking:'tracking',vane:'tracking',
@@ -2986,6 +3083,7 @@ const RUTE_ALIAS={
   rapporter:'rapporter',rapport:'rapporter',research:'rapporter',undersøg:'rapporter',slåop:'rapporter',slaaop:'rapporter',
   ideer:'ideer',idéer:'ideer',ide:'ideer',idé:'ideer',
   gaver:'gaver',gave:'gaver',gave2026:'gaver',
+  indkøb:'indkoeb',indkoeb:'indkoeb',indkøbsliste:'indkoeb',indkoebsliste:'indkoeb',indkøbsseddel:'indkoeb',dagligvarer:'indkoeb',
   bog:'boeger',bøger:'boeger',boeger:'boeger',film:'boeger',serie:'boeger',serier:'boeger',
   '3dprint':'print3d','3d':'print3d',print3d:'print3d',stl:'print3d','3mf':'print3d',
   events:'events',event:'events',
@@ -3013,7 +3111,39 @@ const RE_FILMORD=ord('film(?:en|s|ene)?','serie(?:n|r|rne)?','dokumentar(?:en|er
 const RE_3DORD=ord('3 ?d(?:-?print(?:et|er|e|es)?|-?model(?:len|ler)?|-?fil(?:en|er)?)?','stl','3mf','openscad','makerworld','printables','thingiverse','filament(?:et)?','bambu','3d-?printer(?:en)?');
 const RE_PRINTORD=ord('print(?:e|es|et|er)?','printer(?:en)?');
 const RE_PRINTEMNE=ord('holder(?:en|e)?','beslag(?:et)?','stand(?:en)?','kasse(?:n)?','æske(?:n)?','knop(?:pen|per)?','knap(?:pen|per)?','adapter(?:en)?','låg(?:et)?','bakke(?:n)?','model(?:len)?','klips(?:en)?','krog(?:en)?');
+/* v68 Indkøb: kategori-gæt med samme regler som kategori_gaet() i hoved-auto/indkoeb-synk.py —
+   et ord i ordbogen rammer et ord i varen helt, som forstavelse fra 4 bogstaver eller som del af ordet fra 5; det længste vinder */
+const INK_BOGSTAV='a-zæøåéüöäàèç';
+const inkVaretekst=t=>String(t||'').replace(/#\S+/g,'').replace(/\s{2,}/g,' ').trim();
+const inkOrdRe=()=>new RegExp('['+INK_BOGSTAV+']+','g');
+const inkRammer=(o,tok)=>tok===o||(o.length>=4&&tok.startsWith(o))||(o.length>=5&&tok.includes(o));
+function inkGaet(tekst){
+  if(!INK_ORD) return 'andet';
+  const t=inkVaretekst(tekst).toLowerCase(), tokens=t.match(inkOrdRe())||[];
+  let bedst='andet', bl=0;
+  for(const k of INK_ORD.kategorier) for(const o0 of k.ord){
+    const o=o0.toLowerCase(); if(o.length<=bl) continue;
+    if(o.includes(' ')?t.includes(o):tokens.some(tok=>inkRammer(o,tok))){ bedst=k.id; bl=o.length; }
+  }
+  return bedst;
+}
+function inkKategori(r){ const m=/^kat:([a-z_]+)$/.exec(r.handling||''); if(m&&INK_ORD&&INK_ORD.kategorier.some(k=>k.id===m[1])) return m[1]; return inkGaet(r.tekst); }
+/* ren dagligvare-tekst ("mælk", "2 agurker og rugbrød", "hakket oksekød 500 g") → Skriv ruter den til Indkøb uden #tag:
+   hvert ord (ud over mængder og småord) skal være dækket af et ord i ordbogen */
+function erDagligvarer(t){
+  if(!INK_ORD) return false;
+  const s=inkVaretekst(t).toLowerCase(); if(!s||s.length>60||/https?:|\?/.test(s)) return false;
+  const stop=new Set(INK_ORD.stopord||[]);
+  const tokens=(s.match(inkOrdRe())||[]).filter(x=>!stop.has(x)); if(!tokens.length||tokens.length>6) return false;
+  const daekket=new Set();
+  for(const k of INK_ORD.kategorier){ if(k.id==='andet') continue; for(const o0 of k.ord){ const o=o0.toLowerCase();
+    if(o.includes(' ')){ if(s.includes(o)) (o.match(inkOrdRe())||[]).forEach(w=>daekket.add(w)); }
+    else tokens.forEach(tok=>{ if(inkRammer(o,tok)) daekket.add(tok); });
+  } }
+  return tokens.every(tok=>daekket.has(tok));
+}
 const RUTE_REGLER=[
+  ['indkoeb',t=>erDagligvarer(t)],   /* v68: "mælk og rugbrød" → Indkøb (før opgaver, så "køb mælk" også lander her) */
   ['print3d',t=>RE_3DORD.test(t)||(RE_PRINTORD.test(t)&&RE_PRINTEMNE.test(t))],
   ['mc',t=>ord('t ?700','motorcykel(?:en|er|erne)?','mc','(?:vinter|sommer|regn)?dæk(?:ket|kene|s)?','kæde(?:n|r)?',
       'olie(?:n|skift)?','hjelm(?:en|e)?','tur(?:en|e)?','rute(?:n|r)?').test(t)],
@@ -3071,7 +3201,7 @@ const harTag=(tekst,tag)=>tag&&new RegExp('(^|\\s)'+tag.replace(/[.*+?^${}()|[\]
    præcis som skrivelinjerne på de sider gør — resten går gennem hoved-pipelinen som før. */
 async function gemRutet(r){
   let tekst=r.tekst; if(r.tag&&!harTag(tekst,r.tag)) tekst+=' '+r.tag;
-  const direkte=r.fane==='mc'||r.fane==='gaver'||r.fane==='boeger'||r.fane==='opgaver'||r.fane==='tracking'||r.fane==='print3d';
+  const direkte=r.fane==='mc'||r.fane==='gaver'||r.fane==='boeger'||r.fane==='opgaver'||r.fane==='tracking'||r.fane==='print3d'||r.fane==='indkoeb';
   const body={tekst:tekst.trim(),kilde:'bog'}; if(direkte) body.sorter=false;
   const rs=await fetch(API+'/api/hoved',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await rs.json(); const e=d.entry||{}; const id=d.id||e.id;
@@ -3080,6 +3210,7 @@ async function gemRutet(r){
     if(r.fane==='opgaver'){ ret.bogliste=String(r.liste); const pr=opgPrio(r.tekst); if(pr) ret.prioritet=pr; }
     if(r.fane==='tracking') ret.status='udfoert';   /* et faktum, ikke en åben opgave */
     if(r.fane==='print3d'){ ret.resultat=''; ret.handling='3d:ny'; }   /* v62: sedlen starter som »ny« og agenten tager den */
+    if(r.fane==='indkoeb'){ ret.resultat='indkøbsliste'; ret.kategori='Indkøb'; }   /* v68: varen står på indkøbslisten — kør hoved skal ikke levere den videre */
     await fetch(API+'/api/hoved/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ret)});
   }
   return Object.assign({id},e);

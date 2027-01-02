@@ -71,6 +71,26 @@ Thomas: "jeg vil ikke scrolle, men have nye sider — gælder hele Paperhead". `
 
 Bogens side er altid 682 px høj i layout-px (skallerne skalerer bogen), så det er dét mål en side skal passe i. Mac-skallens »Vis → Genindlæs bogen« bruger `reloadFromOrigin()` — Pages sender `max-age=600`, så en almindelig reload viste op til 10 min gammel bog.
 
+### Indkøb (v68, 2/1-2027)
+
+Fanen "Indkøb" er én fælles indkøbsliste: noter med `#indkøb` (`erIndkoeb`), grupperet i kategorier i butikkens
+rækkefølge. Ordbogen er `indkoeb-kategorier.json` i dette repo (hentes af bogen med `_fetch`, cache i localStorage
+`bogInkOrd`) — samme fil læses af `~/time-app/hoved-auto/indkoeb-synk.py`, så de to gætter ens: et ord rammer helt,
+som forstavelse fra 4 bogstaver eller som del af ordet fra 5; længste ord vinder (`inkGaet` ↔ `kategori_gaet`).
+Overstyring pr. vare ligger i notens `handling` som `kat:<id>`. Tryk på varen = købt (`udfoert`, vises overstreget under
+»Købt i dag« i 24 t), tryk på den lille kategori = flyt. Skriv-siden ruter rene dagligvarer (`erDagligvarer`: hvert ord
+dækket af ordbogen, småord/mængder i `stopord` undtaget) til Indkøb uden #tag; `#indkøb`/`#indkøbsliste` tvinger.
+Nye varer gemmes `sorter:false` + PATCH `behandlet:1, resultat:'indkøbsliste', kategori:'Indkøb'`, så "kør hoved"
+ikke leverer dem til Påmindelser (skill'en har en undtagelse for #indkøb).
+
+**Noter-spejlet (Maya):** `indkoeb-synk.py` (launchd `com.ditzel.hoved.indkoeb`, hvert 3. minut, `install-indkoeb.sh`,
+log `~/Library/Logs/hoved-indkoeb.log`, tilstand `~/.config/hoved/indkoeb-synk.json`) læser den delte note **»#Indkøb«**
+i Apple Noter via osascript og skriver den igen med kategori-overskrifter: nye linjer i noten → nye #indkøb-noter
+(kilde `noter`); linjer der er slettet/streget i noten → `udfoert`; købt i Paperhead → linjen forsvinder; en linje
+flyttet under en anden overskrift → `kat:`-overstyring. API-kaldene skal have en User-Agent (Cloudflare giver 403 til
+Python-urllib). `--toer` = tør kørsel, `--test-kat <varer>` = vis kategori. Puls `indkoeb` (krav < 1 t) på System.
+Første gang på en ny enhed sættes fanen ind i det gemte fanetræ under gruppen med Gaver (`placerIndkoebFane`).
+
 ### 3D Print (v62, 25/12-2026)
 
 Fanen "3D Print" er sedler (`.sd3`) i stedet for linjer: én pr. `#3dprint`-note. Tilstanden står i notens `handling`
