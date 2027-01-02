@@ -315,6 +315,8 @@ body.pr-fanepaa{padding-right:8px}
 .ink .t .kilde{font-family:-apple-system,system-ui,sans-serif;font-size:10px;color:#b4ab99;margin-left:7px;letter-spacing:.3px;text-transform:uppercase}
 .ink .kat{flex:0 0 auto;font:10.5px -apple-system,system-ui,sans-serif;color:#b4ab99;letter-spacing:.2px;padding:1px 7px;border:1px dashed #d9d1bd;border-radius:9px;cursor:pointer}
 .ink .kat:hover{color:var(--orange);border-color:var(--orange)}
+.inkryd{margin-left:8px;vertical-align:1px;font-family:-apple-system,system-ui,sans-serif;font-size:10.5px;color:#b4ab99;letter-spacing:.2px;padding:1px 8px;border:1px dashed #d9d1bd;border-radius:9px;background:transparent;cursor:pointer}
+.inkryd:hover{color:var(--orange);border-color:var(--orange)}
 .ink.koebt .t{text-decoration:line-through;text-decoration-thickness:2px;color:#8a8370}
 .inkrubrik{font-size:19px;color:#a8690f;margin:11px 0 0;letter-spacing:.4px;border-bottom:1px solid #e7dfc9}
 .inkvalg{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0 6px 25px}
@@ -1044,8 +1046,8 @@ body.pr-patina .patina{display:block}
       <!-- 🛒 INDKØB (v68): én fælles indkøbsliste, sorteret som i butikken, spejlet i noten »#Indkøb« i Noter (Maya) -->
       <div class="sektion" id="s-indkoeb">
         <h1 class="rubrik">Indkøb</h1>
-        <div class="dato">delt med Maya gennem Noter · sorteret som i butikken · tryk = købt</div>
-        <div class="noegle">skriv nederst (flere varer adskilt med komma) eller på Skriv — rene dagligvarer finder selv herhen, ellers med #indkøb · tryk på varen = købt (tryk igen = fortryd); købte varer står overstreget resten af dagen · tryk på den lille kategori for at flytte varen · Mac mini'en spejler listen i noten »#Indkøb« i Noter hvert 3. minut som en rigtig tjekliste — sæt hak dér og varen er købt her, og omvendt; Maya kan også skrive nye varer i noten · kategorierne og butikkens rækkefølge står i indkoeb-kategorier.json</div>
+        <div class="dato">delt med Maya gennem Noter · sorteret som i butikken · tryk = købt <button class="inkryd" id="inkRyd" title="Fjern de købte varer fra listen — tryk igen for at rydde hele listen">Ryd</button></div>
+        <div class="noegle">skriv nederst (flere varer adskilt med komma) eller på Skriv — rene dagligvarer finder selv herhen, ellers med #indkøb · tryk på varen = købt (tryk igen = fortryd); købte varer står overstreget resten af dagen · Ryd fjerner de købte fra listen (og fra noten); er der ingen købte, spørger den om hele listen skal ryddes · tryk på den lille kategori for at flytte varen · Mac mini'en spejler listen i noten »#Indkøb« i Noter hvert 3. minut som en rigtig tjekliste — sæt hak dér og varen er købt her, og omvendt; Maya kan også skrive nye varer i noten · kategorierne og butikkens rækkefølge står i indkoeb-kategorier.json</div>
         <div id="l-indkoeb" class="hent">Henter…</div>
         <div class="skrivlinje">
           <span class="firk"></span>
@@ -1280,7 +1282,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v70';
+const BOGVERSION='v71';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -2687,6 +2689,19 @@ document.getElementById('l-indkoeb').addEventListener('click',async e=>{
   r.status=r.status==='udfoert'?'aaben':'udfoert'; r.opdateret=new Date().toISOString().slice(0,19).replace('T',' ');
   visIndkoeb();
   try{ await fetch(API+'/api/hoved/'+r.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:r.status,behandlet:1})}); }catch(err){}
+});
+/* v71: Ryd — købte varer arkiveres (forsvinder fra bogen og fra noten i Noter); ingen købte → tilbud om at rydde hele listen */
+document.getElementById('inkRyd').addEventListener('click',async e=>{
+  e.stopPropagation();
+  const alle=(alleNoter||[]).filter(r=>erIndkoeb(r)&&r.status!=='arkiv');
+  const koebt=alle.filter(r=>r.status==='udfoert'), aabne=alle.filter(r=>r.status!=='udfoert');
+  let maal;
+  if(koebt.length){ if(!(await bekraeft('Fjern '+koebt.length+(koebt.length===1?' købt vare':' købte varer')+' fra listen?',{ok:'Ryd'}))) return; maal=koebt; }
+  else if(aabne.length){ if(!(await bekraeft('Der er ingen købte varer. Ryd hele listen ('+aabne.length+(aabne.length===1?' vare':' varer')+')?',{ok:'Ryd alt',farlig:true}))) return; maal=aabne; }
+  else { besked('Listen er allerede tom.'); return; }
+  for(const r of maal) r.status='arkiv';
+  inkVaelger=null; visIndkoeb();
+  await Promise.all(maal.map(r=>fetch(API+'/api/hoved/'+r.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'arkiv',behandlet:1})}).catch(()=>{})));
 });
 /* skrivelinjen: flere varer adskilt med komma/semikolon → én note pr. vare */
 async function nyIndkoeb(inp){
