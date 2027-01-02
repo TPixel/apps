@@ -1045,7 +1045,7 @@ body.pr-patina .patina{display:block}
 
       <!-- 🛒 INDKØB (v68): én fælles indkøbsliste, sorteret som i butikken, spejlet i noten »#Indkøb« i Noter (Maya) -->
       <div class="sektion" id="s-indkoeb">
-        <h1 class="rubrik">Indkøb <button class="inkryd" id="inkRyd" title="Fjern de købte varer fra listen — tryk igen for at rydde hele listen">Ryd</button></h1>
+        <h1 class="rubrik"><span class="rtekst">Indkøb</span> <button class="inkryd" id="inkRyd" title="Fjern de købte varer fra listen — tryk igen for at rydde hele listen">Ryd</button></h1>
         <div class="dato">delt med Maya gennem Noter · sorteret som i butikken · tryk = købt</div>
         <div class="noegle">skriv nederst (flere varer adskilt med komma) eller på Skriv — rene dagligvarer finder selv herhen, ellers med #indkøb · tryk på varen = købt (tryk igen = fortryd); købte varer står overstreget resten af dagen · Ryd fjerner de købte fra listen (og fra noten); er der ingen købte, spørger den om hele listen skal ryddes · tryk på den lille kategori for at flytte varen · Mac mini'en spejler listen i noten »#Indkøb« i Noter hvert 3. minut som en rigtig tjekliste — sæt hak dér og varen er købt her, og omvendt; Maya kan også skrive nye varer i noten · kategorierne og butikkens rækkefølge står i indkoeb-kategorier.json</div>
         <div id="l-indkoeb" class="hent">Henter…</div>
@@ -1282,7 +1282,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v72';
+const BOGVERSION='v73';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -2297,7 +2297,7 @@ function anvendFaner(){
     const id=b.dataset.s, orig=faneOrig(b), navn=faneNavn(id);
     const tn=[...b.childNodes].find(n=>n.nodeType===3); if(tn) tn.textContent=navn; else b.appendChild(document.createTextNode(navn));
     b.classList.toggle('skjult', id!=='system'&&faneSkjult(id));
-    if(!id.startsWith('egen-')){ const h=document.querySelector('#s-'+id+' > .rubrik'); if(h){ if(!h.dataset.orig) h.dataset.orig=h.textContent; h.textContent=navn!==orig?navn:h.dataset.orig; } }
+    if(!id.startsWith('egen-')){ const h=document.querySelector('#s-'+id+' > .rubrik'); if(h){ const m=h.querySelector('.rtekst')||h; /* v73: kun teksten — knapper i overskriften (Indkøb: Ryd) skal overleve */ if(!h.dataset.orig) h.dataset.orig=m.textContent; m.textContent=navn!==orig?navn:h.dataset.orig; } }
   });
 }
 function fanerKantHtml(){
