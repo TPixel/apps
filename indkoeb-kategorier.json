@@ -1,6 +1,6 @@
 {
  "_om": "Paperheads indkøbsliste: ordbog til at sortere varer i kategorier. Bruges både af bogen (hoved-bog.html) og af synk-scriptet (time-app/hoved-auto/indkoeb-synk.py). Rækkefølgen af 'kategorier' er butikkens rækkefølge (standard). Et ord matcher et ord i varen: helt ens, eller som forstavelse når ordet har mindst 4 bogstaver, eller som del af ordet når det har mindst 5. Det længste matchende ord vinder; ved lige længde vinder den første kategori.",
- "version": 3,
+ "version": 4,
  "butik": "standard",
  "stopord": [
   "køb",
@@ -670,6 +670,8 @@
    "id": "husholdning",
    "navn": "Husholdning",
    "ord": [
+    "optændning",
+    "optænd",
     "optænding",
     "optændingsblokke",
     "grillkul",
