@@ -97,8 +97,10 @@ overskrift); hak i noten ↔ `udfoert`; linje slettet i noten → `udfoert` og k
 databasen igen og hak der sidder forkert rettes (Noter lader en indsat linje arve nabolinjens hak); tilstanden gemmes som
 det der FAKTISK står i noten. Hvis strukturen er i stykker (manglende/tomme/ukendte overskrifter) skrives noten forfra
 (`set body` + tjekliste pr. afsnit); `--skriv-forfra` tvinger det, `--vis` viser noten som databasen ser den, `--toer` er
-tørkørsel. Kræver på Mac'en: Fuld diskadgang til `/usr/bin/python3`, Tilgængelighed + Automatisering (Noter, System Events)
-til `/usr/bin/osascript`. API-kald skal have en `User-Agent` (Cloudflare giver 403 til Python-urllib). Puls `indkoeb`.
+tørkørsel. TCC under launchd regnes på den python der kører jobbet — `indkoeb-synk.sh` vælger Homebrews
+`/opt/homebrew/Cellar/python@3.14/3.14.7/…/bin/python3.14`, som Thomas 2/1-2027 gav Fuld diskadgang (databasen),
+Tilgængelighed (tastetryk) og Automatisering → Noter + System Events (dialog ved første kørsel). Skifter python-stien, skal
+de tre tilladelser gives igen. API-kald skal have en `User-Agent` (Cloudflare giver 403 til Python-urllib). Puls `indkoeb`.
 
 ### 3D Print (v62, 25/12-2026)
 
