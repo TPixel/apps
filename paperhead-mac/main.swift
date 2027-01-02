@@ -1,5 +1,6 @@
 import Cocoa
 import WebKit
+import UniformTypeIdentifiers
 
 // Paperhead — bogen (hoved-bog.html) svævende på skrivebordet: vinduet er gennemsigtigt
 // og uden titellinje. Flyt det ved at trække i den gennemsigtige kant om bogen, eller
@@ -186,6 +187,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         felt.stringValue = defaultText ?? ""
         boks.accessoryView = felt
         completionHandler(boks.runModal() == .alertFirstButtonReturn ? felt.stringValue : nil)
+    }
+
+    // <input type="file"> (»Sæt foto på« på siden og forsiden): WKWebView på Mac viser ingen
+    // filvælger af sig selv — uden denne metode skete der ingenting (hoved-note #332, 2/1-2027).
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = parameters.allowsDirectories
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.allowedContentTypes = [.image]
+        panel.prompt = "Vælg"
+        panel.message = "Vælg billede til bogen"
+        let svar: (NSApplication.ModalResponse) -> Void = { completionHandler($0 == .OK ? panel.urls : nil) }
+        if let vindue = webView.window { panel.beginSheetModal(for: vindue, completionHandler: svar) }
+        else { svar(panel.runModal()) }
     }
 
     @objc func genindlaes(_ sender: Any?) { webView.reloadFromOrigin() }   /* v65: udenom cachen — Pages siger max-age=600, så reload() viste op til 10 min gammel bog */
