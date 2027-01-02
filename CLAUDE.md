@@ -104,7 +104,14 @@ det der FAKTISK står i noten. Hvis strukturen er i stykker (manglende/tomme/uke
 tørkørsel. TCC under launchd regnes på den python der kører jobbet — `indkoeb-synk.sh` vælger Homebrews
 `/opt/homebrew/Cellar/python@3.14/3.14.7/…/bin/python3.14`, som Thomas 2/1-2027 gav Fuld diskadgang (databasen),
 Tilgængelighed (tastetryk) og Automatisering → Noter + System Events (dialog ved første kørsel). Skifter python-stien, skal
-de tre tilladelser gives igen. API-kald skal have en `User-Agent` (Cloudflare giver 403 til Python-urllib). Puls `indkoeb`.
+de tre tilladelser gives igen.
+**Sikkerhed (efter uheld 2/1-2027 kl. 15:36, hvor den delte note blev slettet permanent):** en manuel kørsel og
+launchd-jobbet kørte samtidig, `findHeleLinjen` sagde "fundet" ved tom markering, Delete-tasten ramte notelisten og et
+senere Retur bekræftede "Slet og stop deling". Derfor: (1) flock-lås i `~/.config/hoved/indkoeb-synk.lock` — kun én
+kørsel ad gangen; (2) hver handling starter med ⌘F og læser markeringen via ⌘C med vagtværdi (Noter melder hverken fokus
+eller markering til Accessibility) — er den markerede tekst ikke præcis linjen, sendes INGEN tastetryk; (3) `note_id`
+læses fra tilstandsfilen (den nye note er `…/ICNote/p15584`; den gamle p15576 findes ikke mere). Kør aldrig scriptet i
+hånden uden låsen, og test aldrig mod den delte note — lav en testnote. API-kald skal have en `User-Agent` (Cloudflare giver 403 til Python-urllib). Puls `indkoeb`.
 
 ### 3D Print (v62, 25/12-2026)
 
