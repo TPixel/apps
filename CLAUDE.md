@@ -77,7 +77,11 @@ Fanen "Indkøb" er én fælles indkøbsliste: noter med `#indkøb` (`erIndkoeb`)
 rækkefølge. Ordbogen er `indkoeb-kategorier.json` i dette repo (hentes af bogen med `_fetch`, cache i localStorage
 `bogInkOrd`) — samme fil læses af `~/time-app/hoved-auto/indkoeb-synk.py`, så de to gætter ens: et ord rammer helt,
 som forstavelse fra 4 bogstaver eller som del af ordet fra 5; længste ord vinder (`inkGaet` ↔ `kategori_gaet`).
-Overstyring pr. vare ligger i notens `handling` som `kat:<id>`. Tryk på varen = købt (`udfoert`, vises overstreget under
+Overstyring pr. vare ligger i notens `handling` som `kat:<id>`. **Ryd** (v71–v73, knap i overskriften `h1.rubrik > .inkryd`) arkiverer alle købte
+`#indkøb`-noter (status `arkiv` → væk fra bogen og fra Noter-noten); er der ingen købte, spørger den om hele listen skal ryddes.
+Overskriftens tekst står i `span.rtekst`, fordi fane-omdøbningen ellers overskriver hele `h1` og sletter knappen — brug
+samme mønster hvis andre faner får knapper i overskriften. `.dato`/`.noegle` er skjult når »Vis hjælpetekster« er slået fra
+(`.pr-udenhjaelp`), så knapper må ikke bo dér. Tryk på varen = købt (`udfoert`, vises overstreget under
 »Købt i dag« i 24 t), tryk på den lille kategori = flyt. Skriv-siden ruter rene dagligvarer (`erDagligvarer`: hvert ord
 dækket af ordbogen, småord/mængder i `stopord` undtaget) til Indkøb uden #tag; `#indkøb`/`#indkøbsliste` tvinger.
 Nye varer gemmes `sorter:false` + PATCH `behandlet:1, resultat:'indkøbsliste', kategori:'Indkøb'`, så "kør hoved"
