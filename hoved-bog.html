@@ -354,18 +354,6 @@ h1.rubrik{font-family:'Caveat',cursive;font-size:34px;font-weight:700;color:#1d1
 .dato{font-family:'Caveat',cursive;font-size:19px;color:var(--orange);margin-bottom:14px}
 /* "I dag" øverst på Skriv — KUN i Mac-/iOS-appen (bogen spørger skallen gennem broen window.paperhead);
    i Safari/PWA findes broen ikke, og blokken bliver væk. Håndskrevet: Caveat, orange tider, stiplede linjer */
-.idag{display:none;margin:-8px 0 14px;font-family:'Caveat',cursive;font-size:18px;line-height:24px;color:var(--blaek)}
-.idag.vis{display:block}
-.idag .ihov{font-size:15px;color:var(--orange);margin-top:6px;letter-spacing:.3px}
-.idag .ir{display:flex;gap:8px;align-items:baseline;border-bottom:1px dashed #00000012;padding:1px 0}
-.idag .it{flex:0 0 68px;white-space:nowrap;color:var(--orange);font-weight:700;font-size:16px}
-.idag .ix{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.idag .ik2{color:var(--svag);font-size:14px;margin-left:6px}
-.idag .ik2.over{color:#c0392b}
-.idag .iok{flex:0 0 16px;width:16px;height:16px;align-self:center;border:1.5px solid var(--orange);border-radius:50%;background:transparent;padding:0;cursor:pointer}
-.idag .iok:hover,.idag .iok.sat{background:var(--orange)}
-.idag .ir.vaek{opacity:.3;text-decoration:line-through}
-.idag .istille{color:var(--svag);font-size:16px}
 .sektion{display:none}
 .sektion.aktiv{display:block}
 
@@ -883,7 +871,6 @@ body.pr-patina .patina{display:block}
       <div class="sektion aktiv" id="s-skriv">
         <h1 class="rubrik">Ud af hovedet…</h1>
         <div class="dato" id="dato"></div>
-        <div class="idag" id="idag"></div>
         <textarea id="tekst" placeholder="Skriv eller indtal en tanke…" rows="4"></textarea>
         <div class="chips" id="chips"></div>
         <div class="noegle" style="margin:-6px 0 12px">noten lander selv på den rigtige fane · tving med fx #mc, #idé, #gave, #bog, #film, #3dprint, #opgave, #kontakt, #link eller #track forrest</div>
@@ -1268,7 +1255,7 @@ body.pr-patina .patina{display:block}
 if(/HovedetMac/.test(navigator.userAgent)) document.documentElement.classList.add('macapp'); /* gennemsigtig baggrund i Mac-appen */
 const API='https://lightcrew-api.thomas-5c5.workers.dev';
 /* versionsnummer — tæl op ved hvert deploy, vises på ⚙️ System (følger ?ny=N) */
-const BOGVERSION='v66';
+const BOGVERSION='v67';
 /* v58: papir-dialog i stedet for prompt/confirm/alert. Én lap med tekst, evt. et felt og OK/Fortryd.
    spoerg(tekst,std,{ok,placeholder}) → Promise<string|null> (null = fortrudt, som prompt)
    bekraeft(tekst,{ok,farlig})        → Promise<boolean>
@@ -1486,67 +1473,7 @@ function bullet(r){
 
 document.getElementById('dato').textContent=new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
 
-/* ---------- "I dag"-blokken: kalender + påmindelser fra skallen (kun i appen) ----------
-   Mac-/iOS-appen definerer window.paperhead i et user script før bogens kode kører:
-     paperhead.native(kald, arg) → Promise  (afvises med dansk .message og .kode ved fejl)
-   Kald: kalender.naeste {dage} · paamindelser.aabne {liste?} · paamindelser.fuldfoer {id} ·
-         paamindelser.ny {liste?,titel,forfald?} · bro.info
-   Uden bro (Safari/PWA) gør koden her ingenting. Ingen tilladelse → én stille linje, aldrig en fejlboks. */
-const harBro=()=>!!(window.paperhead&&typeof window.paperhead.native==='function');
-const IDAG_DAGE=3;
-function idagDagnavn(d){
-  const nu=new Date(), a=new Date(nu.getFullYear(),nu.getMonth(),nu.getDate()), b=new Date(d.getFullYear(),d.getMonth(),d.getDate());
-  const diff=Math.round((b-a)/86400000);
-  if(diff===0) return ''; if(diff===1) return 'i morgen'; if(diff<0) return 'forfalden';
-  return d.toLocaleDateString('da-DK',{weekday:'short'}).replace('.','');
-}
-const idagKlok=d=>d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'});
-function idagTid(e){ /* "10:30" · "i morgen 09:00" · "hele dagen" */
-  const d=new Date(e.start); const dag=idagDagnavn(d);
-  if(e.heldag) return dag||'hele dagen';
-  return (dag?dag+' ':'')+idagKlok(d);
-}
-function idagForfald(p){ /* "i dag 15:00" · "i morgen" · "forfalden" · "24.12." */
-  if(!p.forfald) return ''; const d=new Date(p.forfald); const dag=idagDagnavn(d);
-  if(dag==='forfalden') return dag;
-  const dato=dag||(d.toDateString()===new Date().toDateString()?'i dag':d.toLocaleDateString('da-DK',{day:'numeric',month:'numeric'}));
-  return dato+(p.heldag?'':' '+idagKlok(d));
-}
-function idagRaekke(tid,tekst,ekstra,knapId,over){
-  return '<div class="ir">'+(knapId!==undefined?'<button class="iok" data-id="'+esc(knapId)+'" title="Markér fuldført"></button>':'<span class="it">'+esc(tid)+'</span>')
-    +'<span class="ix">'+esc(tekst||'(uden titel)')+(ekstra?'<span class="ik2'+(over?' over':'')+'">'+esc(ekstra)+'</span>':'')+'</span></div>';
-}
-async function visIdag(){
-  const el=document.getElementById('idag'); if(!el||!harBro()) return;
-  const spoerg=(k,a)=>paperhead.native(k,a).then(r=>({ok:Array.isArray(r)?r:[]}),e=>({fejl:e||{}}));
-  const [kal,paam]=await Promise.all([spoerg('kalender.naeste',{dage:IDAG_DAGE}),spoerg('paamindelser.aabne',{})]);
-  let h='';
-  if(kal.fejl&&paam.fejl&&kal.fejl.kode==='adgang'&&paam.fejl.kode==='adgang'){
-    h='<div class="istille">'+esc((kal.fejl.message||'').replace('Kalender','Kalender og Påmindelser'))+'</div>';
-  }else{
-    h+='<div class="ihov">kalender</div>';
-    if(kal.fejl) h+='<div class="istille">'+esc(kal.fejl.message||'Kalenderen svarede ikke')+'</div>';
-    else if(!kal.ok.length) h+='<div class="istille">ingen aftaler de næste '+IDAG_DAGE+' dage</div>';
-    else kal.ok.slice(0,3).forEach(e=>{ h+=idagRaekke(idagTid(e),e.titel,e.sted||e.kalender); });
-    h+='<div class="ihov">påmindelser</div>';
-    if(paam.fejl) h+='<div class="istille">'+esc(paam.fejl.message||'Påmindelserne svarede ikke')+'</div>';
-    else if(!paam.ok.length) h+='<div class="istille">intet der venter</div>';
-    else paam.ok.slice(0,5).forEach(p=>{ const f=idagForfald(p); h+=idagRaekke('',p.titel,(p.liste||'')+(f?' · '+f:''),p.id,f==='forfalden'); });
-  }
-  el.innerHTML=h; el.classList.add('vis');
-}
-document.getElementById('idag').addEventListener('click',async e=>{
-  const b=e.target.closest('.iok'); if(!b||!harBro()||b.disabled) return;
-  b.disabled=true; b.classList.add('sat'); const r=b.closest('.ir');
-  try{ await paperhead.native('paamindelser.fuldfoer',{id:b.dataset.id}); r.classList.add('vaek'); setTimeout(visIdag,700); }
-  catch(err){ b.disabled=false; b.classList.remove('sat'); }
-});
-if(harBro()){
-  visIdag();
-  window.addEventListener('focus',visIdag);
-  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') visIdag(); });
-  setInterval(visIdag,10*60*1000);
-}
+/* v67: Skriv er input, ikke output — kalender og påmindelser bor på fanen I dag (dagBro), ikke her */
 
 /* skift til en side (sektion) — fælles for faner, under-faner og åbne-valget.
    Husker siden som "sidste side" til System → "Bogen åbner på". */
@@ -4351,7 +4278,7 @@ function visDag(tving){
   dagBro();
   clearInterval(dagTimer); dagTimer=setInterval(()=>{ if(aktSide()==='dag') visDag(); else clearInterval(dagTimer); },5*60000);
 }
-/* kalender + påmindelser via den native bro (samme kald som visIdag på Skriv); findes broen ikke, vises intet */
+/* kalender + påmindelser via den native bro (v67: det eneste sted i bogen — Skriv er ren input); findes broen ikke, vises intet */
 async function dagBro(){
   const el=document.getElementById('dagBro'); if(!el) return;
   if(!(window.paperhead&&typeof window.paperhead.native==='function')){ el.style.display='none'; return; }
